@@ -405,6 +405,7 @@ export class GameScene extends Phaser.Scene {
     if (this.dying) return;
     if (!coin.collect()) return;
     gameState.addCoin();
+    sfx.coin();
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
@@ -418,6 +419,7 @@ export class GameScene extends Phaser.Scene {
       // a stomp is a heavy blow: two hits' worth
       this.damageEnemy(enemy, player.direction, 2);
       player.bounce();
+      sfx.stomp();
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
       return;

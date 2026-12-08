@@ -61,7 +61,7 @@ The four captives keep the same look (sheet and tint) in every scene they appear
 | Advance dialogue                              | `Enter`, `Space`, or click                                     |
 | Pause / resume                                | `Esc` or `P` (in Pause: `R` restart, `Q` quit to Level Select) |
 | Restart level                                 | `R`                                                            |
-| Mute                                          | `M`                                                            |
+| Mute / unmute sound and music (remembered)    | `M`                                                            |
 | Skip the intro / walk                         | `Esc`                                                          |
 | Open Level Select (main menu)                 | `L`, or the LEVEL SELECT button                                |
 | Quick-play a level (menu or Level Select)     | `1` to `4`                                                     |
@@ -70,6 +70,14 @@ The four captives keep the same look (sheet and tint) in every scene they appear
 | Erase saved progress                          | `R` twice on the main menu                                     |
 
 Touch devices get on-screen controls automatically.
+
+### Sound and music
+
+Every sound and every music track is generated in code with the Web Audio API (`src/systems/Sfx.ts`, `src/systems/Music.ts`). There are no audio files, so there is nothing to license and nothing that can fail to load, and the game plays silently if a browser has no audio.
+
+- **Sound effects:** jump, coin (pitch varies per pickup), stomp, shots, explosions, pickups, rain, thunder and more.
+- **Music:** one looping track per setting, switched automatically by scene (`src/systems/musicMap.ts`): main menu, Level 1 jungle, Level 2 march and siege, Level 3 gunship chase, Level 4 night finale. The intro and the ending keep their own sound design.
+- **Mute:** `M` mutes everything instantly and the choice is remembered across reloads. The music drops in volume while the game is paused.
 
 ## Note for judges
 

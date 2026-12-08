@@ -4,6 +4,7 @@ import { bus } from '@/core/EventBus';
 import { getLevel, nextLevel, sceneFor } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
+import { sfx } from '@/systems/Sfx';
 import { Button } from '@/ui/Button';
 import type { RunResult } from '@/types';
 
@@ -119,6 +120,7 @@ export class ResultScene extends Phaser.Scene {
     });
     this.input.keyboard?.on('keydown-ESC', () => this.toSelect());
     this.input.keyboard?.on('keydown-R', () => this.retry());
+    this.input.keyboard?.on('keydown-M', () => sfx.toggleMute());
   }
 
   private startNext(levelId: string): void {
