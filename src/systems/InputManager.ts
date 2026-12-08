@@ -21,6 +21,7 @@ export type TouchAction = 'left' | 'right' | 'jump' | 'fire' | 'down' | 'grenade
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
+  private grenadeQueued = false;
   private touch = { left: false, right: false, jump: false, fire: false, down: false, grenade: false };
 
   constructor() {
@@ -38,6 +39,7 @@ class InputManager {
       if (event.repeat) return;
       this.held.add(event.code);
       if (JUMP_KEYS.includes(event.code)) this.jumpQueued = true;
+      if (GRENADE_KEYS.includes(event.code)) this.grenadeQueued = true;
     }
   };
 
@@ -65,7 +67,7 @@ class InputManager {
     return this.touch.down || DOWN_KEYS.some((k) => this.held.has(k));
   }
 
-  /** True while the grenade button is held (aiming); release throws. */
+  /** True while the grenade button is held; a fresh press throws one. */
   get grenade(): boolean {
     return this.touch.grenade || GRENADE_KEYS.some((k) => this.held.has(k));
   }
@@ -95,15 +97,27 @@ class InputManager {
     return true;
   }
 
+  /**
+   * Returns true exactly once per grenade press, even for a tap shorter than
+   * a frame (polling the held state would miss it).
+   */
+  consumeGrenade(): boolean {
+    if (!this.grenadeQueued) return false;
+    this.grenadeQueued = false;
+    return true;
+  }
+
   /** Called by on-screen touch buttons. */
   setTouch(action: TouchAction, down: boolean): void {
     this.touch[action] = down;
     if (action === 'jump' && down) this.jumpQueued = true;
+    if (action === 'grenade' && down) this.grenadeQueued = true;
   }
 
   /** Drop transient state between levels so a held key does not leak. */
   clearTransient(): void {
     this.jumpQueued = false;
+    this.grenadeQueued = false;
   }
 
   destroy(): void {

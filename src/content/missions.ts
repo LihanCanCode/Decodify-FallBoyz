@@ -113,7 +113,7 @@ class RiverMission implements Mission {
     bus.emit('toast', {
       text:
         gameState.grenades > 0
-          ? 'Hold G to aim · W / S to raise or lower · release G to throw. Watch for his red laser!'
+          ? 'Tap G to lob a grenade up at him. Keep moving: watch for his red laser!'
           : 'Out of grenades! Grab some from the supply crate behind you.',
     });
   }
