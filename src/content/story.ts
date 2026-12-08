@@ -59,6 +59,8 @@ export const LEVEL4 = {
   freed: [
     { speaker: 'captive', text: `You came back for me... Rafi would be proud.` },
     { speaker: 'hero', text: `Every one of you is going home. That was the promise.` },
+    { speaker: 'hero', text: 'Can you still fight?' },
+    { speaker: 'captive', text: 'They took my rifle. Give me something to throw.' },
   ] as StoryLine[],
   reunion: [{ speaker: 'squad', text: 'Team Falcon, all present!' }] as StoryLine[],
   revival: [
@@ -66,9 +68,15 @@ export const LEVEL4 = {
     { speaker: 'enemy', text: 'I will bury ALL of you in this jungle!' },
     { speaker: 'hero', text: 'Team Falcon... together. OPEN FIRE!' },
   ] as StoryLine[],
+  aftermath: [
+    { speaker: 'hero', text: "It's over." },
+    { speaker: 'captive', text: `${CAST.hero}... the storm's passing. Dawn is close.` },
+    { speaker: 'hero', text: `Then let's go and see ${CAST.fallen}.` },
+  ] as StoryLine[],
   ending: [
-    { speaker: 'hero', text: `Rafi... we kept the promise.` },
-    { speaker: 'captive', text: 'Five went in. Five walk out. For Rafi.' },
-    { speaker: 'hero', text: "Let's go home, brothers." },
+    { speaker: 'hero', text: `${CAST.fallen}... we kept the promise.` },
+    { speaker: 'hero', text: 'All four of them. Every one is going home.' },
+    { speaker: 'captive', text: `Six went into that jungle. Five walk out. ${CAST.fallen} walks with us.` },
+    { speaker: 'hero', text: "Rest now, brother. Let's go home." },
   ] as StoryLine[],
 } as const;

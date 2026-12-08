@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 import { HURT } from '@/level4/constants';
+import { SHEETS } from '@/content/characters';
 import { slashFx, Soldier } from '@/level4/Soldier';
 import { L4_TEX } from '@/level4/textures';
 import type { HitKind, L4Context } from '@/level4/types';
@@ -16,13 +17,13 @@ function hintOnce(ctx: L4Context, key: string, text: string): void {
 
 /* ------------------------------------------------------------------ knife */
 
-/** Rushes the hero and stabs at close range. Fast, fragile. */
+/** Unarmed raider (masked, no rifle): rushes in and strikes up close. Fast, fragile. */
 export class KnifeSoldier extends Soldier {
   private strikeAt = 0;
   private recoverUntil = 0;
 
   constructor(ctx: L4Context, x: number, feetY: number) {
-    super(ctx, x, feetY, { hp: 3, points: 150, tint: 0xffb0a0 });
+    super(ctx, x, feetY, { hp: 3, points: 150, sheet: SHEETS.melee });
   }
 
   protected tick(time: number): void {
@@ -35,13 +36,14 @@ export class KnifeSoldier extends Soldier {
       if (time < this.strikeAt) return;
       this.strikeAt = 0;
       this.recoverUntil = time + 650;
+      this.play(`${this.sheet}-shoot`); // the punch / stab row
       slashFx(this.scene, this.x + this.facing * 24, this.y, this.facing, 0xffd0c0);
       if (Math.abs(this.heroDx()) < 62 && this.heroDy() < 56) this.ctx.hurtHero(HURT.knife, this.x);
       return;
     }
     if (time < this.recoverUntil) {
       this.body.setVelocityX(0);
-      this.playAnim('idle');
+      if (time > this.recoverUntil - 350) this.playAnim('idle');
       return;
     }
     if (close) {

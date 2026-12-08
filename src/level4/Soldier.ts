@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
-import { animKey, frameOf, SHEETS, type SoldierAnim } from '@/content/characters';
+import { SHEETS, type SoldierAnim } from '@/content/characters';
 import { gameState } from '@/systems/GameState';
 import type { Damageable, HitKind, L4Context } from '@/level4/types';
 
@@ -12,6 +12,12 @@ export interface SoldierOptions {
   points: number;
   tint?: number;
   scale?: number;
+  /** Spritesheet; defaults to the armed enemy. */
+  sheet?: string;
+  /** Collision box in frame pixels (defaults fit the 88x72 soldier frames). */
+  body?: { width: number; height: number; offsetX: number; offsetY: number };
+  /** Distance from the frame centre down to the feet, in frame pixels. */
+  feetBelowCentre?: number;
 }
 
 /**
@@ -27,6 +33,7 @@ export abstract class Soldier extends Phaser.Physics.Arcade.Sprite implements Da
   protected facing = -1;
   private readonly points: number;
   private readonly baseTint: number | undefined;
+  protected readonly sheet: string;
 
   constructor(
     protected readonly ctx: L4Context,
@@ -34,7 +41,8 @@ export abstract class Soldier extends Phaser.Physics.Arcade.Sprite implements Da
     feetY: number,
     options: SoldierOptions,
   ) {
-    super(ctx.scene, x, feetY, SHEETS.enemy, frameOf('idle'));
+    super(ctx.scene, x, feetY, options.sheet ?? SHEETS.enemy, 0);
+    this.sheet = options.sheet ?? SHEETS.enemy;
     this.hp = options.hp;
     this.maxHp = options.hp;
     this.points = options.points;
@@ -44,8 +52,9 @@ export abstract class Soldier extends Phaser.Physics.Arcade.Sprite implements Da
     ctx.scene.physics.add.existing(this);
     const scale = options.scale ?? 1;
     this.setScale(scale).setDepth(DEPTH.enemies);
-    this.y = feetY - FEET_BELOW_CENTRE * scale;
-    this.body.setSize(22, 46).setOffset(33, 24);
+    this.y = feetY - (options.feetBelowCentre ?? FEET_BELOW_CENTRE) * scale;
+    const box = options.body ?? { width: 22, height: 46, offsetX: 33, offsetY: 24 };
+    this.body.setSize(box.width, box.height).setOffset(box.offsetX, box.offsetY);
     if (options.tint !== undefined) this.setTint(options.tint);
     ctx.combat.enemies.add(this);
     this.playAnim('idle');
@@ -85,7 +94,7 @@ export abstract class Soldier extends Phaser.Physics.Arcade.Sprite implements Da
     this.body.checkCollision.none = true;
     this.clearTint();
     if (this.baseTint !== undefined) this.setTint(this.baseTint);
-    this.play(animKey(SHEETS.enemy, 'death'));
+    this.play(`${this.sheet}-death`);
     gameState.addScore(this.points);
     this.scene.tweens.add({
       targets: this,
@@ -106,7 +115,7 @@ export abstract class Soldier extends Phaser.Physics.Arcade.Sprite implements Da
   }
 
   protected playAnim(anim: SoldierAnim): void {
-    this.play(animKey(SHEETS.enemy, anim), true);
+    this.play(`${this.sheet}-${anim}`, true);
   }
 
   protected heroDx(): number {

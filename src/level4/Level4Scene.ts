@@ -27,6 +27,7 @@ import {
 } from '@/level4/spawns';
 import { createLevel4Textures, L4_TEX } from '@/level4/textures';
 import type { Damageable, L4Context } from '@/level4/types';
+import { Weather } from '@/level4/Weather';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
@@ -78,6 +79,7 @@ export class Level4Scene extends Phaser.Scene {
   private ambush!: Ambush;
   private boss!: Boss;
   private finale!: Finale;
+  private weather!: Weather;
   private walls!: Phaser.Physics.Arcade.StaticGroup;
 
   private hp: number = HERO.maxHp;
@@ -111,6 +113,7 @@ export class Level4Scene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     this.buildWorld();
+    this.weather = new Weather(this);
     this.buildHero();
     this.buildContext();
     this.spawnEnemies();
@@ -243,12 +246,15 @@ export class Level4Scene extends Phaser.Scene {
     this.boss = new Boss(this.ctx, this.colX(BOSS_COL), this.feetY(GROUND_ROW), arena);
     this.boss.onHpChange = (hp, max) => this.hud.setBoss(hp, max);
     this.boss.onDefeated = () => this.startFinale();
+    // He waits in the dark canopy until the hero walks into the arena.
+    this.boss.setVisible(false);
     this.finale = new Finale(
       {
         ctx: this.ctx,
         boss: this.boss,
         hud: this.hud,
         dialogue: this.dialogue,
+        weather: this.weather,
         setCutscene: (on) => this.setCutscene(on),
         scriptedHurt: (amount) => this.scriptedHurt(amount),
         complete: () => this.completeLevel(),
@@ -522,10 +528,16 @@ export class Level4Scene extends Phaser.Scene {
     this.setCutscene(true);
     cam.stopFollow();
     cam.pan(this.boss.x - 140, cam.midPoint.y, 900, 'Sine.easeInOut');
+    // The storm breaks as he arrives: rain, a strike, and he drops from the canopy.
+    this.weather.startStorm();
     await this.wait(950);
+    this.weather.strike(1);
+    this.boss.dropIn();
+    await this.wait(700);
     cam.shake(500, 0.012);
-    sfx.explosion(0.9);
-    await this.wait(500);
+    sfx.explosion(0.6);
+    this.boss.anim('idle');
+    await this.wait(700);
     const lines = run.bossIntroSeen ? LEVEL4.bossIntro.slice(-1) : LEVEL4.bossIntro;
     await playLines(this.dialogue, lines);
     this.dialogue.hide();

@@ -12,6 +12,7 @@ class Sfx {
   private master: GainNode | null = null;
   private muted = readMuted();
   private engine: { osc: OscillatorNode; gain: GainNode } | null = null;
+  private rain: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 
   get isMuted(): boolean {
     return this.muted;
@@ -50,6 +51,26 @@ class Sfx {
     osc.stop(ctx.currentTime + durationS);
   }
 
+  /** Sunrise: a slow, soft major chord that swells in and fades away. */
+  dawn(durationS = 7): void {
+    const ctx = this.audio();
+    if (!ctx || !this.master) return;
+    const now = ctx.currentTime;
+    // D major, spread over two octaves.
+    for (const [i, freq] of [146.83, 220, 293.66, 369.99, 440].entries()) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 1.8 + i * 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationS);
+      osc.connect(gain).connect(this.master);
+      osc.start(now);
+      osc.stop(now + durationS);
+    }
+  }
+
   /** Big low boom made from filtered noise. */
   explosion(durationS = 1.6): void {
     this.noise(durationS, 900, 0.9);
@@ -64,6 +85,44 @@ class Sfx {
   /** High ringing in the ears after the blast. */
   tinnitus(durationS = 3): void {
     this.tone(3200, durationS, 'sine', 0.05);
+  }
+
+  /** Thunder: a sharp crack, then a long rolling rumble. `near` 0..1. */
+  thunder(near = 1): void {
+    this.noise(0.18, 4000, 0.45 * near);
+    this.noise(3.2, 260, 0.9 * (0.5 + near / 2));
+    this.tone(42, 2.6, 'sine', 0.35 * near, 28);
+  }
+
+  /** Steady rain hiss until `stopRain()`. Fades in and out. */
+  startRain(volume = 0.16): void {
+    const ctx = this.audio();
+    if (!ctx || !this.master || this.rain) return;
+    const seconds = 2;
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    filter.Q.value = 0.6;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + 2.5);
+    src.connect(filter).connect(gain).connect(this.master);
+    src.start();
+    this.rain = { src, gain };
+  }
+
+  stopRain(fadeS = 3): void {
+    if (!this.rain || !this.ctx) return;
+    const { src, gain } = this.rain;
+    gain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, fadeS / 4);
+    src.stop(this.ctx.currentTime + fadeS);
+    this.rain = null;
   }
 
   /** Continuous engine rumble until `stopEngine()`. */

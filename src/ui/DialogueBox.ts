@@ -21,6 +21,8 @@ export interface Speaker {
   color: string;
   /** Optional portrait tint. */
   tint?: number;
+  /** Head crop in source-frame pixels, for sheets that are not 88x72 soldiers. */
+  crop?: { x: number; y: number; w: number; h: number };
 }
 
 export interface DialogueOptions {
@@ -171,15 +173,17 @@ export class DialogueBox {
 
   private showPortrait(speaker: Speaker): void {
     const PORTRAIT = this.pic;
-    const s = PORTRAIT_SCALE;
+    const crop = speaker.crop ?? HEAD_CROP;
+    // A larger crop is scaled down so the head fills the same square.
+    const s = (PORTRAIT_SCALE * HEAD_CROP.w) / crop.w;
     this.portrait.setTexture(speaker.sheet, speaker.frame).setScale(s).setOrigin(0, 0);
-    this.portrait.setCrop(HEAD_CROP.x, HEAD_CROP.y, HEAD_CROP.w, HEAD_CROP.h);
+    this.portrait.setCrop(crop.x, crop.y, crop.w, crop.h);
     // Place the cropped head in the middle of the portrait square.
-    const cropW = HEAD_CROP.w * s;
-    const cropH = HEAD_CROP.h * s;
+    const cropW = crop.w * s;
+    const cropH = crop.h * s;
     this.portrait.setPosition(
-      PORTRAIT.x + (PORTRAIT.size - cropW) / 2 - HEAD_CROP.x * s,
-      PORTRAIT.y + (PORTRAIT.size - cropH) / 2 - HEAD_CROP.y * s,
+      PORTRAIT.x + (PORTRAIT.size - cropW) / 2 - crop.x * s,
+      PORTRAIT.y + (PORTRAIT.size - cropH) / 2 - crop.y * s,
     );
     if (speaker.tint !== undefined) this.portrait.setTint(speaker.tint);
     else this.portrait.clearTint();

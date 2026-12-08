@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import bossMeta from './boss.json';
 
 /**
  * The painted soldier sheets in `public/assets/sprites/`, produced from the
@@ -12,6 +13,11 @@ export const SOLDIER_FRAME = { width: 88, height: 72 } as const;
 export const SHEETS = {
   hero: 'sheet-hero',
   enemy: 'sheet-enemy',
+  /** Unarmed enemy: punches and knife work (Level 4 knife fighters). */
+  melee: 'sheet-melee',
+  /** Unarmed squad mates, green and desert camo (Level 4 finale, ending). */
+  friendGreen: 'sheet-friendGreen',
+  friendTan: 'sheet-friendTan',
 } as const;
 
 export type SheetKey = (typeof SHEETS)[keyof typeof SHEETS];
@@ -23,7 +29,10 @@ interface AnimRow {
   repeat: number;
 }
 
-/** Row layout shared by both sheets. */
+/**
+ * Row layout shared by every soldier sheet. On the unarmed sheets the same rows
+ * hold a punch (`shoot`), a crouch (`crouchShoot`) and a walk (`crawl`).
+ */
 export const SOLDIER_ANIMS = {
   idle: { row: 0, count: 4, frameRate: 6, repeat: -1 },
   run: { row: 1, count: 8, frameRate: 14, repeat: -1 },
@@ -60,6 +69,10 @@ export function preloadSoldierSheets(scene: Phaser.Scene): void {
       frameHeight: SOLDIER_FRAME.height,
     });
   }
+  scene.load.spritesheet(BOSS_SHEET, 'assets/sprites/boss.png', {
+    frameWidth: BOSS_FRAME.width,
+    frameHeight: BOSS_FRAME.height,
+  });
 }
 
 /**
@@ -67,6 +80,7 @@ export function preloadSoldierSheets(scene: Phaser.Scene): void {
  * art looks better with smooth filtering than with the global pixel-art mode.
  */
 export function registerSoldierAnimations(scene: Phaser.Scene): void {
+  registerBossAnimations(scene);
   for (const sheet of Object.values(SHEETS)) {
     if (!scene.textures.exists(sheet)) continue;
     scene.textures.get(sheet).setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -83,5 +97,57 @@ export function registerSoldierAnimations(scene: Phaser.Scene): void {
         repeat: def.repeat,
       });
     }
+  }
+}
+
+/* ------------------------------------------------------------------ boss */
+
+/**
+ * The final boss sheet, built by `scripts/slice_boss.py` from
+ * images/final_boss.png. Rows have different frame counts, so the frame
+ * indices of each animation come from `boss.json`.
+ */
+export const BOSS_SHEET = 'sheet-boss';
+export const BOSS_FRAME = { width: bossMeta.frameWidth, height: bossMeta.frameHeight } as const;
+
+export type BossAnim = keyof typeof bossMeta.anims;
+
+const BOSS_TIMING: Record<BossAnim, { frameRate: number; repeat: number }> = {
+  idle: { frameRate: 7, repeat: -1 },
+  walk: { frameRate: 10, repeat: -1 },
+  run: { frameRate: 15, repeat: -1 },
+  shoot: { frameRate: 18, repeat: -1 },
+  throw: { frameRate: 10, repeat: 0 },
+  slash: { frameRate: 14, repeat: 0 },
+  roll: { frameRate: 12, repeat: 0 },
+  hurt: { frameRate: 10, repeat: 0 },
+  death: { frameRate: 7, repeat: 0 },
+};
+
+export function bossAnimKey(anim: BossAnim): string {
+  return `${BOSS_SHEET}-${anim}`;
+}
+
+/** A single frame of a boss animation, e.g. the last death frame. */
+export function bossFrame(anim: BossAnim, index = 0): number {
+  const frames = bossMeta.anims[anim];
+  return frames[Math.min(Math.max(index, 0), frames.length - 1)] ?? 0;
+}
+
+export function bossFrameCount(anim: BossAnim): number {
+  return bossMeta.anims[anim].length;
+}
+
+function registerBossAnimations(scene: Phaser.Scene): void {
+  if (!scene.textures.exists(BOSS_SHEET)) return;
+  scene.textures.get(BOSS_SHEET).setFilter(Phaser.Textures.FilterMode.LINEAR);
+  for (const anim of Object.keys(BOSS_TIMING) as BossAnim[]) {
+    const key = bossAnimKey(anim);
+    if (scene.anims.exists(key)) continue;
+    scene.anims.create({
+      key,
+      frames: bossMeta.anims[anim].map((frame) => ({ key: BOSS_SHEET, frame })),
+      ...BOSS_TIMING[anim],
+    });
   }
 }

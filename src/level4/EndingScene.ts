@@ -1,16 +1,23 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
-import { animKey, frameOf, SHEETS } from '@/content/characters';
+import { animKey, frameOf, SHEETS, type SheetKey } from '@/content/characters';
 import { CAPTIVE_TINTS, CAST, INTRO, LEVEL4 } from '@/content/story';
 import { L4_SCENES } from '@/level4/constants';
+import { EndingScenery, groundY, lerpColor, mulColor, RIDGE } from '@/level4/EndingScenery';
 import type { EndingData } from '@/level4/Level4Scene';
 import { playLines } from '@/level4/speakers';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox } from '@/ui/DialogueBox';
 
-const GROUND_Y = 452;
 const FEET_OFFSET = 35;
-const MEMORIAL_X = 610;
+/** Characters' light: moonlit blue at night, white (plus a warm touch) at dawn. */
+const NIGHT_TINT = 0x5d6c9e;
+const DAWN_TINT = 0xfff0e0;
+const WALK_SPEED = 92;
+const SUNRISE_MS = 7000;
+/** Where the hero stops, a few steps short of the grave; the squad lines up behind. */
+const HERO_STOP = RIDGE.flagX - 52;
+const SPACING = 54;
 const CREDITS = [
   'DECODIFY',
   '',
@@ -23,14 +30,32 @@ const CREDITS = [
   `In memory of ${CAST.fallen}`,
 ];
 
+interface Walker {
+  sprite: Phaser.GameObjects.Sprite;
+  sheet: SheetKey;
+  /** The character's own tint, multiplied by the light. */
+  tint: number;
+}
+
+/** Arif leads; Tanvir, Rahim, Sakib and Nabil follow. */
+const SQUAD: { sheet: SheetKey; tint: number }[] = [
+  { sheet: SHEETS.hero, tint: 0xffffff },
+  { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[0] },
+  { sheet: SHEETS.friendTan, tint: 0xffffff },
+  { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[2] },
+  { sheet: SHEETS.friendGreen, tint: 0xffffff },
+];
+
 /**
- * The ending: dawn over the hills, the squad walks home and stops at a marker
- * for their fallen friend. Then mission stats and credits.
- * ENTER skips ahead; at the end it returns to level select.
+ * The ending: the last hour of the night. The squad climbs to the ridge where
+ * Rafi rests, and the sun comes up the moment they reach him. Then mission
+ * stats and credits. ESC skips ahead; at the end it returns to level select.
  */
 export class EndingScene extends Phaser.Scene {
   private ended = false;
   private dialogue!: DialogueBox;
+  private scenery!: EndingScenery;
+  private squad: Walker[] = [];
   private stats: EndingData = { score: 0, lives: 0, timeMs: 0 };
 
   constructor() {
@@ -40,93 +65,109 @@ export class EndingScene extends Phaser.Scene {
   create(data: EndingData): void {
     this.ended = false;
     this.stats = { score: data?.score ?? 0, lives: data?.lives ?? 0, timeMs: data?.timeMs ?? 0 };
-    this.cameras.main.fadeIn(1200, 0, 0, 0);
-    this.paintDawn();
+    this.cameras.main.fadeIn(2000, 0, 0, 0);
+    this.scenery = new EndingScenery(this);
+    this.squad = this.spawnSquad();
     this.dialogue = new DialogueBox(this, { position: 'top' });
     this.input.keyboard?.on('keydown-ESC', () => void this.showCredits());
     this.events.once('shutdown', () => this.dialogue.destroy());
     void this.play();
   }
 
+  override update(time: number): void {
+    this.scenery.update(time);
+  }
+
   private async play(): Promise<void> {
-    const squad = this.spawnSquad();
+    this.caption("The ridge above Cobra's Den  ·  05:41");
+    await this.wait(1200);
     await Promise.all(
-      squad.map((sprite, i) =>
-        this.tween({
-          targets: sprite,
-          x: MEMORIAL_X - 90 - i * 58,
-          duration: 4200,
-          ease: 'Sine.easeOut',
-        }),
-      ),
+      this.squad.map((w, i) => this.walkTo(w, HERO_STOP - i * SPACING)),
     );
-    for (const sprite of squad) sprite.play(animKey(SHEETS.hero, 'idle'));
-    await this.wait(600);
+
+    // They reach him, and the sun comes up.
+    sfx.dawn();
+    this.scenery.sunrise(SUNRISE_MS, (light) => this.lightSquad(light));
+    this.cameras.main.zoomTo(1.06, SUNRISE_MS, 'Sine.easeInOut');
+    await this.wait(2600);
+
+    const hero = this.squad[0]?.sprite;
+    hero?.anims.stop();
+    hero?.setFrame(frameOf('crouchShoot', 0));
+    await this.wait(1600);
     await playLines(this.dialogue, LEVEL4.ending);
     this.dialogue.hide();
-    await this.wait(400);
+    if (hero) hero.play(animKey(SHEETS.hero, 'idle'));
+    await this.wait(2200);
     await this.showCredits();
   }
 
-  /* ------------------------------------------------------------- scenery */
+  /* ------------------------------------------------------------- squad */
 
-  private paintDawn(): void {
-    const g = this.add.graphics().setDepth(DEPTH.background);
-    g.fillGradientStyle(0x2a1f4a, 0x2a1f4a, 0xff9a6a, 0xff9a6a, 1);
-    g.fillRect(0, 0, GAME.WIDTH, GROUND_Y);
-
-    const sun = this.add
-      .circle(GAME.WIDTH * 0.72, GROUND_Y + 40, 70, 0xffd38a)
-      .setDepth(DEPTH.background + 1);
-    this.tweens.add({ targets: sun, y: GROUND_Y - 150, duration: 14000, ease: 'Sine.easeOut' });
-    const glow = this.add.circle(sun.x, sun.y, 130, 0xffb070, 0.25).setDepth(DEPTH.background + 1);
-    this.tweens.add({ targets: glow, y: GROUND_Y - 150, duration: 14000, ease: 'Sine.easeOut' });
-
-    this.hills(0x4a3a5a, 330, 0.004, DEPTH.hills);
-    this.hills(0x2c2a3a, 390, 0.007, DEPTH.hills + 1);
-
-    const ground = this.add.graphics().setDepth(DEPTH.tiles);
-    ground.fillStyle(0x1c1a24, 1);
-    ground.fillRect(0, GROUND_Y, GAME.WIDTH, GAME.HEIGHT - GROUND_Y);
-
-    // A rifle planted in the ground with a helmet: the marker for the fallen friend.
-    const marker = this.add.graphics().setDepth(DEPTH.items);
-    marker.fillStyle(0x15131c, 1);
-    marker.fillRect(MEMORIAL_X - 2, GROUND_Y - 58, 4, 58);
-    marker.fillRect(MEMORIAL_X - 9, GROUND_Y - 40, 18, 3);
-    marker.fillEllipse(MEMORIAL_X, GROUND_Y - 60, 26, 14);
-    this.add
-      .text(MEMORIAL_X, GROUND_Y + 14, CAST.fallen.toUpperCase(), {
-        fontFamily: GAME.MONO,
-        fontSize: '13px',
-        color: '#c9b8a8',
-      })
-      .setOrigin(0.5, 0)
-      .setDepth(DEPTH.items);
-  }
-
-  private hills(color: number, baseY: number, freq: number, depth: number): void {
-    const g = this.add.graphics().setDepth(depth);
-    g.fillStyle(color, 1);
-    g.beginPath();
-    g.moveTo(0, GROUND_Y);
-    for (let x = 0; x <= GAME.WIDTH; x += 16) {
-      g.lineTo(x, baseY + Math.sin(x * freq + baseY) * 34 + Math.sin(x * freq * 2.7) * 14);
-    }
-    g.lineTo(GAME.WIDTH, GROUND_Y);
-    g.closePath();
-    g.fillPath();
-  }
-
-  private spawnSquad(): Phaser.GameObjects.Sprite[] {
-    const tints = [undefined, ...CAPTIVE_TINTS];
-    return tints.map((tint, i) => {
+  private spawnSquad(): Walker[] {
+    return SQUAD.map((def, i) => {
+      const x = -50 - i * SPACING;
       const sprite = this.add
-        .sprite(-60 - i * 58, GROUND_Y - FEET_OFFSET, SHEETS.hero, frameOf('run'))
-        .setDepth(DEPTH.player - i)
-        .play(animKey(SHEETS.hero, 'run'));
-      if (tint !== undefined) sprite.setTint(tint);
-      return sprite;
+        .sprite(x, groundY(x) - FEET_OFFSET, def.sheet, frameOf('idle'))
+        .setDepth(DEPTH.player - i);
+      const walker = { sprite, sheet: def.sheet, tint: def.tint };
+      this.tintWalker(walker, 0);
+      return walker;
+    });
+  }
+
+  /** Walk up the meadow and the slope, following the ground. */
+  private walkTo(w: Walker, x: number): Promise<void> {
+    const { sprite, sheet } = w;
+    const armed = sheet === SHEETS.hero;
+    // The unarmed sheets have a real walk (the crawl row); the hero sheet jogs slowly.
+    sprite.play(animKey(sheet, armed ? 'run' : 'crawl'));
+    if (armed) sprite.anims.timeScale = 0.55;
+    const from = sprite.x;
+    return new Promise((resolve) =>
+      this.tweens.addCounter({
+        from,
+        to: x,
+        duration: ((x - from) / WALK_SPEED) * 1000,
+        onUpdate: (t) => {
+          const nx = t.getValue() ?? x;
+          sprite.setPosition(nx, groundY(nx) - FEET_OFFSET);
+        },
+        onComplete: () => {
+          sprite.anims.timeScale = 1;
+          sprite.play(animKey(sheet, 'idle'));
+          resolve();
+        },
+      }),
+    );
+  }
+
+  private lightSquad(light: number): void {
+    for (const w of this.squad) this.tintWalker(w, light);
+  }
+
+  private tintWalker(w: Walker, light: number): void {
+    w.sprite.setTint(mulColor(w.tint, lerpColor(NIGHT_TINT, DAWN_TINT, light)));
+  }
+
+  /** A quiet time-and-place caption, bottom left. */
+  private caption(text: string): void {
+    const label = this.add
+      .text(28, GAME.HEIGHT - 34, text, {
+        fontFamily: GAME.MONO,
+        fontSize: '14px',
+        color: '#c8d4f0',
+      })
+      .setDepth(DEPTH.overlay - 1)
+      .setAlpha(0);
+    this.tweens.chain({
+      targets: label,
+      tweens: [
+        { alpha: 0.9, duration: 1400 },
+        { alpha: 0.9, duration: 4200 },
+        { alpha: 0, duration: 1400 },
+      ],
+      onComplete: () => label.destroy(),
     });
   }
 

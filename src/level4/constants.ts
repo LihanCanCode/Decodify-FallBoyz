@@ -26,6 +26,7 @@ export const HURT = {
   bossCharge: 26,
   bossTouch: 12,
   bombTimer: 40,
+  bossSlash: 22,
 } as const;
 
 export const BLAST = {
@@ -45,7 +46,7 @@ export const AMBUSH = { triggerCol: 106, left: 98, right: 128 } as const;
 export const BOSS = {
   hp: 110,
   revivedHp: 140,
-  scale: 2.1,
+  scale: 1.15,
   walkSpeed: 90,
   chargeSpeed: 560,
 } as const;
