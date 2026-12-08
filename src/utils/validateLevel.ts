@@ -46,6 +46,14 @@ export function validateLevel(raw: unknown, source = '<level>'): ValidationResul
   if (!isFiniteNumber(level.world)) {
     fail('`world` must be a number');
   }
+  if (level.scene !== undefined && (typeof level.scene !== 'string' || level.scene === '')) {
+    fail('`scene` must be a non-empty string when provided');
+  }
+  // Levels played by another scene (e.g. the Level 2 siege) are not tile
+  // maps, so the map checks below do not apply to them.
+  if (typeof level.scene === 'string' && level.scene !== 'Game') {
+    return { errors, warnings };
+  }
   if (level.tileSize !== undefined && (!isFiniteNumber(level.tileSize) || level.tileSize <= 0)) {
     fail('`tileSize` must be a positive number when provided');
   }

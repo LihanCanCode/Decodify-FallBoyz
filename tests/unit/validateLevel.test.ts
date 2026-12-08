@@ -68,4 +68,14 @@ describe('validateLevel', () => {
     const { errors } = validateLevel(level({ map: [] }));
     expect(errors.join('\n')).toContain('non-empty');
   });
+
+  it('skips tile-map checks for levels played by another scene', () => {
+    const { errors } = validateLevel({ id: 'level-2', world: 1, name: 'Siege', scene: 'Siege' });
+    expect(errors).toEqual([]);
+  });
+
+  it('still requires id, name and world for scene levels', () => {
+    const { errors } = validateLevel({ world: 1, scene: 'Siege' });
+    expect(errors.join('\n')).toContain('`id`');
+  });
 });
