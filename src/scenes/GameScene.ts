@@ -67,7 +67,7 @@ export class GameScene extends Phaser.Scene {
     const levelId = data.levelId ?? gameState.currentLevelId;
     const def = getLevel(levelId);
     if (!def) {
-      this.scene.start(SCENES.LEVEL_SELECT);
+      this.scene.start(SCENES.TITLE);
       return;
     }
     if (def.scene) {

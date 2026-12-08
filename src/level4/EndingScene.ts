@@ -237,7 +237,7 @@ export class EndingScene extends Phaser.Scene {
       if (leaving) return;
       leaving = true;
       this.cameras.main.fadeOut(600, 0, 0, 0);
-      this.time.delayedCall(650, () => this.scene.start(SCENES.LEVEL_SELECT));
+      this.time.delayedCall(650, () => this.scene.start(SCENES.TITLE));
     };
     this.input.keyboard?.once('keydown-ENTER', leave);
     this.input.keyboard?.once('keydown-SPACE', leave);

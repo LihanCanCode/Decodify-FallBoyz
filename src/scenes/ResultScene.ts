@@ -92,11 +92,11 @@ export class ResultScene extends Phaser.Scene {
       });
       new Button(this, GAME.WIDTH / 2, 452, 'Retry this level', { onClick: () => this.retry() });
     } else {
-      new Button(this, GAME.WIDTH / 2, 392, complete ? 'Back to level select' : 'Try again', {
+      new Button(this, GAME.WIDTH / 2, 392, complete ? 'Main menu' : 'Try again', {
         primary: !complete,
         onClick: () => (complete ? this.toSelect() : this.retry()),
       });
-      new Button(this, GAME.WIDTH / 2, 452, complete ? 'Play again' : 'Level select', {
+      new Button(this, GAME.WIDTH / 2, 452, complete ? 'Play again' : 'Main menu', {
         onClick: () => (complete ? this.retry() : this.toSelect()),
       });
     }
@@ -106,8 +106,8 @@ export class ResultScene extends Phaser.Scene {
         GAME.WIDTH / 2,
         GAME.HEIGHT - 26,
         complete && next
-          ? 'ENTER  next      R  retry      ESC  level select'
-          : 'ENTER / ESC  level select      R  retry',
+          ? 'ENTER  next      R  retry      ESC  main menu'
+          : 'ENTER / ESC  main menu      R  retry',
         { fontFamily: GAME.MONO, fontSize: '12px', color: '#c9d6e8' },
       )
       .setOrigin(0.5)
@@ -136,6 +136,6 @@ export class ResultScene extends Phaser.Scene {
   private toSelect(): void {
     bus.emit('toast', { text: '' });
     gameState.reset();
-    this.scene.start(SCENES.LEVEL_SELECT);
+    this.scene.start(SCENES.TITLE);
   }
 }

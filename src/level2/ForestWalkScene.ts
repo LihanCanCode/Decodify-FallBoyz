@@ -53,7 +53,7 @@ export class ForestWalkScene extends Phaser.Scene {
   create(data: { levelId?: string }): void {
     const def = getLevel(data.levelId ?? gameState.currentLevelId);
     if (!def) {
-      this.scene.start(SCENES.LEVEL_SELECT);
+      this.scene.start(SCENES.TITLE);
       return;
     }
     this.levelId = def.id;
