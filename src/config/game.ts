@@ -37,6 +37,7 @@ export const SCENES = {
   INTRO: 'Intro',
   LEVEL_SELECT: 'LevelSelect',
   GAME: 'Game',
+  SIEGE: 'Siege',
   HUD: 'Hud',
   PAUSE: 'Pause',
   RESULT: 'Result',

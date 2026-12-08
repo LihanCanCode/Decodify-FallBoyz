@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
-import { WORLDS, type World } from '@/levels/worlds';
+import { WORLDS, sceneFor, type World } from '@/levels/worlds';
 import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
 import type { LevelDef } from '@/types';
@@ -241,6 +241,6 @@ export class LevelSelectScene extends Phaser.Scene {
     }
 
     gameState.startRun(card.level.id);
-    this.scene.start(SCENES.GAME, { levelId: card.level.id });
+    this.scene.start(sceneFor(card.level), { levelId: card.level.id });
   }
 }

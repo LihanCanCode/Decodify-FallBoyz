@@ -72,7 +72,7 @@ test('boots, starts 1-1, and survives movement input', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page }) => {
+test('completing 1-1 unlocks Level 2 and Enter starts its forest walk', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);
 
@@ -103,21 +103,92 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   });
 
   expect(result.outcome).toBe('complete');
-  expect(result.unlocked).toContain('1-2');
+  expect(result.unlocked).toContain('level-2');
   expect(result.best['1-1']).toBeTruthy();
 
   await page.keyboard.press('Enter');
   await page.waitForFunction(
     () => {
       const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
-      const scene = game.scene.getScene('Game');
-      return game.scene.isActive('Game') && scene?.levelDef?.id === '1-2';
+      return game.scene.isActive('Level2Walk');
     },
     null,
     { timeout: 8000 },
   );
 
-  expect(await activeScenes(page)).toContain('Hud');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+/** Convert game coordinates (960x540) to page coordinates on the scaled canvas. */
+async function toPage(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
+  const box = await page.locator('canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  return { x: box.x + (x * box.width) / 960, y: box.y + (y * box.height) / 540 };
+}
+
+test('siege: drag back and release fires a shell, and winning reaches the result', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    game.scene.getScene('Title').scene.start('Siege', { levelId: 'level-2', intro: 'none' });
+  });
+  await page.waitForFunction(() =>
+    (window as { __DECODIFY__?: any }).__DECODIFY__.scene.isActive('Siege'),
+  );
+  await page.waitForTimeout(400);
+
+  // Grab the cannon (pivot 112,394) and pull down-left, then let go.
+  const from = await toPage(page, 112, 394);
+  const to = await toPage(page, 20, 470);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
+
+  const fired = await page.evaluate(() => {
+    const scene = (window as { __DECODIFY__?: any }).__DECODIFY__.scene.getScene('Siege');
+    return scene.shells.filter((s: { owner: string }) => s.owner === 'player').length;
+  });
+  expect(fired).toBe(1);
+
+  // Shell should land somewhere within a few seconds.
+  await page.waitForFunction(
+    () => {
+      const scene = (window as { __DECODIFY__?: any }).__DECODIFY__.scene.getScene('Siege');
+      return !scene.shells.some((s: { owner: string }) => s.owner === 'player');
+    },
+    null,
+    { timeout: 8000 },
+  );
+
+  // Force the win path: knock the outpost out and check the result screen.
+  await page.evaluate(() => {
+    const scene = (window as { __DECODIFY__?: any }).__DECODIFY__.scene.getScene('Siege');
+    scene.damage('enemy', 999, 'player');
+    scene.checkEnd();
+  });
+  // The victory plays a rescue scene with dialogue; press through it.
+  for (let i = 0; i < 40; i++) {
+    const done = await page.evaluate(() =>
+      (window as { __DECODIFY__?: any }).__DECODIFY__.scene.isActive('Result'),
+    );
+    if (done) break;
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+  }
+  await page.waitForFunction(
+    () => (window as { __DECODIFY__?: any }).__DECODIFY__.scene.isActive('Result'),
+    null,
+    { timeout: 8000 },
+  );
+  const outcome = await page.evaluate(
+    () => (window as { __DECODIFY__?: any }).__DECODIFY__.scene.getScene('Result').result.outcome,
+  );
+  expect(outcome).toBe('complete');
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

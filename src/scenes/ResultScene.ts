@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
-import { getLevel, nextLevel } from '@/levels/worlds';
+import { getLevel, nextLevel, sceneFor } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { Button } from '@/ui/Button';
@@ -28,7 +28,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.background);
 
     this.add
-      .text(GAME.WIDTH / 2, 118, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
+      .text(GAME.WIDTH / 2, 118, data.title ?? (complete ? 'LEVEL COMPLETE' : 'GAME OVER'), {
         fontFamily: GAME.FONT,
         fontSize: '54px',
         fontStyle: 'bold',
@@ -48,13 +48,15 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
 
-    const lines = complete
-      ? [
-          `Coins collected   ${data.coins}`,
-          `Score             ${data.score}`,
-          `Lives remaining   ${data.lives}`,
-        ]
-      : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
+    const lines = data.stats
+      ? data.stats
+      : complete
+        ? [
+            `Coins collected   ${data.coins}`,
+            `Score             ${data.score}`,
+            `Lives remaining   ${data.lives}`,
+          ]
+        : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
 
     this.add
       .text(GAME.WIDTH / 2, 236, lines.join('\n'), {
@@ -67,7 +69,7 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setDepth(DEPTH.overlay);
 
-    if (complete && best) {
+    if (complete && best && !data.stats) {
       this.add
         .text(
           GAME.WIDTH / 2,
@@ -94,7 +96,9 @@ export class ResultScene extends Phaser.Scene {
         primary: !complete,
         onClick: () => (complete ? this.toSelect() : this.retry()),
       });
-      new Button(this, GAME.WIDTH / 2, 452, 'Level select', { onClick: () => this.toSelect() });
+      new Button(this, GAME.WIDTH / 2, 452, complete ? 'Play again' : 'Level select', {
+        onClick: () => (complete ? this.retry() : this.toSelect()),
+      });
     }
 
     this.add
@@ -119,12 +123,14 @@ export class ResultScene extends Phaser.Scene {
 
   private startNext(levelId: string): void {
     gameState.startLevel(levelId);
-    this.scene.start(SCENES.GAME, { levelId });
+    this.scene.start(sceneFor(getLevel(levelId)), { levelId });
   }
 
   private retry(): void {
     gameState.startRun(this.result.levelId);
-    this.scene.start(SCENES.GAME, { levelId: this.result.levelId });
+    this.scene.start(this.result.retryScene ?? sceneFor(getLevel(this.result.levelId)), {
+      levelId: this.result.levelId,
+    });
   }
 
   private toSelect(): void {
