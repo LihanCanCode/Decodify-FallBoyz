@@ -8,7 +8,7 @@ export const CAST = {
   fallen: 'Rafi',
   /** Captured in the ambush; one is rescued per level. */
   captives: ['Tanvir', 'Rahim', 'Sakib', 'Nabil'],
-  enemyFaction: 'Black Cobra',
+  enemyFaction: 'Kukichin Bahini',
 } as const;
 
 export interface StoryLine {
@@ -17,7 +17,7 @@ export interface StoryLine {
 }
 
 export const INTRO = {
-  caption: 'Somewhere in the hill tracts  ·  04:00 hrs',
+  caption: 'Bandarban hill tracts  ·  04:00 hrs',
   warning: 'RPG! GET DOWN!',
   enemyOrder: [{ speaker: 'enemy', text: 'Take the living ones. Leave the dead.' }] as StoryLine[],
   farewell: [
@@ -36,7 +36,7 @@ export const INTRO = {
 /* ------------------------------------------------------------ level 4 */
 
 /** The final boss. Change the name here and every scene follows. */
-export const BOSS_NAME = 'Kuki Chin';
+export const BOSS_NAME = 'Kukichin Commandar';
 
 /** Same tints the captives wear in the intro, in CAST.captives order. */
 export const CAPTIVE_TINTS = [0xffe6cc, 0xd9e8ff, 0xe3ffd6, 0xffd9e2] as const;
@@ -52,8 +52,8 @@ export const FINAL_CODE = 'DECODIFY';
 
 export const LEVEL4 = {
   bossIntro: [
-    { speaker: 'enemy', text: `So the lone survivor crawls into my den.` },
-    { speaker: 'enemy', text: `I am ${BOSS_NAME}. This jungle answers to me.` },
+    { speaker: 'enemy', text: `So the lone survivor crawls into my camp.` },
+    { speaker: 'enemy', text: `I am the ${BOSS_NAME}. This jungle answers to me.` },
     { speaker: 'hero', text: `I'm here for my brother. Step aside or go down.` },
     { speaker: 'enemy', text: 'Then come and take him!' },
   ] as StoryLine[],

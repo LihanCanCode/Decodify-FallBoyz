@@ -57,7 +57,7 @@ const SPEAKERS: Record<LabibSpeaker, Speaker> = {
   // Sakib, freed from the vault. Same tint he wears in the intro.
   captive: {
     name: RESCUED_HERE,
-    sheet: SHEETS.hero,
+    sheet: SHEETS.heroUnarmed,
     frame: frameOf('idle'),
     color: '#8fd3ff',
     tint: CAPTIVE_TINTS[2],

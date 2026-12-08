@@ -120,7 +120,7 @@ function drawPlayerBase(ctx: Ctx): void {
   sandbags(ctx, 4, 116, 72, 2);
 }
 
-/** Black Cobra outpost: concrete pillbox, hazard stripes, wire, lamp, pole. */
+/** Kukichin Bahini outpost: concrete pillbox, hazard stripes, wire, lamp, pole. */
 function drawEnemyBase(ctx: Ctx): void {
   ctx.fillStyle = '#9a9a9a';
   ctx.fillRect(103, 0, 3, 46);

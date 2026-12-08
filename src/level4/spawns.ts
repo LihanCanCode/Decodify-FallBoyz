@@ -2,7 +2,7 @@ import type { EnemyKind } from '@/level4/enemies';
 import { MEDKIT_HP } from '@/systems/GameState';
 
 /**
- * Where everything stands in "Cobra's Den" (src/level4/level4.json).
+ * Where everything stands in "Myanmar Base Camp" (src/level4/level4.json).
  * `row` is the tile row of the surface the thing stands on: 13 is the ground,
  * smaller numbers are bunkers, bridges and ledges.
  */

@@ -229,7 +229,7 @@ const riverDawn: PreviewBuilder = (scene, c, w, h) => {
   }
   c.add(scene.add.rectangle(0, h - 12, w, 12, 0x1e1628).setOrigin(0));
 
-  // Black Cobra helicopter hunting along the river.
+  // Kukichin Bahini helicopter hunting along the river.
   const heli = scene.add
     .image(w + 40, h * 0.34, MENU_TEX.heli)
     .setTint(0x1a1424)

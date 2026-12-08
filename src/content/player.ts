@@ -9,8 +9,9 @@ import type { GameScene } from '@/scenes/GameScene';
  * │  YOUR CHARACTER LIVES HERE                                       │
  * └──────────────────────────────────────────────────────────────────┘
  *
- * The hero is the unarmed soldier from art/hero/soldier-source.png: he has
- * no gun and fights with his fists. That hand-drawn
+ * The hero is the unarmed soldier from art/hero/soldier-source.png (the
+ * green-camo "main hero", the same soldier as the knife and rifle sheets): he
+ * has no gun and fights with his fists. That hand-drawn
  * sheet is cleaned, aligned and packed by:
  *
  *   python3 scripts/build-hero-sheet.py
@@ -95,8 +96,8 @@ export const PLAYER_SPEC: PlayerSpec = {
   bodies: {
     stand: box(20, 46),
     crouch: box(22, 36),
-    // no crawling art: moving while low is a crouched shuffle, same box
-    prone: box(22, 36),
+    // moving while low is a belly crawl, so the box is long and flat
+    prone: box(40, 20),
   },
   muzzle: {
     stand: { x: 34, y: 4 },
@@ -115,9 +116,9 @@ export const PLAYER_SPEC: PlayerSpec = {
     shoot: F.punch,
     crouch: [F.crouch[0]!],
     crouchShoot: F.crouch,
-    // shuffling forward in the low guard
-    crawl: F.crouch,
-    walk: F.walk,
+    crawl: F.crawl,
+    // no walk row: the run row, played slower
+    walk: F.run,
     // punch row: guard, then the jab thrown out
     strike: F.punch,
     // grenade wind-up: crouch low and steady

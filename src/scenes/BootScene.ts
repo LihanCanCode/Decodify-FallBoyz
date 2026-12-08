@@ -70,7 +70,7 @@ export class PreloadScene extends Phaser.Scene {
       frameHeight: soldierKnife.frameHeight,
     });
 
-    // The Black Cobra knife fighter, built by the same script.
+    // The Kukichin Bahini knife fighter, built by the same script.
     preloadKnifer(this);
 
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try

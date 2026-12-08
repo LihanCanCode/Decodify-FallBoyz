@@ -79,16 +79,16 @@ export class ForestWalkScene extends Phaser.Scene {
     this.buildProps();
 
     this.hero = this.add
-      .sprite(140, GROUND_Y + 2, SHEETS.hero, 0)
+      .sprite(140, GROUND_Y + 2, SHEETS.heroUnarmed, 0)
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.player)
-      .play(animKey(SHEETS.hero, 'idle'));
+      .play(animKey(SHEETS.heroUnarmed, 'idle'));
     this.ally = this.add
-      .sprite(140 - ALLY_GAP, GROUND_Y + 2, SHEETS.hero, 0)
+      .sprite(140 - ALLY_GAP, GROUND_Y + 2, SHEETS.heroUnarmed, 0)
       .setOrigin(0.5, 1)
       .setTint(TINT.ally)
       .setDepth(DEPTH.player - 1)
-      .play({ key: animKey(SHEETS.hero, 'idle'), startFrame: 2 });
+      .play({ key: animKey(SHEETS.heroUnarmed, 'idle'), startFrame: 2 });
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_W, GAME.HEIGHT);
@@ -193,7 +193,7 @@ export class ForestWalkScene extends Phaser.Scene {
     g.fillStyle(0x7d5c33).fillRoundedRect(signX - 40, GROUND_Y - 70, 80, 26, 4);
     g.lineStyle(2, 0x3a2716).strokeRoundedRect(signX - 40, GROUND_Y - 70, 80, 26, 4);
     this.add
-      .text(signX, GROUND_Y - 57, 'RIDGE ▶', {
+      .text(signX, GROUND_Y - 57, 'RUMA ▶', {
         fontFamily: GAME.FONT,
         fontSize: '14px',
         fontStyle: 'bold',
@@ -342,8 +342,8 @@ export class ForestWalkScene extends Phaser.Scene {
 
   private async talk(t: Talk): Promise<void> {
     this.talking = true;
-    this.hero.play(animKey(SHEETS.hero, 'idle'));
-    this.ally.play(animKey(SHEETS.hero, 'idle'));
+    this.hero.play(animKey(SHEETS.heroUnarmed, 'idle'));
+    this.ally.play(animKey(SHEETS.heroUnarmed, 'idle'));
     // Turn to face each other.
     this.hero.setFlipX(this.ally.x < this.hero.x);
     this.ally.setFlipX(this.hero.x < this.ally.x);
@@ -365,7 +365,7 @@ export class ForestWalkScene extends Phaser.Scene {
     this.leaving = true;
     this.cameras.main.stopFollow();
     this.tweens.add({ targets: [this.objective, this.controls], alpha: 0, duration: 300 });
-    for (const s of [this.hero, this.ally]) s.setFlipX(false).play(animKey(SHEETS.hero, 'run'));
+    for (const s of [this.hero, this.ally]) s.setFlipX(false).play(animKey(SHEETS.heroUnarmed, 'run'));
     this.tweens.add({ targets: this.hero, x: WORLD_W + 60, duration: 1300 });
     this.tweens.add({ targets: this.ally, x: WORLD_W + 20, duration: 1500 });
     await this.wait(700);
@@ -443,7 +443,7 @@ export class ForestWalkScene extends Phaser.Scene {
   }
 
   private playLoop(sprite: Phaser.GameObjects.Sprite, anim: 'run' | 'idle'): void {
-    const key = animKey(SHEETS.hero, anim);
+    const key = animKey(SHEETS.heroUnarmed, anim);
     if (sprite.anims.currentAnim?.key !== key) sprite.play(key);
   }
 

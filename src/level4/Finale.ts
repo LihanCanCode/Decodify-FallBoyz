@@ -8,7 +8,7 @@ import type { Boss } from '@/level4/Boss';
 import { CodeLock } from '@/level4/CodeLock';
 import { HURT } from '@/level4/constants';
 import type { Hud4 } from '@/level4/Hud4';
-import { playLines } from '@/level4/speakers';
+import { LAST_CAPTIVE, playLines } from '@/level4/speakers';
 import { L4_TEX } from '@/level4/textures';
 import type { L4Context } from '@/level4/types';
 import type { Weather } from '@/level4/Weather';
@@ -92,7 +92,8 @@ export class Finale {
       .setDepth(DEPTH.npcs - 2);
     // Nabil, hands empty, crouched in the corner of the cage.
     this.captive = s.add
-      .sprite(cageX, feetY - FEET_OFFSET, SHEETS.friendGreen, frameOf('crouchShoot', 0))
+      .sprite(cageX, feetY - FEET_OFFSET, SHEETS.heroUnarmed, frameOf('crouchShoot', 0))
+      .setTint(CAPTIVE_TINTS[LAST_CAPTIVE])
       .setFlipX(true)
       .setDepth(DEPTH.npcs - 1);
     this.bars = s.add.image(cageX, feetY, L4_TEX.cageBars).setOrigin(0.5, 1).setDepth(DEPTH.npcs);
@@ -114,7 +115,7 @@ export class Finale {
     this.idle(this.player(), 'hero', 1);
     // From here the camera is directed by the script, not the hero.
     this.scene.cameras.main.stopFollow();
-    this.captive.play(animKey(SHEETS.friendGreen, 'idle'));
+    this.captive.play(animKey(SHEETS.heroUnarmed, 'idle'));
     await this.say(LEVEL4.bossDown);
 
     await this.defuse();
@@ -184,8 +185,8 @@ export class Finale {
       duration: 700,
       ease: 'Back.easeIn',
     });
-    await this.walk(this.captive, this.cageX - 44, SHEETS.friendGreen);
-    this.idle(this.captive, SHEETS.friendGreen, -1);
+    await this.walk(this.captive, this.cageX - 44, SHEETS.heroUnarmed);
+    this.idle(this.captive, SHEETS.heroUnarmed, -1);
   }
 
   /** The hero tosses Nabil a bandolier of grenades. */
@@ -197,10 +198,10 @@ export class Finale {
     sfx.blip(660);
     await this.arc(nade, this.captive.x - 6, this.captive.y - 6, 60, 520);
     nade.destroy();
-    this.captive.play(animKey(SHEETS.friendGreen, 'crouchShoot'));
+    this.captive.play(animKey(SHEETS.heroUnarmed, 'crouchShoot'));
     sfx.blip(990);
     await this.wait(600);
-    this.idle(this.captive, SHEETS.friendGreen, -1);
+    this.idle(this.captive, SHEETS.heroUnarmed, -1);
   }
 
   /** The three captives rescued in earlier levels run in from the left. */
@@ -225,7 +226,7 @@ export class Finale {
     await Promise.all(arrivals);
     mates.push({
       sprite: this.captive,
-      sheet: SHEETS.friendGreen,
+      sheet: SHEETS.heroUnarmed,
       role: 'grenadier',
       nextShot: 0,
     });

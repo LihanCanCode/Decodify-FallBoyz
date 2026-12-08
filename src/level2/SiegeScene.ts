@@ -73,7 +73,7 @@ const ZONE = { minDeg: -10, maxDeg: 85, dA: 1, dP: 0.02 } as const;
  * Level 2: artillery duel across a ridge.
  *
  * Pull back from the cannon like a slingshot, a white arc previews the
- * flight, release fires. The Black Cobra outpost answers on a timer. Shells
+ * flight, release fires. The Kukichin Bahini outpost answers on a timer. Shells
  * dig craters into the mountain. Silence the outpost to free the captive;
  * lose your battery and you retry.
  *
@@ -284,21 +284,21 @@ export class SiegeScene extends Phaser.Scene {
       .setDepth(opts.depth ?? DEPTH.player);
     if (opts.tint !== undefined) sprite.setTint(opts.tint);
     sprite.play({
-      key: animKey(sheet as typeof SHEETS.hero, opts.anim ?? 'idle'),
+      key: animKey(sheet as typeof SHEETS.heroUnarmed, opts.anim ?? 'idle'),
       startFrame: Phaser.Math.Between(0, 3),
     });
     return sprite;
   }
 
   private createCast(): void {
-    this.hero = this.soldier(SHEETS.hero, CAST_SPOTS.hero.x, CAST_SPOTS.hero.y);
-    this.ally = this.soldier(SHEETS.hero, CAST_SPOTS.ally.x, CAST_SPOTS.ally.y, {
+    this.hero = this.soldier(SHEETS.heroUnarmed, CAST_SPOTS.hero.x, CAST_SPOTS.hero.y);
+    this.ally = this.soldier(SHEETS.heroUnarmed, CAST_SPOTS.ally.x, CAST_SPOTS.ally.y, {
       tint: TINT.ally,
       depth: DEPTH.player - 1,
     });
 
     // Rahim, slumped in a cage behind the outpost.
-    this.captive = this.soldier(SHEETS.hero, CAST_SPOTS.captive.x, CAST_SPOTS.captive.y, {
+    this.captive = this.soldier(SHEETS.heroUnarmed, CAST_SPOTS.captive.x, CAST_SPOTS.captive.y, {
       flip: true,
       tint: TINT.captive,
       depth: DEPTH.enemies - 2,
@@ -315,11 +315,11 @@ export class SiegeScene extends Phaser.Scene {
       callback: () => {
         if (!this.cage.active) return;
         this.tweens.add({ targets: this.cage, x: '+=1.5', duration: 50, yoyo: true, repeat: 3 });
-        this.playOnce(this.captive, SHEETS.hero, 'hurt');
+        this.playOnce(this.captive, SHEETS.heroUnarmed, 'hurt');
       },
     });
 
-    // Black Cobra troopers. They fall one by one as the outpost breaks.
+    // Kukichin Bahini troopers. They fall one by one as the outpost breaks.
     const [lookoutAt, guardAt, gunnerAt] = SIEGE.trooperDeathsAt;
     const spots: Array<[Vec, number, number]> = [
       [CAST_SPOTS.lookout, lookoutAt, LAYOUT.enemy.baseY - 4],
@@ -369,10 +369,10 @@ export class SiegeScene extends Phaser.Scene {
 
   /** Play a one-shot animation, then fall back to idle. */
   private playOnce(sprite: Phaser.GameObjects.Sprite, sheet: string, anim: SoldierAnim): void {
-    const key = animKey(sheet as typeof SHEETS.hero, anim);
+    const key = animKey(sheet as typeof SHEETS.heroUnarmed, anim);
     sprite.play(key);
     sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + key, () => {
-      if (sprite.active) sprite.play(animKey(sheet as typeof SHEETS.hero, 'idle'));
+      if (sprite.active) sprite.play(animKey(sheet as typeof SHEETS.heroUnarmed, 'idle'));
     });
   }
 
@@ -435,9 +435,9 @@ export class SiegeScene extends Phaser.Scene {
     await this.wait(1500);
 
     // Arif sprints in and vaults onto the bunker.
-    this.hero.play(animKey(SHEETS.hero, 'run'));
+    this.hero.play(animKey(SHEETS.heroUnarmed, 'run'));
     await this.tweenTo({ targets: this.hero, x: 34, duration: 520, ease: 'Linear' });
-    this.hero.play(animKey(SHEETS.hero, 'jump'));
+    this.hero.play(animKey(SHEETS.heroUnarmed, 'jump'));
     const from = { x: this.hero.x, y: this.hero.y };
     const arc = { t: 0 };
     await this.tweenTo({
@@ -451,7 +451,7 @@ export class SiegeScene extends Phaser.Scene {
       },
     });
     this.dust(this.hero.x, this.hero.y);
-    this.hero.play(animKey(SHEETS.hero, 'idle'));
+    this.hero.play(animKey(SHEETS.heroUnarmed, 'idle'));
     await this.wait(300);
 
     await this.say(LEVEL2.briefing);
@@ -470,7 +470,7 @@ export class SiegeScene extends Phaser.Scene {
     cam.setZoom(1).centerOn(GAME.WIDTH / 2, GAME.HEIGHT / 2);
     cam.resetFX();
     this.tweens.killTweensOf(this.hero);
-    this.hero.setPosition(CAST_SPOTS.hero.x, CAST_SPOTS.hero.y).play(animKey(SHEETS.hero, 'idle'));
+    this.hero.setPosition(CAST_SPOTS.hero.x, CAST_SPOTS.hero.y).play(animKey(SHEETS.heroUnarmed, 'idle'));
     this.hud.dialogue.hide();
     void this.hud.letterbox(false, 200);
     this.startBattle(true);
@@ -688,7 +688,7 @@ export class SiegeScene extends Phaser.Scene {
 
     if (aim.power < SIEGE.minPower || !this.playerCanFire()) {
       this.views.player.barrel.setRotation(LAYOUT.player.restAngle);
-      this.hero.play(animKey(SHEETS.hero, 'idle'));
+      this.hero.play(animKey(SHEETS.heroUnarmed, 'idle'));
       this.readyRing.setVisible(this.phase === 'battle');
       return;
     }
@@ -864,7 +864,7 @@ export class SiegeScene extends Phaser.Scene {
 
     if (isPlayer) {
       this.stats.shots += 1;
-      this.hero.play(animKey(SHEETS.hero, 'idle'));
+      this.hero.play(animKey(SHEETS.heroUnarmed, 'idle'));
       this.tweens.add({ targets: this.hero, x: CAST_SPOTS.hero.x - 4, duration: 70, yoyo: true });
     } else {
       this.markIncoming(shell);
@@ -1006,7 +1006,7 @@ export class SiegeScene extends Phaser.Scene {
     } else if (shell.threat) {
       this.hud.incoming(false);
       if (this.phase === 'battle') {
-        for (const s of [this.hero, this.ally]) s.play(animKey(SHEETS.hero, 'idle'));
+        for (const s of [this.hero, this.ally]) s.play(animKey(SHEETS.heroUnarmed, 'idle'));
       }
     }
   }
@@ -1095,7 +1095,7 @@ export class SiegeScene extends Phaser.Scene {
         else this.playOnce(t.sprite, SHEETS.enemy, 'hurt');
       }
     } else {
-      for (const s of [this.hero, this.ally]) this.playOnce(s, SHEETS.hero, 'hurt');
+      for (const s of [this.hero, this.ally]) this.playOnce(s, SHEETS.heroUnarmed, 'hurt');
     }
 
     // Damage label: a centre hit gets a big gold callout, a graze a small grey one.
@@ -1375,8 +1375,8 @@ export class SiegeScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.zoomTo(1, 500, 'Sine.easeInOut');
     cam.pan(GAME.WIDTH / 2, GAME.HEIGHT / 2, 500, 'Sine.easeInOut');
-    this.hero.play(animKey(SHEETS.hero, 'jump'));
-    this.ally.play(animKey(SHEETS.hero, 'jump'));
+    this.hero.play(animKey(SHEETS.heroUnarmed, 'jump'));
+    this.ally.play(animKey(SHEETS.heroUnarmed, 'jump'));
     await this.wait(700);
     void this.hud.letterbox(true);
     await this.step(this.hud.stamp(LEVEL2.victory, `Now get ${CAPTIVE} out`, '#b7f0c8'));
@@ -1388,13 +1388,13 @@ export class SiegeScene extends Phaser.Scene {
     this.breakCage();
     await this.wait(500);
     this.captive.anims.timeScale = 1;
-    this.captive.setFlipX(true).play(animKey(SHEETS.hero, 'run'));
+    this.captive.setFlipX(true).play(animKey(SHEETS.heroUnarmed, 'run'));
     await this.tweenTo({ targets: this.captive, x: CAST_SPOTS.captiveFreeX, duration: 520 });
-    this.captive.play(animKey(SHEETS.hero, 'jump'));
+    this.captive.play(animKey(SHEETS.heroUnarmed, 'jump'));
     await this.wait(650);
-    this.captive.play(animKey(SHEETS.hero, 'idle'));
-    this.hero.play(animKey(SHEETS.hero, 'idle'));
-    this.ally.play(animKey(SHEETS.hero, 'idle'));
+    this.captive.play(animKey(SHEETS.heroUnarmed, 'idle'));
+    this.hero.play(animKey(SHEETS.heroUnarmed, 'idle'));
+    this.ally.play(animKey(SHEETS.heroUnarmed, 'idle'));
 
     await this.say(LEVEL2.rescue);
     cam.zoomTo(1, 900, 'Sine.easeInOut');
@@ -1442,7 +1442,7 @@ export class SiegeScene extends Phaser.Scene {
       const fromX = s.x;
       const fromY = s.y;
       const arc = { t: 0 };
-      s.play(animKey(SHEETS.hero, 'death'));
+      s.play(animKey(SHEETS.heroUnarmed, 'death'));
       this.tweens.add({
         targets: arc,
         t: 1,
@@ -1503,7 +1503,7 @@ export class SiegeScene extends Phaser.Scene {
       this.aimGfx.clear();
       this.powerText.setVisible(false);
       this.views.player.barrel.setRotation(LAYOUT.player.restAngle);
-      this.hero.play(animKey(SHEETS.hero, 'idle'));
+      this.hero.play(animKey(SHEETS.heroUnarmed, 'idle'));
       this.readyRing.setVisible(true);
     }
     this.scene.pause();

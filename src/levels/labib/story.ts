@@ -8,7 +8,7 @@ import { encode } from './cipher';
  * Where we are in the story: the prologue ambush took four captives, one
  * rescued per level (Level 1 Tanvir, Level 2 Rahim, Level 3 Sakib, Level 4
  * Nabil). Rahim, freed at the end of Level 2, starts this level with Arif.
- * Arif shoots down a Black Cobra gunship, recovers four torn intel pages that
+ * Arif shoots down a Kukichin Bahini gunship, recovers four torn intel pages that
  * explain the cipher on the vault, and frees Sakib from it. The vault code is
  * the same FINAL_CODE that Level 4's lock asks for.
  */
@@ -22,7 +22,7 @@ export const LAST_CAPTIVE = CAST.captives[3];
 
 /** The vault password. The player has to decode it from CIPHER_TEXT. */
 export const ANSWER = FINAL_CODE;
-/** Caesar wheel shift Black Cobra uses. */
+/** Caesar wheel shift Kukichin Bahini uses. */
 export const CIPHER_SHIFT = 3;
 /** What is painted on the vault door and shown on the terminal: GHFRGLIB. */
 export const CIPHER_TEXT = encode(ANSWER, CIPHER_SHIFT);
@@ -46,7 +46,7 @@ export const LINES = {
     },
     {
       speaker: 'helper',
-      text: `I heard the guards talking. ${RESCUED_HERE} is locked in a ${CAST.enemyFaction} cipher vault past the ridge, beyond their helicopter landing zone.`,
+      text: `I heard the guards talking. ${RESCUED_HERE} is locked in a ${CAST.enemyFaction} cipher vault at Thanchi, beyond their helicopter landing zone.`,
     },
     {
       speaker: 'helper',
@@ -125,6 +125,6 @@ export const TIPS = {
 export const INTEL_PAGES: string[] = [
   `${CAST.enemyFaction} locks its doors with a Caesar wheel: every letter of the password is slid along the alphabet.`,
   `Wheel key is ${CIPHER_SHIFT}. To ENCODE, slide each letter FORWARD ${CIPHER_SHIFT} (A becomes D, B becomes E).`,
-  `To DECODE, slide each letter BACK ${CIPHER_SHIFT}. Test word: ${encode('COBRA', CIPHER_SHIFT)} decodes to COBRA.`,
+  `To DECODE, slide each letter BACK ${CIPHER_SHIFT}. Test word: ${encode('THANCHI', CIPHER_SHIFT)} decodes to THANCHI.`,
   'The wheel wraps around: going back from A lands on Z. (Back three from A is X.)',
 ];

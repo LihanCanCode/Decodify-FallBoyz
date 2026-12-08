@@ -7,7 +7,7 @@ import type { Speaker } from '@/ui/DialogueBox';
  * the cast there renames it here too.
  *
  * Tanvir was freed in Level 1 and brought the intel that leads here; Rahim
- * is held in a cage behind the Black Cobra outpost.
+ * is held in a cage behind the Kukichin Bahini outpost.
  */
 export const ALLY = CAST.captives[0];
 export const CAPTIVE = CAST.captives[1];
@@ -19,17 +19,17 @@ export const TINT = {
 } as const;
 
 export const SPEAKERS = {
-  hero: { name: CAST.hero, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
+  hero: { name: CAST.hero, sheet: SHEETS.heroUnarmed, frame: frameOf('idle'), color: '#9be07a' },
   ally: {
     name: ALLY,
-    sheet: SHEETS.hero,
+    sheet: SHEETS.heroUnarmed,
     frame: frameOf('idle', 1),
     color: '#ffd9a0',
     tint: TINT.ally,
   },
   captive: {
     name: CAPTIVE,
-    sheet: SHEETS.hero,
+    sheet: SHEETS.heroUnarmed,
     frame: frameOf('idle', 2),
     color: '#9fd0ff',
     tint: TINT.captive,
@@ -42,8 +42,8 @@ export interface Line {
 }
 
 export const LEVEL2 = {
-  caption: `${CAST.enemyFaction} outpost  ·  Ridge sector  ·  14:40 hrs`,
-  title: 'SIEGE AT THE RIDGE',
+  caption: `${CAST.enemyFaction} outpost  ·  Ruma  ·  14:40 hrs`,
+  title: 'SIEGE OF RUMA',
   subtitle: `SILENCE THE GUN  ·  FREE ${CAPTIVE.toUpperCase()}`,
   /** Short tactical briefing at the battery. The "where and how" talk happens on the walk. */
   briefing: [
@@ -62,13 +62,13 @@ export const LEVEL2 = {
     { who: 'hero', text: `Can you still fight, ${CAPTIVE}?` },
     {
       who: 'captive',
-      text: `Give me my launcher back. And listen: their helicopter patrols the river valley at dawn.`,
+      text: `Give me my launcher back. And listen: their helicopter patrols the Sangu river at Thanchi at dawn.`,
     },
   ] as Line[],
   reward: {
     heading: `${CAPTIVE.toUpperCase()} RESCUED`,
     weapon: `${CAPTIVE}'s RPG launcher`,
-    intel: `A ${CAST.enemyFaction} helicopter patrols the river valley at dawn`,
+    intel: `A ${CAST.enemyFaction} helicopter patrols the Sangu river at Thanchi at dawn`,
   },
   victory: 'OUTPOST DESTROYED',
   defeat: 'YOUR BATTERY HAS FALLEN',
@@ -82,10 +82,10 @@ export interface Talk {
 }
 
 export const LEVEL2_WALK = {
-  caption: 'Hill tracts forest  ·  13:10 hrs',
+  caption: 'Forest trail to Ruma  ·  13:10 hrs',
   title: 'LEVEL 2',
-  subtitle: 'THE ROAD TO THE RIDGE',
-  objective: `Reach the ridge with ${ALLY}`,
+  subtitle: 'THE ROAD TO RUMA',
+  objective: `Reach Ruma with ${ALLY}`,
   controls: 'A / D  or  ← →  walk      ESC  skip to the siege',
   talks: [
     {
@@ -97,7 +97,7 @@ export const LEVEL2_WALK = {
         },
         {
           who: 'ally',
-          text: `I heard the guards talking. A ${CAST.enemyFaction} outpost on the ridge, past this forest.`,
+          text: `I heard the guards talking. A ${CAST.enemyFaction} outpost at Ruma, past this forest.`,
         },
         { who: 'hero', text: 'Is he hurt?' },
         {
@@ -111,7 +111,7 @@ export const LEVEL2_WALK = {
       lines: [
         {
           who: 'ally',
-          text: `The ridge is a fortress, ${CAST.hero}. A mortar, lookouts, armed guards. We would never get close on foot.`,
+          text: `That Ruma outpost is a fortress, ${CAST.hero}. A mortar, lookouts, armed guards. We would never get close on foot.`,
         },
         {
           who: 'hero',

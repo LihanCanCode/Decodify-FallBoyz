@@ -27,7 +27,7 @@ const DIAL_Y = 214;
 const GREEN = '#5cf29a';
 
 /**
- * The Black Cobra cipher lock. Eight letter wheels start on the intercepted
+ * The Kukichin Bahini cipher lock. Eight letter wheels start on the intercepted
  * text; the hero turns each one back three places to read the password.
  *
  * Keyboard: ← → choose a wheel, ↑ ↓ turn it, or just type letters.
@@ -66,7 +66,7 @@ export class LabibPuzzleScene extends Phaser.Scene {
       .lineStyle(3, 0x5cf29a, 0.9)
       .strokeRoundedRect(36, 26, GAME.WIDTH - 72, GAME.HEIGHT - 52, 12);
 
-    this.text(cx, 52, 'BLACK COBRA  ·  CIPHER LOCK', 24, GREEN, true);
+    this.text(cx, 52, 'KUKICHIN BAHINI  ·  CIPHER LOCK', 24, GREEN, true);
     this.text(cx, 92, `INTERCEPTED PASSWORD:   ${[...CIPHER_TEXT].join(' ')}`, 17, '#ff6b6b', true);
     this.text(cx, 122, 'Turn each wheel to decode it.', 14, '#9fc8b0');
 

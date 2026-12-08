@@ -59,7 +59,7 @@ registerEntity('npc.keeper', (scene, spec) => {
 
 /* ------------------------------------------------------ jungle combat */
 
-// Black Cobra soldiers (painted enemy sheet): melee brawler and ridge gunner.
+// Kukichin Bahini soldiers (painted enemy sheet): melee brawler and ridge gunner.
 registerEntity('enemy.brawler', (scene, spec) => new Brawler(scene, spec.x, spec.y));
 registerEntity('enemy.gunner', (scene, spec) => new Gunner(scene, spec.x, spec.y));
 

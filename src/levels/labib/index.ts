@@ -12,7 +12,7 @@ import { CipherTerminal, Gate, IntelPage, Overhang, type GateKind } from './prop
 import { labibWorld, type Checkpoint } from './world';
 
 /**
- * Level "Labib" (story level 3): rescued friend at your side, a Black Cobra
+ * Level "Labib" (story level 3): rescued friend at your side, a Kukichin Bahini
  * gunship, four intel pages and a cipher vault whose password is DECODIFY.
  *
  * Importing this module registers the level's object types (done from
@@ -93,7 +93,7 @@ registerEntity('labib.gate', (scene, spec) => {
 // behind it until it slides open.
 registerEntity('labib.captive', (scene, spec) => {
   const sprite = scene.add
-    .sprite(spec.x, spec.y + TILE / 2 + 1, SHEETS.hero, frameOf('hurt', 1))
+    .sprite(spec.x, spec.y + TILE / 2 + 1, SHEETS.heroUnarmed, frameOf('hurt', 1))
     .setOrigin(0.5, 1)
     .setFlipX(true)
     .setTint(CAPTIVE_TINTS[2])
