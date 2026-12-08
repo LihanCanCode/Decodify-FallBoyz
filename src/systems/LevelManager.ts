@@ -2,13 +2,16 @@ import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import { createEntity } from '@/core/Registry';
 import { TEX } from '@/core/textures';
+import { resolveTheme } from '@/config/theme';
+import { CANOPY_FRAMES, CANOPY_HEIGHT, PALM_HEIGHT } from '@/core/jungleTextures';
+import { sway } from '@/core/background';
 import { levelHeight, levelWidth, kindForChar } from '@/data/legend';
 import { Spring } from '@/entities/Spring';
 import { Spikes } from '@/entities/Spikes';
 import { tileCenter } from '@/utils/math';
 import type { GameScene } from '@/scenes/GameScene';
 import type { Goal } from '@/entities/Goal';
-import type { LevelDef, TileKind } from '@/types';
+import type { LevelDef, Theme, TileKind } from '@/types';
 
 /**
  * Turns a level definition into a playable world.
@@ -34,6 +37,7 @@ export class LevelManager {
   goal?: Goal;
 
   private solidGrid = new Set<string>();
+  private theme: Theme;
   private spawned: Phaser.GameObjects.GameObject[] = [];
 
   constructor(
@@ -48,6 +52,7 @@ export class LevelManager {
 
     this.solids = scene.physics.add.staticGroup();
     this.oneways = scene.physics.add.staticGroup();
+    this.theme = resolveTheme(def.theme);
   }
 
   build(): void {
@@ -78,6 +83,12 @@ export class LevelManager {
   }
 
   private buildTiles(): void {
+    const tiles = this.theme.tiles ?? {
+      top: TEX.tileGrass,
+      fill: TEX.tileDirt,
+      oneway: TEX.tileOneway,
+    };
+
     for (let y = 0; y < this.heightTiles; y++) {
       for (let x = 0; x < this.widthTiles; x++) {
         const kind = this.kindAt(x, y);
@@ -90,13 +101,12 @@ export class LevelManager {
           case 'solid': {
             this.solidGrid.add(`${x},${y}`);
             const exposedTop = this.kindAt(x, y - 1) !== 'solid';
-            this.scene.add
-              .image(px, py, exposedTop ? TEX.tileGrass : TEX.tileDirt)
-              .setDepth(DEPTH.tiles);
+            this.scene.add.image(px, py, exposedTop ? tiles.top : tiles.fill).setDepth(DEPTH.tiles);
+            if (exposedTop) this.decorateTop(x, y);
             break;
           }
           case 'oneway':
-            this.scene.add.image(px, py, TEX.tileOneway).setDepth(DEPTH.oneway);
+            this.scene.add.image(px, py, tiles.oneway).setDepth(DEPTH.oneway);
             break;
           case 'spike':
             this.spawned.push(new Spikes(this.scene, px, py));
@@ -107,6 +117,47 @@ export class LevelManager {
         }
       }
     }
+  }
+
+  /**
+   * Scenery above an exposed ground tile (the jungle canopy, for example).
+   * Purely visual: it has no body and sits behind everything that moves.
+   * Only drawn where the whole strip fits in open air.
+   */
+  private decorateTop(x: number, y: number): void {
+    const bottom = y * this.tileSize + 6; // tuck the plants into the grass cap
+
+    const strip = this.theme.topDecor;
+    if (strip && this.openAbove(x, y, CANOPY_HEIGHT)) {
+      this.scene.add
+        .image(x * this.tileSize, bottom, strip, x % CANOPY_FRAMES)
+        .setOrigin(0, 1)
+        .setDepth(DEPTH.tiles - 1);
+    }
+
+    // A swaying tree on roughly every third column, picked by a hash of the
+    // position so the same level always grows the same forest.
+    const tree = this.theme.topTrees;
+    const hash = (x * 73856093) ^ (y * 19349663);
+    if (tree && Math.abs(hash) % 3 === 0 && this.openAbove(x, y, PALM_HEIGHT)) {
+      const palm = this.scene.add
+        .image(x * this.tileSize + this.tileSize / 2, bottom, tree)
+        .setOrigin(0.5, 1)
+        .setFlipX(hash % 2 === 0)
+        .setScale(0.85 + (Math.abs(hash) % 5) * 0.08)
+        .setDepth(DEPTH.tiles - 2);
+      sway(this.scene, palm, 3);
+    }
+  }
+
+  /** True when the `heightPx` of air above tile (x, y) holds no tiles. */
+  private openAbove(x: number, y: number, heightPx: number): boolean {
+    const rows = Math.ceil(heightPx / this.tileSize);
+    for (let r = 1; r <= rows; r++) {
+      const kind = this.kindAt(x, y - r);
+      if (kind !== null && kind !== 'spring') return false;
+    }
+    return true;
   }
 
   /**

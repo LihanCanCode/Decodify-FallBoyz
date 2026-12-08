@@ -8,6 +8,18 @@ import type { Theme, ThemeName } from '@/types';
  */
 export const THEMES: Record<ThemeName, Theme> = {
   // TODO(workshop): add your own theme here (challenge 7).
+  jungle: {
+    sky: 0x9cc97a,
+    hillFar: 0xd8ecb0,
+    hillNear: 0x5a8a4e,
+    cloud: 0xf2f9c8,
+    accent: 0x58c040,
+    backdrop: 'jungle',
+    tiles: { top: 'tile-rock-top', fill: 'tile-rock', oneway: 'tile-bridge' },
+    topDecor: 'jungle-canopy',
+    topTrees: 'jungle-palm',
+    water: 0x2e8a78,
+  },
   meadow: {
     sky: 0x7dc4e8,
     hillFar: 0x9fd39a,

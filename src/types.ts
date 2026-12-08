@@ -49,7 +49,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'jungle';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -58,6 +58,16 @@ export interface Theme {
   hillNear: number;
   cloud: number;
   accent: number;
+  /** Which backdrop painter to use. Defaults to `hills`. */
+  backdrop?: 'hills' | 'jungle';
+  /** Texture keys for tiles. Defaults to the grass / dirt / plank set. */
+  tiles?: { top: string; fill: string; oneway: string };
+  /** Optional 4-frame strip drawn above exposed ground tiles (trees, bushes). */
+  topDecor?: string;
+  /** Optional sprite that sways on some exposed ground tiles (palms, ferns). */
+  topTrees?: string;
+  /** Water colour. When set, a river fills the bottom of the level. */
+  water?: number;
 }
 
 /** Payloads for the global event bus. Add your own events here. */
