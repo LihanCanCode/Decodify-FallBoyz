@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SCENES } from '@/config/game';
+import { GAME, SCENES } from '@/config/game';
 import { loadTuningOverrides } from '@/config/physics';
 import { registerAnimations } from '@/core/animations';
 import { createGameTextures } from '@/core/textures';
@@ -49,6 +49,8 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    this.showProgress();
+
     // Painted soldier sheets (hero + enemy), sliced by scripts/slice_sprites.py.
     preloadSoldierSheets(this);
 
@@ -94,6 +96,34 @@ export class PreloadScene extends Phaser.Scene {
     //
     // Then point `PLAYER_SPEC.texture` (src/content/player.ts) or the level
     // object's `"texture"` at the new key.
+  }
+
+  /** A loading bar, so a first visit over a slow connection is not a black screen. */
+  private showProgress(): void {
+    const cx = GAME.WIDTH / 2;
+    const cy = GAME.HEIGHT / 2;
+    const barWidth = 320;
+    this.add
+      .text(cx, cy - 42, 'DECODIFY', {
+        fontFamily: GAME.FONT,
+        fontSize: '40px',
+        fontStyle: 'bold',
+        color: '#f4f8ff',
+      })
+      .setOrigin(0.5);
+    this.add.rectangle(cx, cy + 14, barWidth + 6, 16).setStrokeStyle(2, 0xffd166, 0.9);
+    const bar = this.add.rectangle(cx - barWidth / 2, cy + 14, 0, 10, 0xffd166).setOrigin(0, 0.5);
+    const label = this.add
+      .text(cx, cy + 44, 'Loading 0%', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
+        color: '#c9d6e8',
+      })
+      .setOrigin(0.5);
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+      bar.width = barWidth * value;
+      label.setText(`Loading ${Math.round(value * 100)}%`);
+    });
   }
 
   create(): void {

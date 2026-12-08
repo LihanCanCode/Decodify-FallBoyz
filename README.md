@@ -4,7 +4,7 @@
 
 > At 04:00 in the hill tracts, Team Falcon's truck is ambushed by the Black Cobra militia. Four soldiers are dragged away, and Rafi dies in Arif's arms after one last request: _bring them home_. Each level rescues one captive, until the last one is freed and the squad walks home at sunrise.
 
-Live build: **(Vercel link added after deploy)**
+**Play it live: <https://decodify-chi.vercel.app>**
 
 ## Quick start
 

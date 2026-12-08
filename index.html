@@ -47,6 +47,18 @@
         image-rendering: pixelated;
       }
 
+      /* Shown while the game script downloads; the canvas covers it once it starts. */
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        display: grid;
+        place-content: center;
+        color: #c9d6e8;
+        font-family: ui-monospace, monospace;
+        letter-spacing: 0.2em;
+      }
+
       #boot-error {
         position: fixed;
         inset: 0;
@@ -61,6 +73,7 @@
     </style>
   </head>
   <body>
+    <div id="loading">LOADING DECODIFY…</div>
     <div id="game"></div>
     <pre id="boot-error"></pre>
     <script type="module">
