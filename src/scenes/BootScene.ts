@@ -1,18 +1,16 @@
 import Phaser from 'phaser';
-import { GAME, SCENES } from '@/config/game';
+import { SCENES } from '@/config/game';
 import { loadTuningOverrides } from '@/config/physics';
-import { resolveTheme } from '@/config/theme';
 import { registerAnimations } from '@/core/animations';
-import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { createJungleTextures } from '@/core/jungleTextures';
 import { PLAYER_SPEC } from '@/content/player';
 import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
-import { hasSeenIntro } from '@/scenes/IntroScene';
 import soldier from '@/content/soldier.json';
 import { getLevel, sceneFor } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
-import { save } from '@/systems/SaveManager';
+import { buildMainMenu } from '@/menu/MainMenu';
+import { INTRO } from '@/content/story';
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -98,106 +96,21 @@ export class PreloadScene extends Phaser.Scene {
   }
 }
 
+/**
+ * Title screen = the main menu. The game name below must stay "DECODIFY"
+ * (hackathon rule, checked by `npm run check`); the menu itself is built in
+ * src/menu/.
+ */
 export class TitleScene extends Phaser.Scene {
-  private resetArmed = false;
-  private footer!: Phaser.GameObjects.Text;
-
   constructor() {
     super(SCENES.TITLE);
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
-    createBackground(this, theme, GAME.WIDTH);
-
-    const centerX = GAME.WIDTH / 2;
-
-    this.add
-      .text(centerX, 150, 'DECODIFY', {
-        fontFamily: GAME.FONT,
-        fontSize: '72px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#1b2430',
-        strokeThickness: 10,
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 6, '#00000055', 12);
-
-    this.add
-      .text(centerX, 214, 'a platformer starter kit', {
-        fontFamily: GAME.FONT,
-        fontSize: '20px',
-        color: '#eaf3ff',
-      })
-      .setOrigin(0.5);
-
-    const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(1.8);
-    hero.play('player-run');
-    this.tweens.add({
-      targets: hero,
-      y: 284,
-      duration: 420,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
+    buildMainMenu(this, {
+      title: 'DECODIFY',
+      subtitle: INTRO.titleCard,
+      tagline: 'Rescue all four. Leave no one behind.',
     });
-
-    this.add
-      .text(centerX, 392, 'Press ENTER or tap to play', {
-        fontFamily: GAME.FONT,
-        fontSize: '24px',
-        color: '#ffd166',
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 3, '#00000066', 6);
-
-    this.add
-      .text(
-        centerX,
-        444,
-        'A / D  move    SPACE  jump    F  shoot    S  crouch · crawl    ESC  pause    I  story',
-        {
-          fontFamily: GAME.MONO,
-          fontSize: '13px',
-          color: '#dbe7ff',
-        },
-      )
-      .setOrigin(0.5);
-
-    this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 28, 'Workshop build 0.1   ·   R resets saved progress', {
-        fontFamily: GAME.MONO,
-        fontSize: '12px',
-        color: '#c9d6e8',
-      })
-      .setOrigin(0.5);
-
-    this.input.keyboard?.on('keydown-ENTER', () => this.play());
-    this.input.keyboard?.on('keydown-SPACE', () => this.play());
-    this.input.once('pointerdown', () => this.play());
-    this.input.keyboard?.on('keydown-R', () => this.resetProgress());
-    this.input.keyboard?.on('keydown-I', () => this.scene.start(SCENES.INTRO));
-  }
-
-  private play(): void {
-    // First run plays the story; after that go straight to level select.
-    this.scene.start(hasSeenIntro() ? SCENES.LEVEL_SELECT : SCENES.INTRO);
-  }
-
-  private resetProgress(): void {
-    if (!this.resetArmed) {
-      this.resetArmed = true;
-      this.footer.setText('Press R again to erase saved progress').setColor('#ffb4b4');
-      this.time.delayedCall(2500, () => {
-        this.resetArmed = false;
-        this.footer.setText('Workshop build 0.1   ·   R resets saved progress').setColor('#c9d6e8');
-      });
-      return;
-    }
-
-    save.reset();
-    this.resetArmed = false;
-    this.footer.setText('Progress erased.').setColor('#b7f0c8');
   }
 }

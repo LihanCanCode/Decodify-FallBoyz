@@ -30,8 +30,8 @@ async function activeScenes(page: Page): Promise<string[]> {
 const INTRO_SEEN_KEY = 'decodify.introSeen';
 
 async function bootToTitle(page: Page, { introSeen = true } = {}): Promise<void> {
-  // Level tests start as a returning player, so Enter goes to level select
-  // instead of the first-run story. The intro has its own test below.
+  // Level tests start as a returning player, so ENTER on the menu continues
+  // instead of starting the story. The intro has its own test below.
   if (introSeen) {
     await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_KEY);
   }
@@ -47,12 +47,10 @@ async function bootToTitle(page: Page, { introSeen = true } = {}): Promise<void>
 async function bootToLevel(page: Page): Promise<void> {
   await bootToTitle(page);
 
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
-  expect(await activeScenes(page)).toContain('LevelSelect');
-
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(700);
+  // The main menu: number keys start a level directly (1 = Level 1).
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('Digit1');
+  await page.waitForTimeout(1100);
 
   const scenes = await activeScenes(page);
   expect(scenes).toContain('Game');
@@ -213,5 +211,33 @@ test('first run plays the intro, and skipping it starts 1-1 with the soldier', a
     };
   });
   expect(state).toEqual({ level: '1-1', texture: 'soldier', introSeen: '1' });
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('main menu: locked levels do not start, unlocked ones do, story starts the intro', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+  await page.waitForTimeout(1500);
+
+  // A fresh save has only Level 1 unlocked: 2 does nothing, 1 starts it.
+  await page.keyboard.press('Digit2');
+  await page.waitForTimeout(800);
+  expect(await activeScenes(page)).toContain('Title');
+  await page.keyboard.press('Digit1');
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+
+  // Back on the menu: a returning player starts on "Continue"; one step left
+  // is "Start story", which plays the whole story from the intro.
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    game.scene.getScene('Game').scene.start('Title');
+  });
+  await expect.poll(() => activeScenes(page)).toContain('Title');
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => activeScenes(page)).toContain('Intro');
   expect(errors, errors.join('\n')).toEqual([]);
 });
