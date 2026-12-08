@@ -1,8 +1,8 @@
 {
   "_generated": "by scripts/build-hero-sheet.py, do not edit by hand",
   "image": "assets/hero/soldier.png",
-  "frameWidth": 70,
-  "frameHeight": 60,
+  "frameWidth": 78,
+  "frameHeight": 65,
   "frames": {
     "idle": [
       0,
@@ -32,7 +32,7 @@
       18,
       19
     ],
-    "walk": [
+    "crawl": [
       20,
       21,
       22,

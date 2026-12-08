@@ -12,6 +12,11 @@ export const SOLDIER_FRAME = { width: 88, height: 72 } as const;
 
 export const SHEETS = {
   hero: 'sheet-hero',
+  /**
+   * The main hero's own art, unarmed (sliced from art/hero/soldier-source.png).
+   * Every captive you rescue wears it, tinted in his squad colour.
+   */
+  heroUnarmed: 'sheet-heroUnarmed',
   enemy: 'sheet-enemy',
   /** Unarmed enemy: punches and knife work (Level 4 knife fighters). */
   melee: 'sheet-melee',

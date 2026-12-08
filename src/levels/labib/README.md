@@ -3,7 +3,7 @@
 One captive is rescued per level: Tanvir (Level 1), Rahim (Level 2), **Sakib (this level)**, Nabil (Level 4). Rahim, freed at the end of Level 2, starts this level with Arif. The vault code is `FINAL_CODE` (`DECODIFY`) from `src/content/story.ts`, the same code Level 4's lock asks for. The level uses the `rifle` loadout, so the hero carries his rifle (the squad's rifle sheet, as in Levels 2 and 4).
 
 1. **Opening.** Rahim thanks Arif and explains that the vault's codebook was torn into 4 INTEL pages hidden around the hills. He is still weak from his cage, so he stays at the start for the whole level and talks over the radio (bottom-of-screen messages) once Arif is out of sight.
-2. **Gunship at the landing zone.** The arena is a Black Cobra helicopter landing zone (LZ-7): open ground with sandbag cover, a radio mast, a flag, fuel drums and a supply tent. Crossing in closes a laser fence behind you and the gunship attacks.
+2. **Gunship at the landing zone.** The arena is a Kukichin Bahini helicopter landing zone (LZ-7): open ground with sandbag cover, a radio mast, a flag, fuel drums and a supply tent. Crossing in closes a laser fence behind you and the gunship attacks.
    - **Mouse aiming is on for this fight only**: aim with the mouse, left click (or F) to fire. Everywhere else F fires straight ahead.
    - High passes: it sweeps across the zone dropping bombs. Shoot it as it passes overhead.
    - Gun duels: it drops low on the far side, flashes "!", and fires bursts aimed at where you stood. Get behind the sandbags or keep moving. Sandbags stop every shot both ways: you can't fire through them, even pressed right up against them, so step out or jump on top to shoot back.

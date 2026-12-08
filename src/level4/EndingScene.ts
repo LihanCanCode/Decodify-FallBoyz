@@ -43,7 +43,7 @@ const SQUAD: { sheet: SheetKey; tint: number }[] = [
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[0] },
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[1] },
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[2] },
-  { sheet: SHEETS.friendGreen, tint: 0xffffff },
+  { sheet: SHEETS.heroUnarmed, tint: CAPTIVE_TINTS[3] },
 ];
 
 /**
@@ -79,7 +79,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   private async play(): Promise<void> {
-    this.caption("The ridge above Cobra's Den  ·  05:41");
+    this.caption("Above the Myanmar base camp  ·  05:41");
     await this.wait(1200);
     await Promise.all(
       this.squad.map((w, i) => this.walkTo(w, HERO_STOP - i * SPACING)),
@@ -119,8 +119,9 @@ export class EndingScene extends Phaser.Scene {
   /** Walk up the meadow and the slope, following the ground. */
   private walkTo(w: Walker, x: number): Promise<void> {
     const { sprite, sheet } = w;
-    const armed = sheet === SHEETS.hero;
-    // The unarmed sheets have a real walk (the crawl row); the hero sheet jogs slowly.
+    // The friend sheets have a real walk in their crawl row; the hero sheets
+    // (rifle and unarmed main hero) have a true crawl there, so they jog slowly.
+    const armed = sheet !== SHEETS.friendGreen && sheet !== SHEETS.friendTan;
     sprite.play(animKey(sheet, armed ? 'run' : 'crawl'));
     if (armed) sprite.anims.timeScale = 0.55;
     const from = sprite.x;

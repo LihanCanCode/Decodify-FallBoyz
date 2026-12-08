@@ -122,7 +122,7 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
 export const GUNSHIP_SIZE = { width: 168, height: 72 } as const;
 
 export function createLabibTextures(scene: Phaser.Scene): void {
-  // Black Cobra gunship, nose facing LEFT. Flip X to face right.
+  // Kukichin Bahini gunship, nose facing LEFT. Flip X to face right.
   canvas(scene, LABIB_TEX.gunship, GUNSHIP_SIZE.width, GUNSHIP_SIZE.height, (ctx) => {
     const olive = '#3d4a2b';
     const dark = '#262e1b';
@@ -173,7 +173,7 @@ export function createLabibTextures(scene: Phaser.Scene): void {
     ctx.strokeStyle = dark;
     ctx.lineWidth = 2;
     ctx.stroke();
-    // Black Cobra band and emblem
+    // Kukichin Bahini band and emblem
     ctx.fillStyle = '#b3262f';
     ctx.fillRect(58, 27, 34, 11);
     ctx.strokeStyle = '#ffd166';
@@ -220,7 +220,7 @@ export function createLabibTextures(scene: Phaser.Scene): void {
     ctx.fill();
   });
 
-  // Intel page: a manila folder with a red Cobra stamp.
+  // Intel page: a manila folder with a red Bahini stamp.
   canvas(scene, LABIB_TEX.intel, 26, 30, (ctx) => {
     ctx.fillStyle = '#f4f1e6';
     ctx.fillRect(5, 2, 17, 22);
@@ -344,7 +344,7 @@ export function createLabibTextures(scene: Phaser.Scene): void {
 
 /* ------------------------------------------------- landing zone art */
 
-/** Black Cobra landing zone: helipad, cover and camp props. */
+/** Kukichin Bahini landing zone: helipad, cover and camp props. */
 function createLandingZoneTextures(scene: Phaser.Scene): void {
   // Sandbag wall, two courses high: chest-high cover.
   canvas(scene, LABIB_TEX.sandbags, SANDBAG_SIZE.width, SANDBAG_SIZE.height, (ctx) => {
@@ -460,7 +460,7 @@ function createLandingZoneTextures(scene: Phaser.Scene): void {
     ctx.fillRect(2, 60, 26, 3);
   });
 
-  // Black Cobra flag: red with a yellow snake.
+  // Kukichin Bahini flag: red with a yellow snake.
   canvas(scene, LABIB_TEX.flag, 44, 28, (ctx) => {
     ctx.fillStyle = '#b3262f';
     ctx.fillRect(0, 0, 44, 28);

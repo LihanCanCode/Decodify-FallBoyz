@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { music } from '@/systems/Music';
+import { installMusicDirector } from '@/systems/musicDirector';
+import { sfx } from '@/systems/Sfx';
 // Side-effect import: registers every entity type used by level JSON.
 import '@/content';
 
@@ -58,6 +61,9 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const game = new Phaser.Game(config);
 
+// Background music follows the active scene (src/systems/musicDirector.ts).
+game.events.once(Phaser.Core.Events.READY, () => installMusicDirector(game));
+
 // Stop arrows / Space from scrolling the page. Phaser prevents the default
 // *after* it has read the key, so scene key handlers still fire.
 game.input.keyboard?.addCapture('UP,DOWN,LEFT,RIGHT,SPACE,W,A,S,D,Z');
@@ -68,10 +74,13 @@ declare global {
     __DECODIFY__?: Phaser.Game;
     /** Run state (lives, grenades, story flags), for tests and devtools. */
     __DECODIFY_STATE__?: typeof gameState;
+    /** Sound and music state, for tests and devtools. */
+    __DECODIFY_AUDIO__?: { sfx: typeof sfx; music: typeof music };
   }
 }
 
 window.__DECODIFY__ = game;
 window.__DECODIFY_STATE__ = gameState;
+window.__DECODIFY_AUDIO__ = { sfx, music };
 
 export default game;

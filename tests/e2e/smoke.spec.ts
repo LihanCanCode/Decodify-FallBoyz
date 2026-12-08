@@ -266,3 +266,54 @@ test('judge shortcut: U on Level Select unlocks every level', async ({ page }) =
   await expect.poll(() => activeScenes(page)).toContain('Level4');
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+/** Read the audio state the game exposes for tests. */
+async function audioState(page: Page): Promise<{ track: string | null; muted: boolean }> {
+  return page.evaluate(() => {
+    const audio = (window as { __DECODIFY_AUDIO__?: any }).__DECODIFY_AUDIO__;
+    return { track: audio.music.current, muted: audio.sfx.isMuted };
+  });
+}
+
+test('sound (Challenge 11): music per scene, jump sound, M mutes and is remembered', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+  await page.waitForTimeout(500);
+
+  // The menu has its own looping track.
+  await expect.poll(async () => (await audioState(page)).track).toBe('menu');
+
+  // Level 1 switches to the jungle track, and jumping plays the jump sound.
+  await page.keyboard.press('Digit1');
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+  await expect.poll(async () => (await audioState(page)).track).toBe('jungle');
+  await page.evaluate(() => {
+    const audio = (window as { __DECODIFY_AUDIO__?: any }).__DECODIFY_AUDIO__;
+    const jump = audio.sfx.jump.bind(audio.sfx);
+    audio.jumps = 0;
+    audio.sfx.jump = () => {
+      audio.jumps += 1;
+      jump();
+    };
+  });
+  await page.waitForTimeout(500);
+  await page.keyboard.press('Space');
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as { __DECODIFY_AUDIO__?: any }).__DECODIFY_AUDIO__.jumps),
+    )
+    .toBeGreaterThan(0);
+
+  // M mutes instantly, and the choice survives a reload.
+  expect((await audioState(page)).muted).toBe(false);
+  await page.keyboard.press('KeyM');
+  expect((await audioState(page)).muted).toBe(true);
+  await page.reload();
+  await page.waitForFunction(() => (window as { __DECODIFY__?: any }).__DECODIFY__?.isBooted);
+  await expect.poll(() => activeScenes(page)).toContain('Title');
+  expect((await audioState(page)).muted).toBe(true);
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});

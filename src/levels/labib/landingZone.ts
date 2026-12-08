@@ -36,7 +36,7 @@ export class Sandbags extends Phaser.GameObjects.Image {
 }
 
 /**
- * The Black Cobra landing zone the gunship flies from: a concrete helipad
+ * The Kukichin Bahini landing zone the gunship flies from: a concrete helipad
  * with hazard edging and landing lights, a sign, a radio mast, a flag, a
  * windsock, a camo-net supply tent and fuel drums. Pure scenery: the cover
  * is the separate Sandbags object.
@@ -103,7 +103,7 @@ export class LandingZone extends Phaser.GameObjects.Container {
     ]);
     this.add([prop(LABIB_TEX.drum, toCol - 7), prop(LABIB_TEX.drum, toCol - 7, -20)]);
 
-    // Flag pole with the Black Cobra flag rippling.
+    // Flag pole with the Kukichin Bahini flag rippling.
     const poleCol = fromCol + 8;
     const pole = scene.add.rectangle(at(poleCol), groundY + 4, 3, 150, 0x3a3f44).setOrigin(0.5, 1);
     const flag = scene.add.image(at(poleCol) + 2, groundY - 140, LABIB_TEX.flag).setOrigin(0, 0);

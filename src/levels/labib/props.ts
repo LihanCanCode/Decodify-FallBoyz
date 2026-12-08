@@ -8,7 +8,7 @@ import { CIPHER_TEXT } from './story';
 const TILE = GAME.TILE_SIZE;
 
 /**
- * One torn page of the Black Cobra codebook. `page` is 1-4.
+ * One torn page of the Kukichin Bahini codebook. `page` is 1-4.
  *
  * A page can start `hidden` (the gunship pilot's copy): invisible and
  * untouchable until `drop()` flings it out of the wreck to its resting spot.
@@ -172,7 +172,7 @@ export class CipherTerminal extends Phaser.GameObjects.Image {
 export type GateKind = 'laser' | 'vault';
 
 /**
- * A door the director opens and closes: a Black Cobra laser fence or the
+ * A door the director opens and closes: a Kukichin Bahini laser fence or the
  * cipher vault. Placed by the bottom tile it stands on, `height` tiles tall.
  * The body also reaches far above the map so nobody can jump over it.
  */

@@ -34,7 +34,7 @@ export const WORLDS: World[] = [
       level2Siege as unknown as LevelDef,
       // Level 3: "Labib", the gunship and the cipher vault (src/levels/labib/).
       levelLabib as unknown as LevelDef,
-      // Level 4: Cobra's Den, the boss fight and the finale (src/level4/).
+      // Level 4: Myanmar Base Camp, the boss fight and the finale (src/level4/).
       level4 as unknown as LevelDef,
     ],
   },

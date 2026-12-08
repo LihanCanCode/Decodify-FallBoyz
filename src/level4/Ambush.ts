@@ -92,7 +92,7 @@ export class Ambush {
     for (const wall of this.walls) wall.destroy();
     this.walls = [];
     scene.cameras.main.setBounds(0, 0, level.widthPx, Math.max(level.heightPx, GAME.HEIGHT));
-    this.ctx.toast('Area clear. Push on to the den!');
+    this.ctx.toast('Area clear. Push on to the base camp!');
   }
 
   private banner(): void {

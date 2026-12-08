@@ -118,7 +118,7 @@ export class SiegeHud extends Phaser.Scene {
 
     const scale = 1.05;
     const icon = this.add
-      .sprite(0, 0, isPlayer ? SHEETS.hero : SHEETS.enemy, frameOf('idle'))
+      .sprite(0, 0, isPlayer ? SHEETS.heroUnarmed : SHEETS.enemy, frameOf('idle'))
       .setOrigin(0, 0)
       .setScale(scale)
       .setCrop(HEAD.x, HEAD.y, HEAD.w, HEAD.h);
@@ -472,7 +472,7 @@ export class SiegeHud extends Phaser.Scene {
 
     const s = 2.7;
     const face = this.add
-      .sprite(0, 0, SHEETS.hero, frameOf('idle', 2))
+      .sprite(0, 0, SHEETS.heroUnarmed, frameOf('idle', 2))
       .setOrigin(0, 0)
       .setScale(s)
       .setCrop(HEAD.x, HEAD.y, HEAD.w, HEAD.h)

@@ -28,7 +28,7 @@ const CAPTIVE = CAST.captives[0];
 const HERO: Speaker = { name: CAST.hero, sheet: PLAYER_SPEC.texture, frame: PLAYER_SPEC.anims.idle[0] ?? 0, color: '#9be07a' };
 const FRIEND: Speaker = {
   name: CAPTIVE,
-  sheet: SHEETS.hero,
+  sheet: SHEETS.heroUnarmed,
   frame: frameOf('hurt', 1),
   color: '#ffd166',
   tint: CAPTIVE_TINTS[0],
@@ -51,7 +51,7 @@ const FLAG = {
 } as const;
 
 /**
- * Level 1, Rainforest River:
+ * Level 1, Boga Lake Minefield:
  *   ridge        a sergeant with the only rifle holds Tanvir on a tower;
  *                grenades are the only way to reach him
  *   (defeated)   Tanvir is freed and opens the gate

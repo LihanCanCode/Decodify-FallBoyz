@@ -10,7 +10,7 @@ const NIGHT_ACTORS = 0xaab6e0;
 const STORM_WORLD = 0x2a3460;
 
 /**
- * Midnight over Cobra's Den. Darkens the jungle with multiply layers, adds a
+ * Midnight over Myanmar Base Camp. Darkens the jungle with multiply layers, adds a
  * moon, stars and fireflies, and on cue a storm: rain, lightning and thunder.
  * Everything here is pinned to the camera, so it follows any camera move.
  */

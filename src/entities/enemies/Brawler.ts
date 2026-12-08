@@ -29,7 +29,7 @@ const THROW_COOLDOWN_MS = 2300;
 const KNIFE_HEIGHT = 41;
 
 /**
- * Black Cobra knife fighter: no gun.
+ * Kukichin Bahini knife fighter: no gun.
  *
  * Patrols until the hero is in sight. From range it raises the knife and
  * flashes (the tell), then throws it flat at head height: crouch (S) under

@@ -1,5 +1,5 @@
 import { BOSS_SHEET, bossFrame, frameOf, SHEETS } from '@/content/characters';
-import { BOSS_NAME, CAST, type StoryLine } from '@/content/story';
+import { BOSS_NAME, CAPTIVE_TINTS, CAST, type StoryLine } from '@/content/story';
 import type { DialogueBox, Speaker } from '@/ui/DialogueBox';
 
 /** The captive held in the final cage (the fourth one). */
@@ -21,11 +21,13 @@ export const L4_SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
     color: '#ff6b5a',
     crop: { x: 66, y: 18, w: 50, h: 47 },
   },
+  // Nabil wears the main hero art in his squad tint, like every captive.
   captive: {
     name: CAST.captives[LAST_CAPTIVE],
-    sheet: SHEETS.friendGreen,
+    sheet: SHEETS.heroUnarmed,
     frame: frameOf('idle'),
     color: '#8fd3ff',
+    tint: CAPTIVE_TINTS[LAST_CAPTIVE],
   },
   squad: { name: 'Team Falcon', sheet: SHEETS.hero, frame: frameOf('shoot'), color: '#ffe08a' },
 };

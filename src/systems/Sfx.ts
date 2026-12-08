@@ -29,6 +29,50 @@ class Sfx {
     return this.muted;
   }
 
+  /**
+   * The audio context and master gain, for other generated audio (the music)
+   * to play through the same mute switch. `null` if audio is unavailable.
+   */
+  output(): { ctx: AudioContext; out: GainNode } | null {
+    const ctx = this.audio();
+    return ctx && this.master ? { ctx, out: this.master } : null;
+  }
+
+  /**
+   * Browsers keep audio locked until the player interacts. Resume it on the
+   * first key press or click, so music queued before then starts playing.
+   */
+  unlockOnFirstGesture(): void {
+    if (typeof window === 'undefined') return;
+    const unlock = () => {
+      window.removeEventListener('keydown', unlock);
+      window.removeEventListener('pointerdown', unlock);
+      this.audio();
+    };
+    window.addEventListener('keydown', unlock);
+    window.addEventListener('pointerdown', unlock);
+  }
+
+  /** Player jump: a quick rising boop. */
+  jump(): void {
+    this.tone(300, 0.09, 'square', 0.08, 560);
+  }
+
+  /** Coin: a two-note chime, pitch nudged each time so streaks never drone. */
+  coin(): void {
+    const ctx = this.audio();
+    if (!ctx) return;
+    const pitch = 0.94 + Math.random() * 0.14;
+    this.tone(988 * pitch, 0.06, 'square', 0.07);
+    window.setTimeout(() => this.tone(1319 * pitch, 0.12, 'square', 0.07), 55);
+  }
+
+  /** Stomp: a soft thud with a little crunch. */
+  stomp(): void {
+    this.tone(150, 0.14, 'sine', 0.4, 55);
+    this.noise(0.07, 1200, 0.25);
+  }
+
   /** Short UI tick, used by the dialogue typewriter. */
   blip(pitch = 660): void {
     this.tone(pitch, 0.04, 'square', 0.08);

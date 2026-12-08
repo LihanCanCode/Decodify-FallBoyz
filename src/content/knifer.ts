@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import knifer from './knifer.json';
 
 /**
- * The Black Cobra knife fighter (the level's `enemy.brawler`). Built from
+ * The Kukichin Bahini knife fighter (the level's `enemy.brawler`). Built from
  * art/enemies/knifer-source.png by `python3 scripts/build-hero-sheet.py knifer`,
  * which also writes ./knifer.json: frame size + the frames of each row.
  */

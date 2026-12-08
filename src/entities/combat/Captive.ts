@@ -32,7 +32,7 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
   private stuckMs = 0;
 
   constructor(scene: GameScene, x: number, y: number, name: string) {
-    super(scene, x, tileFloor(y) - SOLDIER_FRAME.height / 2, SHEETS.hero, frameOf('hurt', 1));
+    super(scene, x, tileFloor(y) - SOLDIER_FRAME.height / 2, SHEETS.heroUnarmed, frameOf('hurt', 1));
     this.captiveName = name;
     this.squadTint = captiveTint(name);
     scene.add.existing(this);
@@ -54,7 +54,7 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
   free(hop = true): void {
     this.rope?.destroy();
     this.rope = undefined;
-    this.play(animKey(SHEETS.hero, 'idle'));
+    this.play(animKey(SHEETS.heroUnarmed, 'idle'));
     if (hop) this.scene.tweens.add({ targets: this, y: this.y - 10, duration: 160, yoyo: true });
   }
 
@@ -133,14 +133,14 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
   }
 
   private anim(name: 'idle' | 'run'): void {
-    this.play(animKey(SHEETS.hero, name), true);
+    this.play(animKey(SHEETS.heroUnarmed, name), true);
   }
 
   /** Runs off to regroup (kept for scripts that want him gone). */
   leave(toX: number): void {
     this.following = false;
     this.setFlipX(toX < this.x);
-    this.play(animKey(SHEETS.hero, 'run'));
+    this.play(animKey(SHEETS.heroUnarmed, 'run'));
     this.scene.tweens.add({
       targets: this,
       x: toX,

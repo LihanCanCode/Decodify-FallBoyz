@@ -2,7 +2,7 @@
 
 **Decodify** is a story-driven 2D action platformer built with Phaser 3 and TypeScript for the **Decode December: Online Preliminary Hackathon**. It started from the two-level Decodify starter kit and grew into a prologue, four levels and an ending.
 
-> At 04:00 in the hill tracts, Team Falcon's truck is ambushed by the Black Cobra militia. Four soldiers are dragged away, and Rafi dies in Arif's arms after one last request: _bring them home_. Each level rescues one captive, until the last one is freed and the squad walks home at sunrise.
+> At 04:00 in the Bandarban hill tracts, Team Falcon's truck is ambushed by the Kukichin Bahini militia. Four soldiers are dragged away, and Rafi dies in Arif's arms after one last request: _bring them home_. Each level rescues one captive, until the last one is freed and the squad walks home at sunrise.
 
 **Play it live: <https://decodify-chi.vercel.app>**
 
@@ -22,13 +22,13 @@ Open the printed URL. On Windows PowerShell, use `npm.cmd` if `npm` is blocked b
 |    #     | Level                              | What you do                                                                                                                                                                                                                                                                                                                                    | Rescued |
 | :------: | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----: |
 | Prologue | **The Ambush**                     | Cutscene: the truck is hit by an RPG, the captives are dragged away and Rafi dies.                                                                                                                                                                                                                                                             |         |
-|    1     | **Rainforest River** (morning)     | No gun, only fists. Duck the knife throwers' blades, jump the blinking mines and take the first knife fighter's blade. A sergeant on a tower holds Tanvir with the only rifle, and only a lobbed grenade can reach him. At the very end a hidden pressure mine clicks under you: mash R to jam it.                                             | Tanvir  |
-|    2     | **Siege at the Ridge** (afternoon) | Walk the forest with Tanvir while he explains where Rahim is held. Then fight an artillery duel over a mountain: drag back from the cannon like a slingshot, read the arc, and flatten the outpost before it flattens you. The shells dig craters in the ground.                                                                               |  Rahim  |
-|    3     | **Labib**                          | Rahim stays behind on the radio. A Black Cobra gunship attacks the landing zone. Aim with the mouse, hide behind sandbags when it flashes "!", and shoot it down. Then find four torn INTEL pages that teach a Caesar cipher, and decode the vault door (`GHFRGLIB`) to free Sakib.                                                            |  Sakib  |
-|    4     | **Cobra's Den** (midnight)         | Night assault on the militia base: knife fighters, gunners, bombers, shield brutes and an ambush. A storm breaks as the boss **Kuki Chin** drops in. Beat him, enter the code from Level 3 to defuse his bomb, and free Nabil. When the boss rises again, the whole rescued squad makes a last stand, and the final shot plays in slow motion. |  Nabil  |
-|  Ending  | **The Ridge, 05:41**               | The squad walks home and the sun rises exactly as they reach Rafi's memorial.                                                                                                                                                                                                                                                                  |         |
+|    1     | **Boga Lake Minefield** (morning)  | No gun, only fists. Duck the knife throwers' blades, jump the blinking mines and take the first knife fighter's blade. A sergeant on a tower holds Tanvir with the only rifle, and only a lobbed grenade can reach him. At the very end a hidden pressure mine clicks under you: mash R to jam it.                                             | Tanvir  |
+|    2     | **Siege of Ruma** (afternoon)      | Walk the forest with Tanvir while he explains where Rahim is held. Then fight an artillery duel over a mountain: drag back from the cannon like a slingshot, read the arc, and flatten the outpost before it flattens you. The shells dig craters in the ground.                                                                               |  Rahim  |
+|    3     | **Gunship over Thanchi** (dawn)    | Rahim stays behind on the radio. A Kukichin Bahini gunship attacks the landing zone. Aim with the mouse, hide behind sandbags when it flashes "!", and shoot it down. Then find four torn INTEL pages that teach a Caesar cipher, and decode the vault door (`GHFRGLIB`) to free Sakib.                                                            |  Sakib  |
+|    4     | **Myanmar Base Camp** (midnight)   | Night assault on the militia base: knife fighters, gunners, bombers, shield brutes and an ambush. A storm breaks as the boss, the **Kukichin Commandar**, drops in. Beat him, enter the code from Level 3 to defuse his bomb, and free Nabil. When the boss rises again, the whole rescued squad makes a last stand, and the final shot plays in slow motion. |  Nabil  |
+|  Ending  | **Above the base camp, 05:41**     | The squad walks home and the sun rises exactly as they reach Rafi's memorial.                                                                                                                                                                                                                                                                  |         |
 
-The four captives keep the same look (sheet and tint) in every scene they appear in. The hero fights bare-handed, then with a knife in Level 1, and carries his rifle from Level 2 on.
+Arif is the same green-camo soldier throughout: bare-handed, then with a knife in Level 1, at the cannon in Level 2, and with his rifle in Levels 3 and 4. Every captive he rescues wears the hero's own art in his squad tint, and keeps that look in every scene he appears in.
 
 ## Custom mechanics and entities
 
@@ -61,7 +61,7 @@ The four captives keep the same look (sheet and tint) in every scene they appear
 | Advance dialogue                              | `Enter`, `Space`, or click                                     |
 | Pause / resume                                | `Esc` or `P` (in Pause: `R` restart, `Q` quit to Level Select) |
 | Restart level                                 | `R`                                                            |
-| Mute                                          | `M`                                                            |
+| Mute / unmute sound and music (remembered)    | `M`                                                            |
 | Skip the intro / walk                         | `Esc`                                                          |
 | Open Level Select (main menu)                 | `L`, or the LEVEL SELECT button                                |
 | Quick-play a level (menu or Level Select)     | `1` to `4`                                                     |
@@ -70,6 +70,14 @@ The four captives keep the same look (sheet and tint) in every scene they appear
 | Erase saved progress                          | `R` twice on the main menu                                     |
 
 Touch devices get on-screen controls automatically.
+
+### Sound and music
+
+Every sound and every music track is generated in code with the Web Audio API (`src/systems/Sfx.ts`, `src/systems/Music.ts`). There are no audio files, so there is nothing to license and nothing that can fail to load, and the game plays silently if a browser has no audio.
+
+- **Sound effects:** jump, coin (pitch varies per pickup), stomp, shots, explosions, pickups, rain, thunder and more.
+- **Music:** one looping track per setting, switched automatically by scene (`src/systems/musicMap.ts`): main menu, Level 1 jungle, Level 2 march and siege, Level 3 gunship chase, Level 4 night finale. The intro and the ending keep their own sound design.
+- **Mute:** `M` mutes everything instantly and the choice is remembered across reloads. The music drops in volume while the game is paused.
 
 ## Note for judges
 
@@ -120,7 +128,7 @@ tests/                    Vitest unit tests + Playwright end-to-end tests
 
 **Art**
 
-- The painted character sprite sheets (hero, squad, captives, enemies and the boss Kuki Chin) were generated by the team with an AI image tool. They were then sliced into game sheets with `scripts/slice_sprites.py` and `scripts/slice_boss.py`.
+- The painted character sprite sheets (hero, squad, captives, enemies and the boss, the Kukichin Commandar) were generated by the team with an AI image tool. They were then sliced into game sheets with `scripts/slice_sprites.py` and `scripts/slice_boss.py`.
 - Everything else is drawn in code at runtime, with no image files:
   - tiles, jungle backgrounds and the main-menu scenery;
   - the truck, the gunship, the base, props, the weather, the ending scenery and the UI.

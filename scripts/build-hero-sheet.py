@@ -34,7 +34,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 # Rows are listed top to bottom: (action, frame count).
 SHEETS = {
-    # the hero: an unarmed soldier who fights with his fists
+    # the hero: an unarmed soldier who fights with his fists. Source art is
+    # the green-camo main hero, matching the knife and rifle sheets.
     "hero": {
         "src": "art/hero/soldier-source.png",
         "png": "public/assets/hero/soldier.png",
@@ -43,9 +44,9 @@ SHEETS = {
         "rows": [
             ("idle", 4),
             ("run", 8),
-            ("punch", 4),
+            ("punch", 4),  # guard, wind-up, jab, recover
             ("crouch", 4),
-            ("walk", 6),
+            ("crawl", 6),
             ("jump", 6),
             ("hurt", 3),
             ("die", 6),
