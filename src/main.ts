@@ -47,6 +47,10 @@ const config: Phaser.Types.Core.GameConfig = {
 
 const game = new Phaser.Game(config);
 
+// Stop arrows / Space from scrolling the page. Phaser prevents the default
+// *after* it has read the key, so scene key handlers still fire.
+game.input.keyboard?.addCapture('UP,DOWN,LEFT,RIGHT,SPACE,W,A,S,D,Z');
+
 declare global {
   interface Window {
     /** Exposed for Playwright and for poking at the game in devtools. */
