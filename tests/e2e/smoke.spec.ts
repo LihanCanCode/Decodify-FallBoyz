@@ -241,3 +241,28 @@ test('main menu: locked levels do not start, unlocked ones do, story starts the 
   await expect.poll(() => activeScenes(page)).toContain('Intro');
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('judge shortcut: U on Level Select unlocks every level', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+  await page.waitForTimeout(1500);
+
+  // L on the main menu opens Level Select; a fresh save has Level 4 locked.
+  await page.keyboard.press('KeyL');
+  await expect.poll(() => activeScenes(page)).toContain('LevelSelect');
+  const lockedCount = () =>
+    page.evaluate(() => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const cards = game.scene.getScene('LevelSelect').cards as { locked: boolean }[];
+      return cards.filter((card) => card.locked).length;
+    });
+  expect(await lockedCount()).toBeGreaterThan(0);
+
+  await page.keyboard.press('KeyU');
+  await expect.poll(lockedCount).toBe(0);
+
+  // Number keys quick-play: 4 starts the last level straight away.
+  await page.keyboard.press('Digit4');
+  await expect.poll(() => activeScenes(page)).toContain('Level4');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
