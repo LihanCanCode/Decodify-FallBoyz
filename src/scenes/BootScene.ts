@@ -7,6 +7,8 @@ import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { createJungleTextures } from '@/core/jungleTextures';
 import { PLAYER_SPEC } from '@/content/player';
+import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
+import { hasSeenIntro } from '@/scenes/IntroScene';
 import { save } from '@/systems/SaveManager';
 
 /**
@@ -41,6 +43,9 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // Painted soldier sheets (hero + enemy), sliced by scripts/slice_sprites.py.
+    preloadSoldierSheets(this);
+
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
     // this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
@@ -70,6 +75,7 @@ export class PreloadScene extends Phaser.Scene {
     // Animations are registered *after* preload, so a custom hero sheet is
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
+    registerSoldierAnimations(this);
     this.scene.start(SCENES.TITLE);
   }
 }
@@ -132,7 +138,7 @@ export class TitleScene extends Phaser.Scene {
       .text(
         centerX,
         444,
-        'A / D or ← →   move        SPACE   jump        ESC   pause        ~   tuning',
+        'A / D or ← →   move     SPACE   jump     ESC   pause     I   replay story',
         {
           fontFamily: GAME.MONO,
           fontSize: '13px',
@@ -153,10 +159,12 @@ export class TitleScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-SPACE', () => this.play());
     this.input.once('pointerdown', () => this.play());
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
+    this.input.keyboard?.on('keydown-I', () => this.scene.start(SCENES.INTRO));
   }
 
   private play(): void {
-    this.scene.start(SCENES.LEVEL_SELECT);
+    // First run plays the story; after that go straight to level select.
+    this.scene.start(hasSeenIntro() ? SCENES.LEVEL_SELECT : SCENES.INTRO);
   }
 
   private resetProgress(): void {
