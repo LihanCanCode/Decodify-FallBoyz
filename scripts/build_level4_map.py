@@ -51,7 +51,7 @@ fill(170, 174, 9, 9, "=")
 fill(W - 2, W - 1, 0, H - 1)  # right boundary wall
 
 level = {
-    "id": "1-4",
+    "id": "level-4",
     "world": 1,
     "name": "Cobra's Den",
     "theme": "jungle",

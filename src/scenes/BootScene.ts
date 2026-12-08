@@ -10,6 +10,8 @@ import { PLAYER_SPEC } from '@/content/player';
 import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
 import { hasSeenIntro } from '@/scenes/IntroScene';
 import soldier from '@/content/soldier.json';
+import { getLevel, sceneFor } from '@/levels/worlds';
+import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 
 /**
@@ -84,6 +86,14 @@ export class PreloadScene extends Phaser.Scene {
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
     registerSoldierAnimations(this);
+
+    // Deep link: `?level=level-2` opens that level directly (handy for testing).
+    const direct = getLevel(new URLSearchParams(window.location.search).get('level') ?? '');
+    if (direct) {
+      gameState.startRun(direct.id);
+      this.scene.start(sceneFor(direct), { levelId: direct.id });
+      return;
+    }
     this.scene.start(SCENES.TITLE);
   }
 }

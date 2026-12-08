@@ -612,7 +612,7 @@ export class Level4Scene extends Phaser.Scene {
 
   private pauseGame(): void {
     this.scene.pause();
-    this.scene.launch(SCENES.PAUSE, { levelId: this.def.id, target: L4_SCENES.level });
+    this.scene.launch(SCENES.PAUSE, { levelId: this.def.id, sceneKey: L4_SCENES.level });
   }
 
   /* ------------------------------------------------------------ helpers */

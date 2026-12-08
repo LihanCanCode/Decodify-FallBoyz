@@ -142,6 +142,6 @@ export class HudScene extends Phaser.Scene {
   private pauseGame(): void {
     if (this.scene.isPaused(this.target)) return;
     this.scene.pause(this.target);
-    this.scene.launch(SCENES.PAUSE, { levelId: this.levelId, target: this.target });
+    this.scene.launch(SCENES.PAUSE, { levelId: this.levelId, sceneKey: this.target });
   }
 }

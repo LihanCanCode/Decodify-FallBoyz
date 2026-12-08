@@ -48,8 +48,9 @@ export interface LevelDef {
   /** Short line shown when the level starts. */
   hint?: string;
   /**
-   * Optional scene key that runs this level instead of the default GameScene
-   * (the final stage has its own rules). Receives `{ levelId }`.
+   * Scene that plays this level. Defaults to `Game` (the tile platformer).
+   * Levels with another scene (for example `Siege`) are not tile maps, so
+   * `map`, `legend`, `playerStart` and `objects` are ignored for them.
    */
   scene?: string;
 }
@@ -101,4 +102,10 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  /** Optional heading that replaces LEVEL COMPLETE / GAME OVER. */
+  title?: string;
+  /** Optional stat lines that replace the default coins/score lines. */
+  stats?: string[];
+  /** Scene that "retry" restarts, when it is not the level's first scene. */
+  retryScene?: string;
 }

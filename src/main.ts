@@ -13,6 +13,7 @@ import { Level4Scene } from '@/level4/Level4Scene';
 import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
+import { ForestWalkScene, SiegeHud, SiegeScene } from '@/level2';
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -41,6 +42,9 @@ const config: Phaser.Types.Core.GameConfig = {
     IntroScene,
     LevelSelectScene,
     GameScene,
+    ForestWalkScene,
+    SiegeScene,
+    SiegeHud,
     Level4Scene,
     EndingScene,
     HudScene,

@@ -6,16 +6,16 @@ import { input } from '@/systems/InputManager';
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
   private levelId = '1-1';
-  /** The paused gameplay scene (GameScene, or a level with its own scene). */
-  private target: string = SCENES.GAME;
+  /** The scene that was paused (Game or Siege). */
+  private sceneKey: string = SCENES.GAME;
 
   constructor() {
     super(SCENES.PAUSE);
   }
 
-  create(data: { levelId?: string; target?: string }): void {
+  create(data: { levelId?: string; sceneKey?: string }): void {
     this.levelId = data.levelId ?? '1-1';
-    this.target = data.target ?? SCENES.GAME;
+    this.sceneKey = data.sceneKey ?? SCENES.GAME;
     input.clearTransient();
 
     this.add
@@ -59,7 +59,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resume(): void {
-    this.scene.resume(this.target);
+    this.scene.resume(this.sceneKey);
     this.scene.stop();
   }
 
@@ -67,15 +67,15 @@ export class PauseScene extends Phaser.Scene {
     const manager = this.scene.manager;
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
-    manager.stop(this.target);
-    manager.start(SCENES.GAME, { levelId: this.levelId });
+    manager.stop(this.sceneKey);
+    manager.start(this.sceneKey, { levelId: this.levelId });
   }
 
   private quit(): void {
     const manager = this.scene.manager;
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
-    manager.stop(this.target);
+    manager.stop(this.sceneKey);
     manager.start(SCENES.LEVEL_SELECT);
   }
 }

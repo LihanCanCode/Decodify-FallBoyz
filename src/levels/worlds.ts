@@ -1,8 +1,7 @@
 import level11 from './world1/1-1.json';
-import level12 from './world1/1-2.json';
-import level13 from './world1/1-3.json';
+import level2Siege from '@/level2/level.json';
 // The final stage lives with its own code in src/level4 and runs in Level4Scene.
-import level14 from '../level4/level4.json';
+import level4 from '@/level4/level4.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -25,13 +24,15 @@ export interface World {
 export const WORLDS: World[] = [
   {
     id: 1,
-    name: 'Meadow World',
+    name: 'Mission',
     levels: [
+      // Level 1: placeholder (starter level) until the minefield level is built.
       level11 as unknown as LevelDef,
-      level12 as unknown as LevelDef,
-      level13 as unknown as LevelDef,
-      level14 as unknown as LevelDef,
-      // TODO(workshop): add your level here (challenge 3).
+      // Level 2: forest walk, then the artillery siege (src/level2/).
+      level2Siege as unknown as LevelDef,
+      // Level 3 goes here.
+      // Level 4: Cobra's Den, the boss fight and the finale (src/level4/).
+      level4 as unknown as LevelDef,
     ],
   },
 ];
@@ -62,6 +63,11 @@ export function nextLevel(id: string): LevelDef | undefined {
   const levels = allLevels();
   const index = levels.findIndex((level) => level.id === id);
   return index >= 0 ? levels[index + 1] : undefined;
+}
+
+/** The scene key that plays a level: `Game` unless the level names another. */
+export function sceneFor(level: LevelDef | undefined): string {
+  return level?.scene ?? 'Game';
 }
 
 export function levelNumber(id: string): number {
