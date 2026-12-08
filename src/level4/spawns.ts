@@ -1,4 +1,5 @@
 import type { EnemyKind } from '@/level4/enemies';
+import { MEDKIT_HP } from '@/systems/GameState';
 
 /**
  * Where everything stands in "Cobra's Den" (src/level4/level4.json).
@@ -72,4 +73,4 @@ export const BOSS_COL = 172;
 export const ARENA_TRIGGER_COL = 151;
 
 /** Medkits healed and grenades given by a pickup. */
-export const PICKUP_VALUE = { medkit: 35, grenades: 3 } as const;
+export const PICKUP_VALUE = { medkit: MEDKIT_HP, grenades: 3 } as const;

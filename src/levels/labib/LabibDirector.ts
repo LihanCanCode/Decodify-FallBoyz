@@ -4,12 +4,12 @@ import { bus } from '@/core/EventBus';
 import { SHEETS, frameOf } from '@/content/characters';
 import { CAPTIVE_TINTS, CAST } from '@/content/story';
 import { WORLD_READY, type GameScene } from '@/scenes/GameScene';
-import { gameState } from '@/systems/GameState';
+import { DAMAGE, gameState, MAX_HP, MEDKIT_HP } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox, type Speaker } from '@/ui/DialogueBox';
 import type { TilePoint } from '@/types';
-import { LABIB_TEX } from './assets';
+import { HELPER_SHEET, HELPER_TINT, LABIB_TEX } from './assets';
 import { GUNSHIP_MAX_HP } from './Helicopter';
 import { Medkit } from './props';
 import { PUZZLE_RESULT, PUZZLE_SCENE, type PuzzleResult } from './PuzzleScene';
@@ -34,8 +34,20 @@ import {
 
 const SPEAKERS: Record<LabibSpeaker, Speaker> = {
   hero: { name: CAST.hero, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
-  helper: { name: HELPER_NAME, sheet: LABIB_TEX.helper, frame: 0, color: '#7ec8ff' },
-  fallen: { name: CAST.fallen, sheet: SHEETS.hero, frame: frameOf('hurt', 1), color: '#ffd166' },
+  // Rahim: his Level 2 look (squad sheet, his tint).
+  helper: {
+    name: HELPER_NAME,
+    sheet: HELPER_SHEET,
+    frame: frameOf('idle'),
+    color: '#7ec8ff',
+    tint: HELPER_TINT,
+  },
+  fallen: {
+    name: CAST.fallen,
+    sheet: SHEETS.friendGreen,
+    frame: frameOf('hurt', 1),
+    color: '#ffd166',
+  },
   enemy: {
     name: `${CAST.enemyFaction} Officer`,
     sheet: SHEETS.enemy,
@@ -79,6 +91,8 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
   private heliShots!: Phaser.Physics.Arcade.Group;
   private bombs!: Phaser.Physics.Arcade.Group;
   private intelIcons: Phaser.GameObjects.Image[] = [];
+  /** Stops hiding the intel counter under top dialogue. */
+  private offDialogue?: () => void;
   private bossBar?: { root: Phaser.GameObjects.Container; fill: Phaser.GameObjects.Rectangle };
 
   constructor(
@@ -131,6 +145,8 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     sfx.stopEngine();
     this.dialogue?.destroy();
     this.dialogue = undefined;
+    this.offDialogue?.();
+    this.offDialogue = undefined;
     this.game.events.off(Phaser.Scenes.Events.UPDATE, this.tick, this);
     this.game.events.off(PUZZLE_RESULT, this.onPuzzleResult, this);
     this.game.input.keyboard?.off('keydown-E', this.useTerminal, this);
@@ -232,14 +248,14 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
         this.updateBossBar(heli.hp);
       });
       scene.physics.add.overlap(player, heli, () => {
-        if (heli.dangerous) scene.hurtPlayer(heli.x);
+        if (heli.dangerous) scene.hurtPlayer(heli.x, DAMAGE.strike);
       });
     }
 
     scene.physics.add.overlap(player, this.heliShots, (_p, shot) => {
       const s = shot as Phaser.Physics.Arcade.Image;
       s.destroy();
-      scene.hurtPlayer(s.x);
+      scene.hurtPlayer(s.x, DAMAGE.bullet);
     });
     scene.physics.add.collider(this.heliShots, level.solids, (shot) => shot.destroy());
 
@@ -307,7 +323,7 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     scene.inCutscene = true;
     scene.player.frozen = true;
     scene.physics.world.pause();
-    this.dialogue ??= new DialogueBox(scene);
+    this.dialogue ??= new DialogueBox(scene, { position: 'top' });
     for (const line of lines) {
       if (!this.ready) return;
       await this.dialogue.say(SPEAKERS[line.speaker], line.text);
@@ -398,11 +414,11 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     scene.cameras.main.shake(120, 0.006);
     const player = scene.player;
     if (Phaser.Math.Distance.Between(x, y, player.x, player.body.center.y) < BLAST_RADIUS) {
-      scene.hurtPlayer(x);
+      scene.hurtPlayer(x, DAMAGE.blast);
     }
   }
 
-  /** Half health: Tanvir radios about a medkit, which tumbles out of the supply tent. */
+  /** Half health: Rahim radios about a medkit, which tumbles out of the supply tent. */
   private onGunshipSmoking(): void {
     this.toast(`${HELPER_NAME} (radio): ${SHOUTS.smoking}`);
     this.game.time.delayedCall(1600, () => {
@@ -425,7 +441,11 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
       if (!kit.active) return;
       kit.destroy();
       sfx.blip(990);
-      if (gameState.lives < 3) {
+      // Same medkit as Level 4: it patches up health; at full health it is a spare life.
+      if (gameState.hp < MAX_HP) {
+        gameState.heal(MEDKIT_HP);
+        this.toast(`Medkit  +${MEDKIT_HP} HP`);
+      } else if (gameState.lives < 3) {
         gameState.lives += 1;
         bus.emit('lives:changed', { lives: gameState.lives });
         this.toast('+1 life');
@@ -519,7 +539,10 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
 
   private buildOverlay(): void {
     const scene = this.game;
-    const root = scene.add.container(18, 64).setScrollFactor(0).setDepth(DEPTH.hud);
+    // Under the shared HP bar; hidden while a dialogue box covers the top.
+    const root = scene.add.container(20, 96).setScrollFactor(0).setDepth(DEPTH.hud);
+    this.offDialogue?.();
+    this.offDialogue = bus.on('dialogue:top', ({ open }) => root.setVisible(!open));
     const label = scene.add.text(0, 0, 'INTEL', {
       fontFamily: GAME.MONO,
       fontSize: '12px',

@@ -4,11 +4,11 @@ import { bus } from '@/core/EventBus';
 import { approach } from '@/utils/math';
 import type { GameScene } from '@/scenes/GameScene';
 import {
-  HELPER_ANIMS,
-  HELPER_CRAWL_ANIM,
   HELPER_FRAME,
-  LABIB_TEX,
+  HELPER_SHEET,
+  HELPER_TINT,
   helperAnim,
+  helperFrame,
   type HelperAnim,
 } from './assets';
 import { HIDE_DEPTH } from './landingZone';
@@ -71,7 +71,8 @@ export class Helper extends Phaser.Physics.Arcade.Sprite {
   private readonly label: Phaser.GameObjects.Text;
 
   constructor(scene: GameScene, x: number, y: number) {
-    super(scene, x, y, LABIB_TEX.helper, 0);
+    super(scene, x, y, HELPER_SHEET, helperFrame('idle'));
+    this.setTint(HELPER_TINT);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(DEPTH.player - 1);
@@ -141,7 +142,7 @@ export class Helper extends Phaser.Physics.Arcade.Sprite {
     this.body.setVelocityX(0);
     if (this.prone) {
       this.anims.stop();
-      this.setTexture(LABIB_TEX.helperCrawl, 0);
+      this.setFrame(helperFrame('crawl'));
     } else {
       this.play(helperAnim(this.mode === 'cover' ? 'kneel' : 'idle'), true);
     }
@@ -255,10 +256,10 @@ export class Helper extends Phaser.Physics.Arcade.Sprite {
 
   private animate(onGround: boolean, speed: number): void {
     if (this.prone) {
-      if (Math.abs(this.body.velocity.x) > 10) this.play(HELPER_CRAWL_ANIM, true);
+      if (Math.abs(this.body.velocity.x) > 10) this.play(helperAnim('crawl'), true);
       else {
         this.anims.stop();
-        this.setTexture(LABIB_TEX.helperCrawl, 0);
+        this.setFrame(helperFrame('crawl'));
       }
       return;
     }
@@ -267,7 +268,7 @@ export class Helper extends Phaser.Physics.Arcade.Sprite {
       const vy = this.body.velocity.y;
       const frame = vy < -140 ? JUMP_FRAMES.rise : vy > 140 ? JUMP_FRAMES.fall : JUMP_FRAMES.peak;
       this.anims.stop();
-      this.setTexture(LABIB_TEX.helper, HELPER_ANIMS.jump.row * 8 + frame);
+      this.setFrame(helperFrame('jump', frame));
       return;
     }
     let anim: HelperAnim;

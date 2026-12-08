@@ -1,13 +1,13 @@
 # Level "Labib" (story level 3)
 
-One captive is rescued per level: Tanvir (Level 1), Rahim (Level 2), **Sakib (this level)**, Nabil (Level 4). Rahim, freed at the end of Level 2, starts this level with Arif. The vault code is `FINAL_CODE` (`DECODIFY`) from `src/content/story.ts`, the same code Level 4's lock asks for. The level uses the `rifle` loadout.
+One captive is rescued per level: Tanvir (Level 1), Rahim (Level 2), **Sakib (this level)**, Nabil (Level 4). Rahim, freed at the end of Level 2, starts this level with Arif. The vault code is `FINAL_CODE` (`DECODIFY`) from `src/content/story.ts`, the same code Level 4's lock asks for. The level uses the `rifle` loadout, so the hero carries his rifle (the squad's rifle sheet, as in Levels 2 and 4).
 
 1. **Opening.** Rahim thanks Arif and explains that the vault's codebook was torn into 4 INTEL pages hidden around the hills. He is still weak from his cage, so he stays at the start for the whole level and talks over the radio (bottom-of-screen messages) once Arif is out of sight.
 2. **Gunship at the landing zone.** The arena is a Black Cobra helicopter landing zone (LZ-7): open ground with sandbag cover, a radio mast, a flag, fuel drums and a supply tent. Crossing in closes a laser fence behind you and the gunship attacks.
    - **Mouse aiming is on for this fight only**: aim with the mouse, left click (or F) to fire. Everywhere else F fires straight ahead.
    - High passes: it sweeps across the zone dropping bombs. Shoot it as it passes overhead.
    - Gun duels: it drops low on the far side, flashes "!", and fires bursts aimed at where you stood. Get behind the sandbags or keep moving. Sandbags stop every shot both ways: you can't fire through them, even pressed right up against them, so step out or jump on top to shoot back.
-   - At half health it starts smoking; Rahim radios about a medkit, which comes flying out of the supply tent (+1 life).
+   - At half health it starts smoking; Rahim radios about a medkit, which comes flying out of the supply tent (+35 HP, like Level 4's medkits; a spare life if your health is already full).
    - When it crashes, INTEL page 2 (the pilot's copy) tumbles out of the wreck, and the east fence opens.
 3. **Intel hunt.** The four pages are spread across the map:
    - a ledge near the start
@@ -31,16 +31,11 @@ If you die after a checkpoint (arena entrance, then after the gunship), you resp
 | `Helicopter.ts`    | The gunship boss and its attack pattern                                |
 | `props.ts`         | Intel page, cipher terminal, laser and vault gates, medkit             |
 | `PuzzleScene.ts`   | The cipher lock screen                                                 |
-| `assets.ts`        | Helper sheet loading and the generated art                             |
+| `assets.ts`        | Helper animations and the generated art                                |
 | `world.ts`         | Per-run object lookup and checkpoint memory                            |
 | `index.ts`         | Registers the `labib.*` object types                                   |
 
-To rebuild the helper's art (needs Pillow and NumPy):
-
-```bash
-python3 scripts/slice_sprites.py art/helper/helper1.png public/assets/labib/helper.png
-python3 scripts/build-helper-crawl.py   # crawl strip: his sheet has no crawl row
-```
+The helper is Rahim, so he wears his Level 2 look: the squad's rifle sheet (`SHEETS.hero`) in his captive tint (`CAPTIVE_TINTS[1]`). He needs no art of his own.
 
 ## Hooks outside this folder
 

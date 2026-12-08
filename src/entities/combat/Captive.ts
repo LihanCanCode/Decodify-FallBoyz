@@ -4,6 +4,7 @@ import { TUNING } from '@/config/physics';
 import { COMBAT_TEX } from '@/core/combatTextures';
 import { SHEETS, animKey, frameOf } from '@/content/characters';
 import { SOLDIER_FRAME, fitSoldier, tileFloor } from '@/entities/soldierBody';
+import { captiveTint } from '@/content/story';
 import type { GameScene } from '@/scenes/GameScene';
 
 /** How far behind the hero the friend likes to keep, in px. */
@@ -24,6 +25,8 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
 
   readonly captiveName: string;
+  /** His squad tint (the same in every level). */
+  private readonly squadTint?: number;
   private rope?: Phaser.GameObjects.Image;
   private following = false;
   private stuckMs = 0;
@@ -31,8 +34,10 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
   constructor(scene: GameScene, x: number, y: number, name: string) {
     super(scene, x, tileFloor(y) - SOLDIER_FRAME.height / 2, SHEETS.hero, frameOf('hurt', 1));
     this.captiveName = name;
+    this.squadTint = captiveTint(name);
     scene.add.existing(this);
-    this.setDepth(DEPTH.npcs).setTint(0xf2dcc0).setFlipX(true);
+    this.setDepth(DEPTH.npcs).setFlipX(true);
+    if (this.squadTint !== undefined) this.setTint(this.squadTint);
     this.rope = scene.add.image(x, this.y + 6, COMBAT_TEX.rope).setDepth(DEPTH.npcs + 1);
   }
 
@@ -49,7 +54,6 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
   free(hop = true): void {
     this.rope?.destroy();
     this.rope = undefined;
-    this.clearTint();
     this.play(animKey(SHEETS.hero, 'idle'));
     if (hop) this.scene.tweens.add({ targets: this, y: this.y - 10, duration: 160, yoyo: true });
   }

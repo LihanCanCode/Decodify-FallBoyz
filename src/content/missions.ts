@@ -1,6 +1,6 @@
 import { SHEETS, frameOf } from '@/content/characters';
 import { PLAYER_SPEC } from '@/content/player';
-import { CAST } from '@/content/story';
+import { CAPTIVE_TINTS, CAST } from '@/content/story';
 import { bus } from '@/core/EventBus';
 import { Mine } from '@/entities/combat/Mine';
 import { Captive } from '@/entities/combat/Captive';
@@ -31,10 +31,10 @@ const FRIEND: Speaker = {
   sheet: SHEETS.hero,
   frame: frameOf('hurt', 1),
   color: '#ffd166',
-  tint: 0xf2dcc0,
+  tint: CAPTIVE_TINTS[0],
 };
 /** Tanvir once he is free: on his feet, no ropes. */
-const FRIEND_FREE: Speaker = { ...FRIEND, frame: frameOf('idle'), tint: undefined };
+const FRIEND_FREE: Speaker = { ...FRIEND, frame: frameOf('idle') };
 const SERGEANT: Speaker = {
   name: `${CAST.enemyFaction} Sergeant`,
   sheet: SHEETS.enemy,
@@ -113,7 +113,7 @@ class RiverMission implements Mission {
     bus.emit('toast', {
       text:
         gameState.grenades > 0
-          ? 'Hold G to aim · W / S to raise or lower · release G to throw. Watch for his red laser!'
+          ? 'Tap G to lob a grenade up at him. Keep moving: watch for his red laser!'
           : 'Out of grenades! Grab some from the supply crate behind you.',
     });
   }

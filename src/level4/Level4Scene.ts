@@ -5,8 +5,8 @@ import { resolveTheme } from '@/config/theme';
 import { BOSS_NAME, LEVEL4 } from '@/content/story';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
-import { createPlayer } from '@/content/player';
-import { PLAYER_ANIM, type Player } from '@/entities/Player';
+import { createPlayer, RIFLE_SPEC } from '@/content/player';
+import type { Player } from '@/entities/Player';
 import { Ambush } from '@/level4/Ambush';
 import { Boss } from '@/level4/Boss';
 import { Combat } from '@/level4/Combat';
@@ -33,6 +33,7 @@ import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
 import { save } from '@/systems/SaveManager';
+import { godMode } from '@/systems/GodMode';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox } from '@/ui/DialogueBox';
 import type { GameScene, WorldGroups } from '@/scenes/GameScene';
@@ -82,8 +83,19 @@ export class Level4Scene extends Phaser.Scene {
   private weather!: Weather;
   private walls!: Phaser.Physics.Arcade.StaticGroup;
 
-  private hp: number = HERO.maxHp;
-  private grenades: number = HERO.grenades;
+  /** Health and grenades live in the shared run state, so the shared HUD shows them. */
+  private get hp(): number {
+    return gameState.hp;
+  }
+  private set hp(value: number) {
+    gameState.setHp(value);
+  }
+  private get grenades(): number {
+    return gameState.grenades;
+  }
+  private set grenades(value: number) {
+    gameState.setGrenades(Math.min(HERO.maxGrenades, value));
+  }
   private checkpoint = 0;
   private flags: Phaser.GameObjects.Image[] = [];
   private pickups: Pickup[] = [];
@@ -184,9 +196,10 @@ export class Level4Scene extends Phaser.Scene {
     const col = CHECKPOINTS[this.checkpoint] ?? CHECKPOINTS[0];
     const spawn = this.level.tileToWorld(col, GROUND_ROW - 1);
     this.player = createPlayer(this as unknown as GameScene, spawn.x, spawn.y);
-    this.player.placeFeetAt(spawn.x, this.feetY(GROUND_ROW));
-    // Level 4 is armed: F shoots, E is the knife (the hero is fist-only by default)
+    // From Level 2 on the hero carries his rifle: F shoots, E is the knife.
+    this.player.equip(RIFLE_SPEC);
     this.player.loadout = 'rifle';
+    this.player.placeFeetAt(spawn.x, this.feetY(GROUND_ROW));
   }
 
   private buildContext(): void {
@@ -294,11 +307,9 @@ export class Level4Scene extends Phaser.Scene {
     cam.fadeIn(300, 0, 0, 0);
   }
 
-  /** Health / grenade panel and the cutscene dialogue box, in this scene. */
+  /** Boss bar and controls line, and the cutscene dialogue box, in this scene. */
   private buildOverlay(): void {
     this.hud = new Hud4(this);
-    this.hud.setHealth(this.hp);
-    this.hud.setGrenades(this.grenades);
     this.dialogue = new DialogueBox(this, { position: 'top' });
   }
 
@@ -340,6 +351,8 @@ export class Level4Scene extends Phaser.Scene {
       'keydown-M',
       unlessBusy(() => sfx.toggleMute()),
     );
+    // Dev builds only: the shared playtest god mode (0 or ?god), as in the other levels.
+    if (godMode.available) kb.on('keydown-ZERO', () => godMode.toggle());
     // Events, not polled keys: a tap shorter than a frame still counts.
     kb.on(
       'keydown-G',
@@ -370,7 +383,10 @@ export class Level4Scene extends Phaser.Scene {
     if (this.bossPhase === 'idle' && this.player.x > this.colX(ARENA_TRIGGER_COL))
       void this.startBossIntro();
 
-    if (this.player.y > this.level.heightPx + 40) this.heroDown();
+    if (this.player.y > this.level.heightPx + 40) {
+      if (godMode.on) this.backToCheckpoint();
+      else this.heroDown();
+    }
   }
 
   /* ----------------------------------------------------------- weapons */
@@ -384,7 +400,6 @@ export class Level4Scene extends Phaser.Scene {
     }
     this.nextGrenade = time + HERO.grenadeCooldownMs;
     this.grenades -= 1;
-    this.hud.setGrenades(this.grenades);
     const dir = this.player.direction;
     this.combat.throwGrenade(
       this.player.x + dir * 14,
@@ -436,24 +451,31 @@ export class Level4Scene extends Phaser.Scene {
     if (this.cutscene || this.dying || this.finished) return;
     if (!this.player.hurt(fromX, this.time.now)) return;
     this.hp = Math.max(0, this.hp - amount);
-    this.hud.setHealth(this.hp);
-    this.hud.hurtFlash();
     this.cameras.main.shake(90, 0.004);
+    if (this.hp <= 0 && godMode.on) {
+      // God mode (dev only): the hit lands, but he never goes down.
+      this.hp = HERO.maxHp;
+      return;
+    }
     if (this.hp <= 0) this.heroDown();
+  }
+
+  /** God mode: out of a pit and back on the last checkpoint's ground. */
+  private backToCheckpoint(): void {
+    const col = CHECKPOINTS[this.checkpoint] ?? CHECKPOINTS[0];
+    this.player.body.setVelocity(0, 0);
+    this.player.placeFeetAt(this.colX(col), this.feetY(GROUND_ROW));
   }
 
   /** Scripted damage (bomb timer). Never kills: the finale must play out. */
   private scriptedHurt(amount: number): void {
     this.hp = Math.max(10, this.hp - amount);
-    this.hud.setHealth(this.hp);
-    this.hud.hurtFlash();
   }
 
   private heroDown(): void {
     if (this.dying || this.finished) return;
     this.dying = true;
     this.hp = 0;
-    this.hud.setHealth(0);
     this.player.kill();
     this.cameras.main.shake(160, 0.01);
     const alive = gameState.loseLife();
@@ -486,11 +508,9 @@ export class Level4Scene extends Phaser.Scene {
       if (Phaser.Math.Distance.Between(px, py, image.x, image.y) > PICKUP_RADIUS) return true;
       if (kind === 'medkit') {
         this.hp = Math.min(HERO.maxHp, this.hp + PICKUP_VALUE.medkit);
-        this.hud.setHealth(this.hp);
         bus.emit('toast', { text: `Medkit  +${PICKUP_VALUE.medkit} HP` });
       } else {
         this.grenades = Math.min(HERO.maxGrenades, this.grenades + PICKUP_VALUE.grenades);
-        this.hud.setGrenades(this.grenades);
         bus.emit('toast', { text: `Grenades  +${PICKUP_VALUE.grenades}` });
       }
       this.combat.spark(image.x, image.y, kind === 'medkit' ? 0x7ef2a0 : 0xffe08a);
@@ -512,7 +532,6 @@ export class Level4Scene extends Phaser.Scene {
       this.tweens.add({ targets: flag, scaleY: 1.15, duration: 160, yoyo: true });
     }
     this.hp = Math.max(this.hp, HERO.maxHp * 0.6);
-    this.hud.setHealth(this.hp);
     bus.emit('toast', { text: 'Checkpoint reached.' });
     sfx.blip(784);
   }
@@ -598,7 +617,7 @@ export class Level4Scene extends Phaser.Scene {
     if (on) {
       this.player.body.setVelocityX(0);
       this.player.setAlpha(1);
-      this.player.play(PLAYER_ANIM.idle, true);
+      this.player.play(this.player.animKey('idle'), true);
     } else {
       input.clearTransient();
     }

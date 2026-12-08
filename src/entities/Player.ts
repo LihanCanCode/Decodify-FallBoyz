@@ -22,7 +22,8 @@ export const PLAYER_ANIM = {
   crouchStrike: 'player-crouch-strike',
 } as const;
 
-type AnimName = keyof typeof PLAYER_ANIM;
+export type PlayerAnimName = keyof typeof PLAYER_ANIM;
+type AnimName = PlayerAnimName;
 
 /** Punch: time between punches, how long the pose holds, lunge speed. */
 const STRIKE_COOLDOWN_MS = 300;
@@ -211,9 +212,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  /** This sheet's key for an animation, e.g. `run` -> `pknife-run`. */
-  private anim(name: AnimName): string {
+  /**
+   * This sheet's key for an animation, e.g. `run` -> `pknife-run`. Cutscenes
+   * should play the hero through this, so they follow whatever he holds.
+   */
+  animKey(name: AnimName): string {
     return PLAYER_ANIM[name].replace(/^player-/, `${this.spec.animPrefix}-`);
+  }
+
+  private anim(name: AnimName): string {
+    return this.animKey(name);
   }
 
   /** Swap sheet and weapon (e.g. fists -> knife), keeping his feet where they are. */

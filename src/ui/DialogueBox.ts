@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { bus } from '@/core/EventBus';
 import { sfx } from '@/systems/Sfx';
 
 /**
@@ -38,6 +39,12 @@ const TYPE_MS = 26;
 const HEAD_CROP = { x: 22, y: 2, w: 38, h: 36 } as const;
 const PORTRAIT_SCALE = 2.6;
 
+/** How many top-of-screen boxes are showing right now (the HUD checks it when it starts). */
+let topBoxesOpen = 0;
+export function isTopDialogueOpen(): boolean {
+  return topBoxesOpen > 0;
+}
+
 export class DialogueBox {
   private readonly parts: Phaser.GameObjects.GameObject[] = [];
   private readonly frame: Phaser.GameObjects.Graphics;
@@ -50,11 +57,14 @@ export class DialogueBox {
   private resolveLine: (() => void) | null = null;
   private readonly box: { x: number; y: number; w: number; h: number };
   private readonly pic: { x: number; y: number; size: number };
+  private readonly atTop: boolean;
+  private shown = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
     options: DialogueOptions = {},
   ) {
+    this.atTop = options.position === 'top';
     const boxY = options.position === 'top' ? 20 : GAME.HEIGHT - BOX_H - 20;
     this.box = { x: BOX_MARGIN, y: boxY, w: GAME.WIDTH - BOX_MARGIN * 2, h: BOX_H };
     this.pic = { x: this.box.x + 16, y: this.box.y + 16, size: PORTRAIT_SIZE };
@@ -98,6 +108,10 @@ export class DialogueBox {
     scene.input.keyboard?.on('keydown-ENTER', this.advance, this);
     scene.input.keyboard?.on('keydown-SPACE', this.advance, this);
     scene.input.on('pointerdown', this.advance, this);
+    // A scene that stops with its box still up must not leave the HUD hidden.
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (this.shown) this.setVisible(false);
+    });
   }
 
   /** Show one line; resolves when the player dismisses it. */
@@ -121,6 +135,7 @@ export class DialogueBox {
     this.scene.input.keyboard?.off('keydown-ENTER', this.advance, this);
     this.scene.input.keyboard?.off('keydown-SPACE', this.advance, this);
     this.scene.input.off('pointerdown', this.advance, this);
+    if (this.shown) this.setVisible(false);
     for (const part of this.parts) part.destroy();
   }
 
@@ -191,5 +206,11 @@ export class DialogueBox {
 
   private setVisible(visible: boolean): void {
     for (const part of this.parts) (part as unknown as Phaser.GameObjects.Components.Visible).setVisible(visible);
+    // A box at the top sits where the HUD is, so the HUD steps aside for it.
+    if (this.atTop && visible !== this.shown) {
+      topBoxesOpen = Math.max(0, topBoxesOpen + (visible ? 1 : -1));
+      bus.emit('dialogue:top', { open: visible });
+    }
+    this.shown = visible;
   }
 }

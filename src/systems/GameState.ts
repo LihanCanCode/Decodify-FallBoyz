@@ -1,13 +1,22 @@
 import { bus } from '@/core/EventBus';
 
 /**
- * Run state that must survive a scene restart: lives, coins, score.
+ * Run state that must survive a scene restart: lives, health, coins, score.
  *
  * Kept as a module singleton on purpose — restarting the GameScene (death,
  * retry) should not wipe the run.
  */
+/** Health of the hero in every on-foot level. Hits drain it; an empty bar costs a life. */
+export const MAX_HP = 100;
+/** Health a hit takes, shared by every level built on the shared scene. */
+export const DAMAGE = { bullet: 25, strike: 30, touch: 20, blast: 40 } as const;
+/** Health a medkit gives back, in every level that has them. */
+export const MEDKIT_HP = 35;
+
 class GameState {
   lives = 3;
+  /** Current health, 0..MAX_HP. Refilled at the start of a level and after each lost life. */
+  hp = MAX_HP;
   /** Coins collected across the whole run (shown in the HUD). */
   coins = 0;
   score = 0;
@@ -27,6 +36,7 @@ class GameState {
   startRun(levelId: string): void {
     this.checkpoint = null;
     this.lives = 3;
+    this.hp = MAX_HP;
     this.coins = 0;
     this.score = 0;
     this.startLevel(levelId);
@@ -80,6 +90,25 @@ class GameState {
     bus.emit('score:changed', { score: this.score });
   }
 
+  setHp(hp: number): void {
+    this.hp = Math.max(0, Math.min(MAX_HP, hp));
+    bus.emit('hp:changed', { hp: this.hp, max: MAX_HP });
+  }
+
+  /** A hit on the hero. Returns true while he still has health left. */
+  damage(amount: number): boolean {
+    this.setHp(this.hp - amount);
+    return this.hp > 0;
+  }
+
+  heal(amount: number): void {
+    this.setHp(this.hp + amount);
+  }
+
+  healFull(): void {
+    this.setHp(MAX_HP);
+  }
+
   /** Back to full lives (checkpoints do this, the level is long). */
   refillLives(): void {
     if (this.lives >= 3) return;
@@ -96,6 +125,7 @@ class GameState {
 
   reset(): void {
     this.lives = 3;
+    this.hp = MAX_HP;
     this.coins = 0;
     this.score = 0;
     this.levelCoins = 0;

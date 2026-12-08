@@ -4,9 +4,12 @@ import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
-import { gameState } from '@/systems/GameState';
+import { gameState, MAX_HP } from '@/systems/GameState';
 import { godMode } from '@/systems/GodMode';
+import { isTopDialogueOpen } from '@/ui/DialogueBox';
 import { TouchControls } from '@/ui/TouchControls';
+
+const HP_BAR_W = 180;
 
 /**
  * Heads-up display, running as a parallel scene above the game.
@@ -19,6 +22,10 @@ export class HudScene extends Phaser.Scene {
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private grenadeText!: Phaser.GameObjects.Text;
+  private hpBar!: Phaser.GameObjects.Rectangle;
+  private hpText!: Phaser.GameObjects.Text;
+  private damageFlash!: Phaser.GameObjects.Rectangle;
+  private shownHp = MAX_HP;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
@@ -63,15 +70,14 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud)
       .setShadow(0, 2, '#00000088', 3);
 
-    // Grenade count for the tile levels that use them (level 1); levels with
-    // their own HUD (Level 4) keep their own counter, so hide ours there.
-    const showGrenades = this.target === SCENES.GAME;
-    this.add.image(268, 27, COMBAT_TEX.grenade).setScale(1.3).setDepth(DEPTH.hud).setVisible(showGrenades);
+    // Grenades: the same counter in every on-foot level.
+    this.add.image(268, 27, COMBAT_TEX.grenade).setScale(1.3).setDepth(DEPTH.hud);
     this.grenadeText = this.add
       .text(282, 27, '', { fontFamily: GAME.FONT, fontSize: '18px', color: '#c9f29b' })
       .setOrigin(0, 0.5)
-      .setDepth(DEPTH.hud)
-      .setVisible(showGrenades);
+      .setDepth(DEPTH.hud);
+
+    this.buildHealth();
 
     const godBadge = this.add
       .text(GAME.WIDTH - 62, 52, 'GOD MODE', {
@@ -123,9 +129,13 @@ export class HudScene extends Phaser.Scene {
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
       bus.on('grenades:changed', () => this.refreshStats()),
+      bus.on('hp:changed', ({ hp }) => this.refreshHealth(hp)),
       bus.on('toast', ({ text }) => this.showToast(text)),
       bus.on('toast:clear', () => this.hideToast()),
+      bus.on('dialogue:top', ({ open }) => this.stepAside(open)),
     );
+    // A box may already be up (a level that opens with dialogue).
+    if (isTopDialogueOpen()) this.cameras.main.setAlpha(0);
 
     if (level?.hint) {
       this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
@@ -141,6 +151,41 @@ export class HudScene extends Phaser.Scene {
       this.touch?.destroy();
       this.touch = undefined;
     });
+  }
+
+  /** Health bar under the top bar, the same in every on-foot level. */
+  private buildHealth(): void {
+    this.add.rectangle(16, 60, HP_BAR_W + 76, 24, 0x0b1220, 0.55).setOrigin(0).setDepth(DEPTH.hud - 1);
+    this.add
+      .text(24, 72, 'HP', { fontFamily: GAME.MONO, fontSize: '13px', color: '#ffb4b4' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+    this.add.rectangle(50, 66, HP_BAR_W, 12, 0x3a1414).setOrigin(0).setDepth(DEPTH.hud);
+    this.hpBar = this.add.rectangle(50, 66, HP_BAR_W, 12, 0x4ad66d).setOrigin(0).setDepth(DEPTH.hud);
+    this.hpText = this.add
+      .text(56 + HP_BAR_W, 72, '', { fontFamily: GAME.MONO, fontSize: '12px', color: '#ffffff' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+    this.damageFlash = this.add
+      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0xff0000, 0)
+      .setOrigin(0)
+      .setDepth(DEPTH.hud - 2);
+    this.shownHp = gameState.hp;
+    this.refreshHealth(gameState.hp);
+  }
+
+  private refreshHealth(hp: number): void {
+    const ratio = Phaser.Math.Clamp(hp / MAX_HP, 0, 1);
+    this.hpBar.width = HP_BAR_W * ratio;
+    this.hpBar.fillColor = ratio > 0.5 ? 0x4ad66d : ratio > 0.25 ? 0xffc145 : 0xff4a3a;
+    this.hpText.setText(`${Math.ceil(hp)}`);
+    // a red flash on every hit
+    if (hp < this.shownHp) {
+      this.tweens.killTweensOf(this.damageFlash);
+      this.damageFlash.setAlpha(0.26);
+      this.tweens.add({ targets: this.damageFlash, alpha: 0, duration: 260 });
+    }
+    this.shownHp = hp;
   }
 
   private refreshStats(): void {
@@ -171,6 +216,13 @@ export class HudScene extends Phaser.Scene {
   private hideToast(): void {
     this.tweens.killTweensOf(this.toast);
     this.tweens.add({ targets: this.toast, alpha: 0, duration: 200 });
+  }
+
+  /** Fade the HUD out while a dialogue box covers the top of the screen. */
+  private stepAside(open: boolean): void {
+    const camera = this.cameras.main;
+    this.tweens.killTweensOf(camera);
+    this.tweens.add({ targets: camera, alpha: open ? 0 : 1, duration: 160 });
   }
 
   private pauseGame(): void {

@@ -115,6 +115,8 @@ export interface Theme {
 export interface GameEvents {
   'coins:changed': { coins: number };
   'lives:changed': { lives: number };
+  /** Hero health in the on-foot levels; `max` for the bar. */
+  'hp:changed': { hp: number; max: number };
   'score:changed': { score: number };
   'grenades:changed': { grenades: number };
   'level:started': {
@@ -132,6 +134,8 @@ export interface GameEvents {
   'god:changed': { on: boolean };
   /** Fade out any toast, e.g. so it doesn't sit on top of cutscene dialogue. */
   'toast:clear': Record<string, never>;
+  /** A top-of-screen dialogue box opened or closed: the HUD steps aside while it is up. */
+  'dialogue:top': { open: boolean };
   'tuning:changed': { key: string; value: number };
 }
 

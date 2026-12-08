@@ -1,3 +1,4 @@
+import { SHEETS, SOLDIER_FRAME, frameOf, type SoldierAnim, SOLDIER_ANIMS } from '@/content/characters';
 import { Player } from '@/entities/Player';
 import soldier from './soldier.json';
 import soldierKnife from './soldier-knife.json';
@@ -164,6 +165,61 @@ export const KNIFE_SPEC: PlayerSpec = {
     // kneeling: guard, guard, stab out, guard
     crouchStrike: K.crouchStab.slice(1),
     aim: [K.crouchStab[0]!],
+  },
+  runFrameRate: 14,
+};
+
+/** Every frame of one row of the 88x72 squad sheet. */
+function row(anim: SoldierAnim): number[] {
+  return Array.from({ length: SOLDIER_ANIMS[anim].count }, (_, i) => frameOf(anim, i));
+}
+
+/** The figure stands 57 px tall, feet one pixel above the bottom of the frame. */
+const rbox = (width: number, height: number): BodyBox => ({
+  width,
+  height,
+  offsetX: (SOLDIER_FRAME.width - width) / 2,
+  offsetY: SOLDIER_FRAME.height - 1 - height,
+});
+
+/**
+ * The hero from Level 2 on: Team Falcon green with his rifle, the same sheet
+ * the squad wears in every cutscene (public/assets/sprites/hero.png, from
+ * images/hero.png). F shoots.
+ */
+export const RIFLE_SPEC: PlayerSpec = {
+  texture: SHEETS.hero,
+  animPrefix: 'prifle',
+  weapon: { name: 'rifle', damage: 1, reach: 50 },
+  frameWidth: SOLDIER_FRAME.width,
+  frameHeight: SOLDIER_FRAME.height,
+  bodies: {
+    stand: rbox(22, 52),
+    crouch: rbox(24, 38),
+    prone: rbox(44, 20),
+  },
+  // the rifle's muzzle in the shooting frames, from the frame centre
+  muzzle: {
+    stand: { x: 41, y: 2 },
+    crouch: { x: 38, y: 6 },
+    prone: { x: 38, y: 22 },
+  },
+  anims: {
+    idle: row('idle'),
+    run: row('run'),
+    jump: [frameOf('jump', 1), frameOf('jump', 2)],
+    fall: [frameOf('jump', 3)],
+    hurt: row('hurt'),
+    die: row('death'),
+    shoot: row('shoot'),
+    crouch: [frameOf('crouchShoot', 0)],
+    crouchShoot: row('crouchShoot'),
+    crawl: row('crawl'),
+    // no walk row: the run row, played slower
+    walk: row('run'),
+    // rifle-butt strike and the grenade throw use the firing pose
+    strike: row('shoot'),
+    aim: [frameOf('crouchShoot', 0)],
   },
   runFrameRate: 14,
 };

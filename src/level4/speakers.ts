@@ -7,12 +7,12 @@ export const LAST_CAPTIVE = 3;
 
 export const L4_SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
   hero: { name: CAST.hero, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
+  // Rafi, as he looks in the intro (the unarmed sheet).
   fallen: {
     name: CAST.fallen,
-    sheet: SHEETS.hero,
+    sheet: SHEETS.friendGreen,
     frame: frameOf('idle'),
     color: '#ffd166',
-    tint: 0xffe2b8,
   },
   enemy: {
     name: BOSS_NAME,
