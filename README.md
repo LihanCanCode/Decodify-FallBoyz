@@ -31,7 +31,8 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Kneel / crouch-walk | `S` or Down (move while held) |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
-| Unlock all levels (main menu) | `U` |
+| Open Level Select (main menu) | `L`, or the LEVEL SELECT button |
+| Unlock all levels (Level Select or main menu) | `U` |
 | Tuning panel | `~` (backtick) |
 | Erase saved progress | `R` twice on the title screen |
 
@@ -127,4 +128,4 @@ Run `npm run check` before submitting. It verifies that the `Decodify` name is i
 
 ## Note for organizers and judges
 
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On the main menu, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select (`src/scenes/LevelSelectScene.ts`; open it with `L` or the LEVEL SELECT button on the main menu, or `Q` from Pause), press **`U`** to unlock every level immediately so you can reach custom levels in seconds. `U` works on the main menu too.

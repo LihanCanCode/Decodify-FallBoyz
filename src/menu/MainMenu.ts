@@ -30,6 +30,9 @@ const INFO_H = 48;
 const CARD_H = PREVIEW_H + INFO_H + 8;
 const CARD_TOP = 258;
 const BUTTON_Y = 200;
+/** Width of each menu button, and the distance between button centres. */
+const BUTTON_W = 236;
+const BUTTON_STEP = 250;
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$';
 
 interface Focusable {
@@ -253,15 +256,18 @@ class MainMenu {
 
   private buildButtons(): void {
     const furthest = this.furthestUnlocked();
-    this.addButton(GAME.WIDTH / 2 - 128, '▶  START STORY', true, () => this.startStory());
-    this.addButton(GAME.WIDTH / 2 + 128, `↻  CONTINUE  ·  LEVEL ${furthest + 1}`, false, () =>
+    this.addButton(GAME.WIDTH / 2 - BUTTON_STEP, '▶  START STORY', true, () => this.startStory());
+    this.addButton(GAME.WIDTH / 2, `↻  CONTINUE  ·  LEVEL ${furthest + 1}`, false, () =>
       this.startLevel(this.levels[furthest]),
+    );
+    this.addButton(GAME.WIDTH / 2 + BUTTON_STEP, '☰  LEVEL SELECT', false, () =>
+      this.openLevelSelect(),
     );
   }
 
   private addButton(x: number, label: string, primary: boolean, onClick: () => void): void {
     const { scene } = this;
-    const w = 236;
+    const w = BUTTON_W;
     const h = 44;
     const base = primary ? 0x2f9e6b : 0x2b3442;
     const hover = primary ? 0x3fc285 : 0x3d4a5e;
@@ -572,7 +578,7 @@ class MainMenu {
   }
 
   private footerText(): string {
-    return '← → ↑ ↓  select    ENTER  play    1-9  level    M  sound    U  unlock all    R R  reset progress';
+    return '← → ↑ ↓  select    ENTER  play    1-9  level    L  level select    M  sound    U  unlock all    R R  reset';
   }
 
   private muteLabel(): string {
@@ -603,6 +609,7 @@ class MainMenu {
       this.scene.scene.restart();
     });
     kb?.on('keydown-R', () => this.resetProgress());
+    kb?.on('keydown-L', () => this.openLevelSelect());
     kb?.on('keydown', (event: KeyboardEvent) => {
       const match = /^Digit([1-9])$/.exec(event.code);
       if (!match) return;
@@ -659,6 +666,12 @@ class MainMenu {
       gameState.startRun(first.id);
       this.scene.scene.start(SCENES.INTRO);
     });
+  }
+
+  /** The level select screen (its U key is the judges' unlock-all shortcut). */
+  private openLevelSelect(): void {
+    if (this.leaving) return;
+    this.leave(() => this.scene.scene.start(SCENES.LEVEL_SELECT));
   }
 
   private startLevel(level: LevelDef | undefined): void {

@@ -9,6 +9,7 @@ import { BootScene, PreloadScene, TitleScene } from '@/scenes/BootScene';
 import { GameScene } from '@/scenes/GameScene';
 import { HudScene } from '@/scenes/HudScene';
 import { IntroScene } from '@/scenes/IntroScene';
+import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { EndingScene } from '@/level4/EndingScene';
 import { Level4Scene } from '@/level4/Level4Scene';
 import { LabibPuzzleScene } from '@/levels/labib/PuzzleScene';
@@ -41,6 +42,7 @@ const config: Phaser.Types.Core.GameConfig = {
     PreloadScene,
     TitleScene,
     IntroScene,
+    LevelSelectScene,
     GameScene,
     ForestWalkScene,
     SiegeScene,
