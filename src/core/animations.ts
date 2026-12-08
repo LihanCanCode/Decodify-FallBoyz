@@ -8,6 +8,9 @@ import type { PlayerSpec } from '@/content/player';
  */
 export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void {
   const frames = (indices: number[]) => indices.map((frame) => ({ key: spec.texture, frame }));
+  // each hero sheet gets its own keys: `player-run`, `pknife-run`, ...
+  const create = (s: Phaser.Scene, key: string, f: Phaser.Types.Animations.AnimationFrame[], rate: number, repeat: number) =>
+    createAnim(s, key.replace(/^player-/, `${spec.animPrefix}-`), f, rate, repeat);
 
   create(scene, 'player-idle', frames(spec.anims.idle), 6, -1);
   create(scene, 'player-run', frames(spec.anims.run), spec.runFrameRate, -1);
@@ -19,8 +22,12 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
   create(scene, 'player-crouch', frames(spec.anims.crouch), 1, 0);
   create(scene, 'player-crouch-shoot', frames(spec.anims.crouchShoot), 16, -1);
   create(scene, 'player-crawl', frames(spec.anims.crawl), 10, -1);
+  create(scene, 'player-walk', frames(spec.anims.walk), 10, -1);
+  create(scene, 'player-strike', frames(spec.anims.strike), 18, 0);
+  create(scene, 'player-aim', frames(spec.anims.aim), 1, 0);
+  if (spec.anims.crouchStrike) create(scene, 'player-crouch-strike', frames(spec.anims.crouchStrike), 14, 0);
 
-  create(
+  createAnim(
     scene,
     'walker-walk',
     [
@@ -32,7 +39,7 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
   );
 }
 
-function create(
+function createAnim(
   scene: Phaser.Scene,
   key: string,
   frames: Phaser.Types.Animations.AnimationFrame[],

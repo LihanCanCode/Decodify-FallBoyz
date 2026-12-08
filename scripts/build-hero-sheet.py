@@ -1,27 +1,30 @@
 """
-Build the in-game hero sprite sheet from the hand-drawn source sheet.
+Build the in-game character sprite sheets from the hand-drawn source sheets.
 
     pip install pillow numpy
-    python3 scripts/build-hero-sheet.py
+    python3 scripts/build-hero-sheet.py            # every sheet
+    python3 scripts/build-hero-sheet.py knifer     # just one
 
-Input:  art/hero/soldier-source.png  (2048x2048, frames laid out by hand,
-        one action per row, uneven spacing, some stray noise pixels)
-Output: public/assets/hero/soldier.png   uniform grid the game loads
-        src/content/soldier.json         frame size + which frames each action uses
+Each entry in SHEETS below has:
+  src   a 2048x2048 hand-drawn sheet, one action per row, uneven spacing,
+        some stray noise pixels
+  png   the uniform grid the game loads
+  json  frame size + which frames each action uses
 
 What it does, per frame:
   1. find the figure: connected blobs of opaque pixels, noise specks dropped
-  2. attach loose bits (muzzle flashes) to the figure on their left
+  2. attach loose bits (fists, stray strokes) to the figure on their left
   3. anchor: feet on the bottom edge, body centre on the cell centre, so
      every frame lines up and flipping left/right does not make it jump
   4. downscale with premultiplied alpha (no dark fringes) and pack the grid
 
-Edit ROWS if the source sheet changes; edit TARGET_HEIGHT to resize the hero.
+Edit a sheet's rows if its source art changes; edit `height` to resize it.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from collections import deque
 from pathlib import Path
 
@@ -29,23 +32,61 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "art/hero/soldier-source.png"
-OUT_PNG = ROOT / "public/assets/hero/soldier.png"
-OUT_JSON = ROOT / "src/content/soldier.json"
+# Rows are listed top to bottom: (action, frame count).
+SHEETS = {
+    # the hero: an unarmed soldier who fights with his fists
+    "hero": {
+        "src": "art/hero/soldier-source.png",
+        "png": "public/assets/hero/soldier.png",
+        "json": "src/content/soldier.json",
+        "height": 58,  # in-game height of the standing idle pose, in pixels
+        "rows": [
+            ("idle", 4),
+            ("run", 8),
+            ("punch", 4),
+            ("crouch", 4),
+            ("walk", 6),
+            ("jump", 6),
+            ("hurt", 3),
+            ("die", 6),
+        ],
+    },
+    # the hero once he has picked up a knife (green camo, knife in hand)
+    "hero-knife": {
+        "src": "art/hero/soldier-knife-source.png",
+        "png": "public/assets/hero/soldier-knife.png",
+        "json": "src/content/soldier-knife.json",
+        "height": 58,
+        "rows": [
+            ("idle", 4),
+            ("run", 8),
+            ("slash", 4),  # overhead wind-up, slash down, thrust, recover
+            ("crouchStab", 4),
+            ("crawl", 6),
+            ("jump", 6),
+            ("hurt", 3),
+            ("die", 6),
+        ],
+    },
+    # Black Cobra knife fighter: slashes up close, throws knives from range
+    "knifer": {
+        "src": "art/enemies/knifer-source.png",
+        "png": "public/assets/enemies/knifer.png",
+        "json": "src/content/knifer.json",
+        "height": 58,
+        "rows": [
+            ("idle", 4),
+            ("run", 8),
+            ("throw", 4),  # wind-up overhead, release, follow-through, recover
+            ("stab", 4),  # low lunge
+            ("walk", 6),
+            ("jump", 6),
+            ("hurt", 3),
+            ("die", 6),
+        ],
+    },
+}
 
-# One entry per row of the source sheet, top to bottom: (action, frame count).
-ROWS = [
-    ("idle", 4),
-    ("run", 8),
-    ("shoot", 4),
-    ("crouchShoot", 4),
-    ("crawl", 6),
-    ("jump", 6),
-    ("hurt", 3),
-    ("die", 6),
-]
-
-TARGET_HEIGHT = 58  # in-game height of the standing idle pose, in pixels
 COLUMNS = 8
 BLOCK = 4  # analyse the mask in 4x4 blocks: fast, and bridges hairline gaps
 ALPHA_MIN = 40
@@ -81,7 +122,14 @@ def label_blocks(mask: np.ndarray) -> tuple[np.ndarray, list[dict]]:
     return labels, comps
 
 
-def main() -> None:
+def build(name: str) -> None:
+    cfg = SHEETS[name]
+    SRC = ROOT / cfg["src"]
+    OUT_PNG = ROOT / cfg["png"]
+    OUT_JSON = ROOT / cfg["json"]
+    ROWS = cfg["rows"]
+    TARGET_HEIGHT = cfg["height"]
+
     src = Image.open(SRC).convert("RGBA")
     rgba = np.array(src)
     alpha = rgba[:, :, 3]
@@ -112,8 +160,8 @@ def main() -> None:
     if counts != expected:
         raise SystemExit(f"found figures per row {counts}, expected {expected}; adjust thresholds")
 
-    # Loose bits (muzzle flashes, sparks) belong to the figure on their left,
-    # since every gun in the sheet points right.
+    # Loose bits (fists, knives, slash streaks) belong to the figure on their
+    # left, since every figure in the sheets faces right.
     members = {fig["id"]: [fig["id"]] for row in rows for fig in row}
     all_figs = [fig for row in rows for fig in row]
     for extra in extras:
@@ -189,7 +237,7 @@ def main() -> None:
         json.dumps(
             {
                 "_generated": "by scripts/build-hero-sheet.py, do not edit by hand",
-                "image": "assets/hero/soldier.png",
+                "image": cfg["png"].removeprefix("public/"),
                 "frameWidth": cell_w,
                 "frameHeight": cell_h,
                 "frames": anims,
@@ -198,9 +246,15 @@ def main() -> None:
         )
         + "\n"
     )
-    print(f"{len(frames)} frames, cell {cell_w}x{cell_h}, scale {scale:.3f} -> {OUT_PNG.relative_to(ROOT)}")
+    print(f"[{name}] {len(frames)} frames, cell {cell_w}x{cell_h}, scale {scale:.3f} -> {OUT_PNG.relative_to(ROOT)}")
     for action, idx in anims.items():
         print(f"  {action:12s} {idx}")
+
+
+def main() -> None:
+    names = sys.argv[1:] or list(SHEETS)
+    for name in names:
+        build(name)
 
 
 if __name__ == "__main__":

@@ -190,25 +190,36 @@ function drawPlatform(ctx: Ctx): void {
 
 /* ------------------------------------------------------------------- items */
 
+/** The collectible: a small olive ammo box with three brass rounds on top. */
 function drawCoin(ctx: Ctx): void {
   ctx.clearRect(0, 0, 24, 24);
-  circle(ctx, 12, 12, 10);
-  ctx.fillStyle = '#c98a12';
-  ctx.fill();
-  circle(ctx, 12, 12, 8);
-  ctx.fillStyle = '#ffd166';
-  ctx.fill();
-  circle(ctx, 12, 12, 5);
-  ctx.fillStyle = '#f2b632';
-  ctx.fill();
-  ctx.fillStyle = '#fff3c4';
-  ctx.beginPath();
-  ctx.arc(9, 8, 3, Math.PI * 0.9, Math.PI * 1.7);
-  ctx.strokeStyle = '#fff3c4';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#b8790a';
-  ctx.fillRect(11, 7, 2, 10);
+  // brass rounds poking out of the box
+  for (const x of [6, 10.5, 15]) {
+    ctx.fillStyle = '#8a5a12';
+    ctx.fillRect(x - 0.5, 3, 4, 9);
+    ctx.fillStyle = '#e8b040';
+    ctx.fillRect(x, 4, 3, 8);
+    ctx.fillStyle = '#c27a1e'; // copper tip
+    ctx.beginPath();
+    ctx.moveTo(x, 5);
+    ctx.lineTo(x + 1.5, 1.5);
+    ctx.lineTo(x + 3, 5);
+    ctx.fill();
+    ctx.fillStyle = '#fff1b8';
+    ctx.fillRect(x + 0.5, 6, 1, 5);
+  }
+  // the box
+  ctx.fillStyle = '#26301a';
+  ctx.fillRect(2, 10, 20, 13);
+  ctx.fillStyle = '#5b6b2e';
+  ctx.fillRect(3, 11, 18, 11);
+  ctx.fillStyle = '#76883c';
+  ctx.fillRect(3, 11, 18, 3);
+  // stencil band and latch
+  ctx.fillStyle = '#d9c36a';
+  ctx.fillRect(6, 16, 12, 2);
+  ctx.fillStyle = '#26301a';
+  ctx.fillRect(11, 19, 2, 2);
 }
 
 function drawGoal(ctx: Ctx): void {

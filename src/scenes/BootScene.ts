@@ -4,13 +4,16 @@ import { loadTuningOverrides } from '@/config/physics';
 import { registerAnimations } from '@/core/animations';
 import { createGameTextures } from '@/core/textures';
 import { createJungleTextures } from '@/core/jungleTextures';
-import { PLAYER_SPEC } from '@/content/player';
+import { createCombatTextures } from '@/core/combatTextures';
+import { KNIFE_SPEC, PLAYER_SPEC } from '@/content/player';
 import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
 import soldier from '@/content/soldier.json';
 import { getLevel, sceneFor } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { buildMainMenu } from '@/menu/MainMenu';
 import { INTRO } from '@/content/story';
+import { preloadKnifer, registerKniferAnimations } from '@/content/knifer';
+import soldierKnife from '@/content/soldier-knife.json';
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -27,6 +30,7 @@ export class BootScene extends Phaser.Scene {
     loadTuningOverrides();
     createGameTextures(this);
     createJungleTextures(this);
+    createCombatTextures(this);
     this.scene.start(SCENES.PRELOAD);
   }
 }
@@ -53,6 +57,15 @@ export class PreloadScene extends Phaser.Scene {
       frameWidth: soldier.frameWidth,
       frameHeight: soldier.frameHeight,
     });
+
+    // The hero with a knife (after the pickup), built by the same script.
+    this.load.spritesheet(KNIFE_SPEC.texture, soldierKnife.image, {
+      frameWidth: soldierKnife.frameWidth,
+      frameHeight: soldierKnife.frameHeight,
+    });
+
+    // The Black Cobra knife fighter, built by the same script.
+    preloadKnifer(this);
 
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
@@ -83,7 +96,9 @@ export class PreloadScene extends Phaser.Scene {
     // Animations are registered *after* preload, so a custom hero sheet is
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
+    registerAnimations(this, KNIFE_SPEC);
     registerSoldierAnimations(this);
+    registerKniferAnimations(this);
 
     // Deep link: `?level=level-2` opens that level directly (handy for testing).
     const direct = getLevel(new URLSearchParams(window.location.search).get('level') ?? '');

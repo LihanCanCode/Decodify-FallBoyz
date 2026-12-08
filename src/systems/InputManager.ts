@@ -11,15 +11,17 @@ const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
 const DOWN_KEYS = ['ArrowDown', 'KeyS'];
 const JUMP_KEYS = ['Space', 'KeyZ', 'KeyW', 'ArrowUp'];
 const FIRE_KEYS = ['KeyF', 'KeyJ', 'KeyX'];
+const GRENADE_KEYS = ['KeyG', 'KeyK'];
+const UP_KEYS = ['ArrowUp', 'KeyW'];
 
-const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS, ...FIRE_KEYS]);
+const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS, ...FIRE_KEYS, ...GRENADE_KEYS]);
 
-export type TouchAction = 'left' | 'right' | 'jump' | 'fire' | 'down';
+export type TouchAction = 'left' | 'right' | 'jump' | 'fire' | 'down' | 'grenade';
 
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
-  private touch = { left: false, right: false, jump: false, fire: false, down: false };
+  private touch = { left: false, right: false, jump: false, fire: false, down: false, grenade: false };
 
   constructor() {
     if (typeof window === 'undefined') return;
@@ -48,7 +50,7 @@ class InputManager {
   private onBlur = (): void => {
     this.held.clear();
     this.touch.left = this.touch.right = this.touch.jump = false;
-    this.touch.fire = this.touch.down = false;
+    this.touch.fire = this.touch.down = this.touch.grenade = false;
   };
 
   get left(): boolean {
@@ -61,6 +63,16 @@ class InputManager {
 
   get down(): boolean {
     return this.touch.down || DOWN_KEYS.some((k) => this.held.has(k));
+  }
+
+  /** True while the grenade button is held (aiming); release throws. */
+  get grenade(): boolean {
+    return this.touch.grenade || GRENADE_KEYS.some((k) => this.held.has(k));
+  }
+
+  /** Up intent, used to raise the grenade aim. Shares keys with jump. */
+  get up(): boolean {
+    return UP_KEYS.some((k) => this.held.has(k));
   }
 
   /** True while a fire button is held. The player applies its own fire rate. */

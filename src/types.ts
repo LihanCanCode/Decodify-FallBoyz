@@ -53,6 +53,12 @@ export interface LevelDef {
    * `map`, `legend`, `playerStart` and `objects` are ignored for them.
    */
   scene?: string;
+
+  /**
+   * What the hero fights with. `melee` (default) has no
+   * gun, so F is a punch and grenades are the only ranged weapon; `rifle` shoots on F.
+   */
+  loadout?: 'rifle' | 'melee';
 }
 
 export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'jungle';
@@ -81,6 +87,7 @@ export interface GameEvents {
   'coins:changed': { coins: number };
   'lives:changed': { lives: number };
   'score:changed': { score: number };
+  'grenades:changed': { grenades: number };
   'level:started': {
     levelId: string;
     name: string;
@@ -92,6 +99,10 @@ export interface GameEvents {
   'level:complete': { levelId: string; coins: number; score: number; lives: number };
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
+  /** Dev god mode switched on or off. */
+  'god:changed': { on: boolean };
+  /** Fade out any toast, e.g. so it doesn't sit on top of cutscene dialogue. */
+  'toast:clear': Record<string, never>;
   'tuning:changed': { key: string; value: number };
 }
 

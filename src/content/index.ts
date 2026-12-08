@@ -4,6 +4,16 @@ import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
+import { Brawler } from '@/entities/enemies/Brawler';
+import { Gunner } from '@/entities/enemies/Gunner';
+import { Captive } from '@/entities/combat/Captive';
+import { Checkpoint } from '@/entities/combat/Checkpoint';
+import { Gate } from '@/entities/combat/Gate';
+import { GrenadePickup } from '@/entities/combat/GrenadePickup';
+import { KnifePickup } from '@/entities/combat/KnifePickup';
+import { Mine } from '@/entities/combat/Mine';
+import { Trigger } from '@/entities/combat/Trigger';
+import { CAST } from '@/content/story';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -43,6 +53,44 @@ registerEntity('npc.keeper', (scene, spec) => {
     // `assets/npc-smith.png`. See docs/CHARACTERS.md.
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
   });
+});
+
+/* ------------------------------------------------------ jungle combat */
+
+// Black Cobra soldiers (painted enemy sheet): melee brawler and ridge gunner.
+registerEntity('enemy.brawler', (scene, spec) => new Brawler(scene, spec.x, spec.y));
+registerEntity('enemy.gunner', (scene, spec) => new Gunner(scene, spec.x, spec.y));
+
+// A tied-up squadmate. `"name"` defaults to the first captive in story.ts.
+registerEntity(
+  'captive',
+  (scene, spec) => new Captive(scene, spec.x, spec.y, String(spec.name ?? CAST.captives[0])),
+);
+
+registerEntity('mine', (scene, spec) => Mine.fromSpec(scene, spec.x, spec.y));
+
+// `"respawnMs": 4000` turns a pickup into a supply crate that refills.
+registerEntity(
+  'pickup.grenade',
+  (scene, spec) =>
+    new GrenadePickup(scene, spec.x, spec.y, Number(spec.amount ?? 1), Number(spec.respawnMs ?? 0)),
+);
+registerEntity('pickup.knife', (scene, spec) => new KnifePickup(scene, spec.x, spec.y + 16));
+
+registerEntity('gate', (scene, spec) => new Gate(scene, spec.x, spec.y));
+registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
+
+// Invisible story zone: `"w"`/`"h"` in tiles, `"event"` handled in missions.ts.
+registerEntity('trigger', (scene, spec) => {
+  const tile = scene.level.tileSize;
+  return new Trigger(
+    scene,
+    spec.x,
+    spec.y,
+    Number(spec.w ?? 1) * tile,
+    Number(spec.h ?? 1) * tile,
+    String(spec.event ?? ''),
+  );
 });
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */

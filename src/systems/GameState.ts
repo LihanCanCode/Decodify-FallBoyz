@@ -14,8 +14,18 @@ class GameState {
   /** Coins collected in the current level (saved as the level best). */
   levelCoins = 0;
   currentLevelId = '';
+  /** Grenades carried. Kept across deaths within a level, reset on a fresh start. */
+  grenades = 0;
+  /**
+   * Story progress inside the current level ("gunner-down", "ridge-seen"...).
+   * Survives deaths so a beaten boss stays beaten; cleared on a fresh start.
+   */
+  flags = new Set<string>();
+  /** Where to respawn after a death, if a checkpoint was reached. */
+  checkpoint: { levelId: string; x: number; feetY: number } | null = null;
 
   startRun(levelId: string): void {
+    this.checkpoint = null;
     this.lives = 3;
     this.coins = 0;
     this.score = 0;
@@ -28,6 +38,36 @@ class GameState {
     this.levelCoins = 0;
   }
 
+  /** A fresh attempt at a level: no checkpoint, no grenades, no story flags. */
+  freshLevel(): void {
+    this.checkpoint = null;
+    this.flags.clear();
+    this.setGrenades(0);
+  }
+
+  saveCheckpoint(levelId: string, x: number, feetY: number): boolean {
+    const cp = this.checkpoint;
+    if (cp && cp.levelId === levelId && cp.x >= x) return false;
+    this.checkpoint = { levelId, x, feetY };
+    return true;
+  }
+
+  setGrenades(count: number): void {
+    this.grenades = Math.max(0, count);
+    bus.emit('grenades:changed', { grenades: this.grenades });
+  }
+
+  addGrenade(count = 1): void {
+    this.setGrenades(this.grenades + count);
+  }
+
+  /** Spend one grenade. Returns false when there are none. */
+  useGrenade(): boolean {
+    if (this.grenades <= 0) return false;
+    this.setGrenades(this.grenades - 1);
+    return true;
+  }
+
   addCoin(): void {
     this.coins += 1;
     this.levelCoins += 1;
@@ -38,6 +78,13 @@ class GameState {
   addScore(points: number): void {
     this.score += points;
     bus.emit('score:changed', { score: this.score });
+  }
+
+  /** Back to full lives (checkpoints do this, the level is long). */
+  refillLives(): void {
+    if (this.lives >= 3) return;
+    this.lives = 3;
+    bus.emit('lives:changed', { lives: this.lives });
   }
 
   /** Returns true when the player still has lives left. */
@@ -53,6 +100,9 @@ class GameState {
     this.score = 0;
     this.levelCoins = 0;
     this.currentLevelId = '';
+    this.grenades = 0;
+    this.flags.clear();
+    this.checkpoint = null;
   }
 }
 

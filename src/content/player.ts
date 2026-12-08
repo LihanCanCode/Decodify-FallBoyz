@@ -1,5 +1,6 @@
 import { Player } from '@/entities/Player';
 import soldier from './soldier.json';
+import soldierKnife from './soldier-knife.json';
 import type { GameScene } from '@/scenes/GameScene';
 
 /**
@@ -7,7 +8,8 @@ import type { GameScene } from '@/scenes/GameScene';
  * │  YOUR CHARACTER LIVES HERE                                       │
  * └──────────────────────────────────────────────────────────────────┘
  *
- * The hero is the soldier from art/hero/soldier-source.png. That hand-drawn
+ * The hero is the unarmed soldier from art/hero/soldier-source.png: he has
+ * no gun and fights with his fists. That hand-drawn
  * sheet is cleaned, aligned and packed by:
  *
  *   python3 scripts/build-hero-sheet.py
@@ -30,8 +32,19 @@ export interface BodyBox {
 
 export type Pose = 'stand' | 'crouch' | 'prone';
 
+export interface Weapon {
+  name: string;
+  /** Damage per hit (knifers have 3 hp). */
+  damage: number;
+  /** How far in front of the hero a hit lands, px. */
+  reach: number;
+}
+
 export interface PlayerSpec {
   texture: string;
+  /** Prefix of this sheet's animation keys, e.g. `player` -> `player-run`. */
+  animPrefix: string;
+  weapon: Weapon;
   frameWidth: number;
   frameHeight: number;
   /** Collision box for each pose: kneeling and crawling make you smaller. */
@@ -49,27 +62,40 @@ export interface PlayerSpec {
     crouch: number[];
     crouchShoot: number[];
     crawl: number[];
+    walk: number[];
+    strike: number[];
+    /** Attack while kneeling; without it the hero stands up to strike. */
+    crouchStrike?: number[];
+    aim: number[];
   };
   runFrameRate: number;
 }
 
 const F = soldier.frames;
-const W = soldier.frameWidth;
-const H = soldier.frameHeight;
 
 /** A box of the given size, centred horizontally, standing on the frame floor. */
-function box(width: number, height: number): BodyBox {
-  return { width, height, offsetX: (W - width) / 2, offsetY: H - height };
+function boxIn(frame: { frameWidth: number; frameHeight: number }) {
+  return (width: number, height: number): BodyBox => ({
+    width,
+    height,
+    offsetX: (frame.frameWidth - width) / 2,
+    offsetY: frame.frameHeight - height,
+  });
 }
+const box = boxIn(soldier);
 
+/** The hero as the level starts: no gun, bare fists. */
 export const PLAYER_SPEC: PlayerSpec = {
   texture: 'soldier',
-  frameWidth: W,
-  frameHeight: H,
+  animPrefix: 'player',
+  weapon: { name: 'fists', damage: 1, reach: 50 },
+  frameWidth: soldier.frameWidth,
+  frameHeight: soldier.frameHeight,
   bodies: {
     stand: box(20, 46),
     crouch: box(22, 36),
-    prone: box(40, 20),
+    // no crawling art: moving while low is a crouched shuffle, same box
+    prone: box(22, 36),
   },
   muzzle: {
     stand: { x: 34, y: 4 },
@@ -84,10 +110,60 @@ export const PLAYER_SPEC: PlayerSpec = {
     fall: [F.jump[4]!],
     hurt: F.hurt,
     die: F.die,
-    shoot: F.shoot,
-    crouch: [F.crouchShoot[0]!],
-    crouchShoot: F.crouchShoot,
-    crawl: F.crawl,
+    // no gun: the "shoot" slots fall back to the punch and the guard crouch
+    shoot: F.punch,
+    crouch: [F.crouch[0]!],
+    crouchShoot: F.crouch,
+    // shuffling forward in the low guard
+    crawl: F.crouch,
+    walk: F.walk,
+    // punch row: guard, then the jab thrown out
+    strike: F.punch,
+    // grenade wind-up: crouch low and steady
+    aim: [F.crouch[0]!],
+  },
+  runFrameRate: 14,
+};
+
+const K = soldierKnife.frames;
+const kbox = boxIn(soldierKnife);
+
+/**
+ * The hero after he picks up a knife (the first knife fighter he beats drops
+ * one). Built from art/hero/soldier-knife-source.png by
+ * `python3 scripts/build-hero-sheet.py hero-knife`. Twice the damage and a
+ * longer reach than fists, a low stab when kneeling, and a real crawl.
+ */
+export const KNIFE_SPEC: PlayerSpec = {
+  texture: 'soldier-knife',
+  animPrefix: 'pknife',
+  weapon: { name: 'knife', damage: 2, reach: 58 },
+  frameWidth: soldierKnife.frameWidth,
+  frameHeight: soldierKnife.frameHeight,
+  bodies: {
+    stand: kbox(20, 46),
+    crouch: kbox(22, 36),
+    prone: kbox(40, 20),
+  },
+  muzzle: PLAYER_SPEC.muzzle,
+  anims: {
+    idle: K.idle,
+    run: K.run,
+    jump: [K.jump[2]!, K.jump[3]!],
+    fall: [K.jump[4]!],
+    hurt: K.hurt,
+    die: K.die,
+    shoot: K.slash,
+    crouch: [K.crouchStab[0]!],
+    crouchShoot: K.crouchStab,
+    crawl: K.crawl,
+    // no walk row: the run row, played slower
+    walk: K.run,
+    // slash row: knife raised, slash down (the arc is painted), thrust, recover
+    strike: K.slash,
+    // kneeling: guard, guard, stab out, guard
+    crouchStrike: K.crouchStab.slice(1),
+    aim: [K.crouchStab[0]!],
   },
   runFrameRate: 14,
 };

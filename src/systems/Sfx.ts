@@ -82,6 +82,33 @@ class Sfx {
     this.noise(0.12, 2600, 0.35);
   }
 
+  /** Dull thud of a punch or rifle-butt strike landing. */
+  punch(): void {
+    this.noise(0.09, 700, 0.5);
+    this.tone(140, 0.09, 'triangle', 0.35, 70);
+  }
+
+  /** Air swish of a strike that hits nothing. */
+  swish(): void {
+    this.noise(0.08, 3800, 0.12);
+  }
+
+  /** Mechanical click: a pin pulled, a pressure plate pressed. */
+  click(): void {
+    this.tone(1900, 0.03, 'square', 0.25);
+    this.tone(900, 0.05, 'square', 0.15);
+  }
+
+  /** Short electronic beep, e.g. a mine arming. */
+  beep(pitch = 1200): void {
+    this.tone(pitch, 0.07, 'sine', 0.18);
+  }
+
+  /** Small pickup jingle. */
+  pickup(): void {
+    this.tone(660, 0.08, 'square', 0.12, 990);
+  }
+
   /** High ringing in the ears after the blast. */
   tinnitus(durationS = 3): void {
     this.tone(3200, durationS, 'sine', 0.05);

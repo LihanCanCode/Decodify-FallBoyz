@@ -4,6 +4,7 @@ import '@/content';
 
 import { GAME } from '@/config/game';
 import { TUNING } from '@/config/physics';
+import { gameState } from '@/systems/GameState';
 import { BootScene, PreloadScene, TitleScene } from '@/scenes/BootScene';
 import { GameScene } from '@/scenes/GameScene';
 import { HudScene } from '@/scenes/HudScene';
@@ -61,9 +62,12 @@ declare global {
   interface Window {
     /** Exposed for Playwright and for poking at the game in devtools. */
     __DECODIFY__?: Phaser.Game;
+    /** Run state (lives, grenades, story flags), for tests and devtools. */
+    __DECODIFY_STATE__?: typeof gameState;
   }
 }
 
 window.__DECODIFY__ = game;
+window.__DECODIFY_STATE__ = gameState;
 
 export default game;

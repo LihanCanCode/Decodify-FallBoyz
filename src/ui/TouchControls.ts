@@ -19,6 +19,7 @@ export class TouchControls {
     this.makeButton(122, GAME.HEIGHT - 160, 32, '▼', 'down');
     this.makeButton(GAME.WIDTH - 84, GAME.HEIGHT - 92, 46, '⤒', 'jump');
     this.makeButton(GAME.WIDTH - 190, GAME.HEIGHT - 70, 38, '✷', 'fire');
+    this.makeButton(GAME.WIDTH - 110, GAME.HEIGHT - 190, 30, '●', 'grenade');
   }
 
   private makeButton(
@@ -64,6 +65,7 @@ export class TouchControls {
     input.setTouch('jump', false);
     input.setTouch('fire', false);
     input.setTouch('down', false);
+    input.setTouch('grenade', false);
     this.objects.forEach((object) => object.destroy());
     this.objects = [];
   }

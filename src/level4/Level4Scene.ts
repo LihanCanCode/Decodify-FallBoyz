@@ -162,6 +162,14 @@ export class Level4Scene extends Phaser.Scene {
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
       bullets: this.physics.add.group({ allowGravity: false }),
+      // level 1's combat objects; unused here but part of the shared shape
+      enemyBullets: this.physics.add.group({ allowGravity: false }),
+      grenades: this.physics.add.group(),
+      pickups: this.physics.add.group({ allowGravity: false }),
+      mines: this.physics.add.staticGroup(),
+      gates: this.physics.add.staticGroup(),
+      checkpoints: this.physics.add.staticGroup(),
+      triggers: this.physics.add.staticGroup(),
     };
     const host = this as unknown as GameScene;
     host.groups = groups;
@@ -177,6 +185,8 @@ export class Level4Scene extends Phaser.Scene {
     const spawn = this.level.tileToWorld(col, GROUND_ROW - 1);
     this.player = createPlayer(this as unknown as GameScene, spawn.x, spawn.y);
     this.player.placeFeetAt(spawn.x, this.feetY(GROUND_ROW));
+    // Level 4 is armed: F shoots, E is the knife (the hero is fist-only by default)
+    this.player.loadout = 'rifle';
   }
 
   private buildContext(): void {

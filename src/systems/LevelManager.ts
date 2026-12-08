@@ -9,6 +9,7 @@ import { levelHeight, levelWidth, kindForChar } from '@/data/legend';
 import { Spring } from '@/entities/Spring';
 import { Spikes } from '@/entities/Spikes';
 import { tileCenter } from '@/utils/math';
+import { gameState } from '@/systems/GameState';
 import type { GameScene } from '@/scenes/GameScene';
 import type { Goal } from '@/entities/Goal';
 import type { LevelDef, Theme, TileKind } from '@/types';
@@ -39,6 +40,8 @@ export class LevelManager {
   private solidGrid = new Set<string>();
   private theme: Theme;
   private spawned: Phaser.GameObjects.GameObject[] = [];
+  /** Objects that have an `"id"` in the level JSON, for story scripts. */
+  private byId = new Map<string, Phaser.GameObjects.GameObject>();
 
   constructor(
     private scene: GameScene,
@@ -61,6 +64,12 @@ export class LevelManager {
     this.spawnObjects();
 
     this.scene.physics.world.setBounds(0, 0, this.widthPx, this.heightPx);
+  }
+
+  /** An object placed with `"id": "..."` in the level JSON, if it was spawned. */
+  find<T extends Phaser.GameObjects.GameObject>(id: string): T | undefined {
+    const object = this.byId.get(id);
+    return object && object.active ? (object as T) : undefined;
   }
 
   /** Tile coordinates -> centre of that tile, in pixels. */
@@ -205,6 +214,8 @@ export class LevelManager {
 
   private spawnObjects(): void {
     for (const spec of this.def.objects ?? []) {
+      // `"unlessFlag": "gunner-down"`: skip once that part of the story is done.
+      if (typeof spec.unlessFlag === 'string' && gameState.flags.has(spec.unlessFlag)) continue;
       const world = {
         ...spec,
         x: tileCenter(spec.x, this.tileSize),
@@ -214,6 +225,7 @@ export class LevelManager {
       const object = createEntity(this.scene, world);
       if (!object) continue;
       this.spawned.push(object);
+      if (typeof spec.id === 'string') this.byId.set(spec.id, object);
 
       if (spec.type === 'goal') this.goal = object as Goal;
     }

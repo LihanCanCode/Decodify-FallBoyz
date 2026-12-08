@@ -583,12 +583,21 @@ class MainMenu {
 
   private bindKeys(): void {
     const kb = this.scene.input.keyboard;
-    kb?.on('keydown-LEFT', () => this.move(-1, 0));
-    kb?.on('keydown-RIGHT', () => this.move(1, 0));
-    kb?.on('keydown-UP', () => this.move(0, -1));
-    kb?.on('keydown-DOWN', () => this.move(0, 1));
-    kb?.on('keydown-ENTER', () => this.items[this.focus]?.activate());
-    kb?.on('keydown-SPACE', () => this.items[this.focus]?.activate());
+    // Phaser re-dispatches every key event still queued this frame each time a
+    // new one arrives, so LEFT then ENTER in one frame arrives as LEFT, LEFT,
+    // ENTER. Handle each real key press exactly once.
+    const handled = new WeakSet<KeyboardEvent>();
+    const once = (fn: () => void) => (event: KeyboardEvent) => {
+      if (handled.has(event)) return;
+      handled.add(event);
+      fn();
+    };
+    kb?.on('keydown-LEFT', once(() => this.move(-1, 0)));
+    kb?.on('keydown-RIGHT', once(() => this.move(1, 0)));
+    kb?.on('keydown-UP', once(() => this.move(0, -1)));
+    kb?.on('keydown-DOWN', once(() => this.move(0, 1)));
+    kb?.on('keydown-ENTER', once(() => this.items[this.focus]?.activate()));
+    kb?.on('keydown-SPACE', once(() => this.items[this.focus]?.activate()));
     kb?.on('keydown-U', () => {
       save.unlockAll(this.levels.map((l) => l.id));
       this.scene.scene.restart();

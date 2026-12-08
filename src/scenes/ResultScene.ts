@@ -52,11 +52,11 @@ export class ResultScene extends Phaser.Scene {
       ? data.stats
       : complete
         ? [
-            `Coins collected   ${data.coins}`,
+            `Ammo collected    ${data.coins}`,
             `Score             ${data.score}`,
             `Lives remaining   ${data.lives}`,
           ]
-        : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
+        : [`Ammo collected    ${data.coins}`, `Score             ${data.score}`];
 
     this.add
       .text(GAME.WIDTH / 2, 236, lines.join('\n'), {
@@ -74,7 +74,7 @@ export class ResultScene extends Phaser.Scene {
         .text(
           GAME.WIDTH / 2,
           316,
-          `best on this level   ${best.coins} coins  ·  ${best.score} pts`,
+          `best on this level   ${best.coins} ammo  ·  ${best.score} pts`,
           {
             fontFamily: GAME.MONO,
             fontSize: '13px',

@@ -1,9 +1,11 @@
+import { COMBAT_TEX } from '@/core/combatTextures';
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
+import { godMode } from '@/systems/GodMode';
 import { TouchControls } from '@/ui/TouchControls';
 
 /**
@@ -16,6 +18,7 @@ export class HudScene extends Phaser.Scene {
   private coinsText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
+  private grenadeText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
@@ -60,6 +63,29 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud)
       .setShadow(0, 2, '#00000088', 3);
 
+    // Grenade count for the tile levels that use them (level 1); levels with
+    // their own HUD (Level 4) keep their own counter, so hide ours there.
+    const showGrenades = this.target === SCENES.GAME;
+    this.add.image(268, 27, COMBAT_TEX.grenade).setScale(1.3).setDepth(DEPTH.hud).setVisible(showGrenades);
+    this.grenadeText = this.add
+      .text(282, 27, '', { fontFamily: GAME.FONT, fontSize: '18px', color: '#c9f29b' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud)
+      .setVisible(showGrenades);
+
+    const godBadge = this.add
+      .text(GAME.WIDTH - 62, 52, 'GOD MODE', {
+        fontFamily: GAME.MONO,
+        fontSize: '11px',
+        color: '#ffe066',
+        backgroundColor: '#0b1220cc',
+        padding: { x: 5, y: 2 },
+      })
+      .setOrigin(1, 0)
+      .setDepth(DEPTH.hud)
+      .setVisible(godMode.on);
+    this.unsubscribers.push(bus.on('god:changed', ({ on }) => godBadge.setVisible(on)));
+
     this.livesText = this.add
       .text(GAME.WIDTH - 62, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
       .setOrigin(1, 0.5)
@@ -96,7 +122,9 @@ export class HudScene extends Phaser.Scene {
       bus.on('coins:changed', () => this.refreshStats()),
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
+      bus.on('grenades:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
+      bus.on('toast:clear', () => this.hideToast()),
     );
 
     if (level?.hint) {
@@ -118,6 +146,7 @@ export class HudScene extends Phaser.Scene {
   private refreshStats(): void {
     this.coinsText.setText(`${gameState.coins}`);
     this.scoreText.setText(`SCORE ${gameState.score}`);
+    this.grenadeText.setText(`× ${gameState.grenades}`);
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);
@@ -137,6 +166,11 @@ export class HudScene extends Phaser.Scene {
         });
       },
     });
+  }
+
+  private hideToast(): void {
+    this.tweens.killTweensOf(this.toast);
+    this.tweens.add({ targets: this.toast, alpha: 0, duration: 200 });
   }
 
   private pauseGame(): void {

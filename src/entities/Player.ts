@@ -16,7 +16,20 @@ export const PLAYER_ANIM = {
   crouch: 'player-crouch',
   crouchShoot: 'player-crouch-shoot',
   crawl: 'player-crawl',
+  walk: 'player-walk',
+  strike: 'player-strike',
+  aim: 'player-aim',
+  crouchStrike: 'player-crouch-strike',
 } as const;
+
+type AnimName = keyof typeof PLAYER_ANIM;
+
+/** Punch: time between punches, how long the pose holds, lunge speed. */
+const STRIKE_COOLDOWN_MS = 300;
+const STRIKE_POSE_MS = 220;
+const STRIKE_LUNGE = 170;
+/** Below this fraction of top speed the hero walks instead of running. */
+const WALK_FRACTION = 0.45;
 
 /** Time between shots while fire is held, in ms. */
 const FIRE_INTERVAL_MS = 140;
@@ -44,7 +57,8 @@ const CRAWL_SPEED = 0.35;
 export class Player extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
 
-  readonly spec: PlayerSpec;
+  /** Current sheet + weapon. Changes when he picks up a knife (`equip`). */
+  spec: PlayerSpec;
   dead = false;
 
   private coyote = 0;
@@ -62,6 +76,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * The scene sets this and owns the bullets.
    */
   onFire?: (x: number, y: number, dir: number) => void;
+  /** Called when a punch lands its active frame. */
+  onStrike?: (dir: number) => void;
+
+  /** `melee`: F throws a punch (the hero has no gun). `rifle` would shoot. */
+  loadout: 'rifle' | 'melee' = 'melee';
+  /** Cutscenes freeze the hero: no input, he just stands. */
+  frozen = false;
+  /** Set while a grenade is being aimed: the hero kneels and holds still. */
+  aiming = false;
+  private firePrev = false;
+  private strikeUntil = 0;
+  private strikeAnim: AnimName = 'strike';
 
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
@@ -73,7 +99,23 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setDepth(DEPTH.player);
     this.applyPose('stand', true);
     this.body.setCollideWorldBounds(false);
-    this.play(PLAYER_ANIM.idle);
+    this.play(this.anim('idle'));
+  }
+
+  /** This sheet's key for an animation, e.g. `run` -> `pknife-run`. */
+  private anim(name: AnimName): string {
+    return PLAYER_ANIM[name].replace(/^player-/, `${this.spec.animPrefix}-`);
+  }
+
+  /** Swap sheet and weapon (e.g. fists -> knife), keeping his feet where they are. */
+  equip(spec: PlayerSpec): void {
+    if (spec === this.spec) return;
+    const feetY = this.body.bottom;
+    this.spec = spec;
+    this.setTexture(spec.texture, spec.anims.idle[0] ?? 0);
+    this.applyPose(this.pose, true);
+    this.placeFeetAt(this.x, feetY);
+    this.play(this.anim('idle'), true);
   }
 
   /** Facing direction: 1 = right, -1 = left. */
@@ -118,6 +160,26 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const dt = Math.min(delta, 40) / 1000;
     const onGround = this.body.blocked.down;
+
+    // Frozen (cutscene) or aiming a grenade: no walking, no jumping.
+    if (this.frozen || this.aiming) {
+      input.consumeJump();
+      this.applyPose('stand');
+      this.body.setVelocityX(approach(this.body.velocity.x, 0, TUNING.runDecel * dt));
+      if (this.aiming) {
+        const turn = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        if (turn !== 0) {
+          this.facing = turn;
+          this.setFlipX(turn < 0);
+        }
+      }
+      if (!onGround) this.play(this.body.velocity.y < 0 ? this.anim('jump') : this.anim('fall'), true);
+      else if (time < this.strikeUntil) this.play(this.anim(this.strikeAnim), true);
+      else this.play(this.aiming ? this.anim('aim') : this.anim('idle'), true);
+      this.setAlpha(1);
+      this.firePrev = input.fire;
+      return;
+    }
 
     // Terminal velocity is enforced here so the tuning panel can change it.
     this.body.setMaxVelocity(TUNING.maxRun * 2.2, TUNING.maxFall);
@@ -165,9 +227,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.jumpCutDone = true;
     }
 
-    // --- shooting --------------------------------------------------------
+    // --- shooting / striking -------------------------------------------
     this.fireCooldown = Math.max(0, this.fireCooldown - delta);
-    if (input.fire && this.fireCooldown === 0) {
+    const firePressed = input.fire && !this.firePrev;
+    this.firePrev = input.fire;
+    if (this.loadout === 'melee') {
+      if (firePressed && this.fireCooldown === 0) this.strike(time, onGround);
+    } else if (input.fire && this.fireCooldown === 0) {
       this.fireCooldown = FIRE_INTERVAL_MS;
       this.shootingUntil = time + SHOOT_POSE_MS;
       const muzzle = this.spec.muzzle[this.pose];
@@ -180,23 +246,52 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // the art, so the bullets still fly but the body keeps its motion pose.
     const vx = Math.abs(this.body.velocity.x);
     if (time < this.hurtUntil) {
-      this.play(PLAYER_ANIM.hurt, true);
+      this.play(this.anim('hurt'), true);
+    } else if (time < this.strikeUntil) {
+      this.play(this.anim(this.strikeAnim), true);
     } else if (!onGround) {
-      this.play(this.body.velocity.y < 0 ? PLAYER_ANIM.jump : PLAYER_ANIM.fall, true);
+      this.play(this.body.velocity.y < 0 ? this.anim('jump') : this.anim('fall'), true);
     } else if (this.pose === 'prone') {
-      this.play(PLAYER_ANIM.crawl, true);
+      this.play(this.anim('crawl'), true);
     } else if (this.pose === 'crouch') {
-      this.play(shooting ? PLAYER_ANIM.crouchShoot : PLAYER_ANIM.crouch, true);
+      this.play(shooting ? this.anim('crouchShoot') : this.anim('crouch'), true);
     } else if (vx > 18) {
-      this.play(PLAYER_ANIM.run, true);
+      this.play(vx < TUNING.maxRun * WALK_FRACTION ? this.anim('walk') : this.anim('run'), true);
     } else if (shooting) {
-      this.play(PLAYER_ANIM.shoot, true);
+      this.play(this.anim('shoot'), true);
     } else {
-      this.play(PLAYER_ANIM.idle, true);
+      this.play(this.anim('idle'), true);
     }
 
     // --- invulnerability blink -------------------------------------------
     this.setAlpha(this.isInvulnerable(time) ? 0.45 + 0.25 * Math.sin(time / 55) : 1);
+  }
+
+  /**
+   * Punch or knife slash: a short lunge, then the scene checks what it hit.
+   * Kneeling with a knife it is a low stab instead, without standing up.
+   */
+  private strike(time: number, onGround: boolean): void {
+    this.fireCooldown = STRIKE_COOLDOWN_MS;
+    this.strikeUntil = time + STRIKE_POSE_MS;
+    const low = this.pose !== 'stand' && onGround && this.spec.anims.crouchStrike;
+    this.strikeAnim = low ? 'crouchStrike' : 'strike';
+    if (!low) {
+      this.applyPose('stand');
+      if (onGround) this.body.setVelocityX(this.facing * STRIKE_LUNGE);
+    }
+    this.play(this.anim(this.strikeAnim), false);
+    // the blow lands on the second frame, a beat after the button
+    this.scene.time.delayedCall(60, () => {
+      if (!this.dead) this.onStrike?.(this.facing);
+    });
+  }
+
+  /** Throw pose after a grenade leaves the hand. */
+  playThrow(time: number): void {
+    this.strikeUntil = time + STRIKE_POSE_MS;
+    this.strikeAnim = 'strike';
+    this.play(this.anim('strike'), false);
   }
 
   /** A stomp bounce. Refills the jump so chaining feels good. */
@@ -232,7 +327,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.applyPose('stand');
     const away = this.x < fromX ? -1 : 1;
     this.body.setVelocity(away * TUNING.knockbackX, -TUNING.knockbackY);
-    this.play(PLAYER_ANIM.hurt, true);
+    this.play(this.anim('hurt'), true);
 
     this.setTint(0xff8a8a);
     this.scene.time.delayedCall(150, () => this.clearTint());
@@ -249,12 +344,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.applyPose('stand');
     this.setAlpha(1);
     this.body.setVelocity(-this.facing * 110, -240);
-    this.play(PLAYER_ANIM.die, true);
+    this.play(this.anim('die'), true);
 
     this.setTint(0xff9a9a);
     this.scene.time.delayedCall(160, () => this.clearTint());
 
-    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + PLAYER_ANIM.die, () => {
+    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + this.anim('die'), () => {
       this.scene.tweens.add({ targets: this, alpha: 0, delay: 350, duration: 400 });
     });
   }
