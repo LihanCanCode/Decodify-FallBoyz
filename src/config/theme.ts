@@ -20,6 +20,31 @@ export const THEMES: Record<ThemeName, Theme> = {
     topTrees: 'jungle-palm',
     water: 0x2e8a78,
   },
+  // The same rainforest a few hours later: low sun in the west, long amber
+  // light, peach haze. Used by level "Labib".
+  jungleAfternoon: {
+    sky: 0xf0a868,
+    hillFar: 0xf2c79a,
+    hillNear: 0x8a8a52,
+    cloud: 0xffe2bf,
+    accent: 0xe8a040,
+    backdrop: 'jungle',
+    tiles: { top: 'tile-rock-top', fill: 'tile-rock', oneway: 'tile-bridge' },
+    topDecor: 'jungle-canopy',
+    topTrees: 'jungle-palm',
+    water: 0x2f6a68,
+    light: {
+      sky: [0x6d8cc2, 0xf0a868, 0xffd99e],
+      sun: { x: 210, y: 190, radius: 40, color: 0xfff0c0 },
+      trees: [0xf0c39a, 0xc2ad74, 0x8c8a54],
+      haze: 0xffc48a,
+      beams: 0xffb060,
+      beamAngle: -40,
+      pollen: 0xffcf80,
+      mist: 0xffd0a8,
+      grade: 0xffe0bc,
+    },
+  },
   meadow: {
     sky: 0x7dc4e8,
     hillFar: 0x9fd39a,

@@ -25,6 +25,10 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
 | Jump | `Space`, `W`, `Z`, or Up |
+| Punch, or shoot with a rifle | `F`, `J`, or `X` |
+| Grenade (hold to aim, release to throw) | `G` or `K` |
+| Aim + shoot (Labib gunship fight only) | Mouse to aim, left click to fire |
+| Kneel / crouch-walk | `S` or Down (move while held) |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
 | Unlock all levels (main menu) | `U` |

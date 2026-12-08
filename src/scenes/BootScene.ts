@@ -14,6 +14,7 @@ import { buildMainMenu } from '@/menu/MainMenu';
 import { INTRO } from '@/content/story';
 import { preloadKnifer, registerKniferAnimations } from '@/content/knifer';
 import soldierKnife from '@/content/soldier-knife.json';
+import { preloadLabib, registerLabib } from '@/levels/labib/assets';
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -50,6 +51,9 @@ export class PreloadScene extends Phaser.Scene {
   preload(): void {
     // Painted soldier sheets (hero + enemy), sliced by scripts/slice_sprites.py.
     preloadSoldierSheets(this);
+
+    // Level "Labib": the rescued helper's sheet (src/levels/labib/assets.ts).
+    preloadLabib(this);
 
     // The soldier hero. Built from art/hero/soldier-source.png by
     // scripts/build-hero-sheet.py; frame size comes from the same script.
@@ -99,6 +103,7 @@ export class PreloadScene extends Phaser.Scene {
     registerAnimations(this, KNIFE_SPEC);
     registerSoldierAnimations(this);
     registerKniferAnimations(this);
+    registerLabib(this);
 
     // Deep link: `?level=level-2` opens that level directly (handy for testing).
     const direct = getLevel(new URLSearchParams(window.location.search).get('level') ?? '');

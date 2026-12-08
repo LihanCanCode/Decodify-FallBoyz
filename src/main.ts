@@ -11,6 +11,7 @@ import { HudScene } from '@/scenes/HudScene';
 import { IntroScene } from '@/scenes/IntroScene';
 import { EndingScene } from '@/level4/EndingScene';
 import { Level4Scene } from '@/level4/Level4Scene';
+import { LabibPuzzleScene } from '@/levels/labib/PuzzleScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
 import { ForestWalkScene, SiegeHud, SiegeScene } from '@/level2';
@@ -49,6 +50,7 @@ const config: Phaser.Types.Core.GameConfig = {
     HudScene,
     PauseScene,
     ResultScene,
+    LabibPuzzleScene,
   ],
 };
 

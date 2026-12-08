@@ -134,6 +134,7 @@ export class LevelManager {
    * Only drawn where the whole strip fits in open air.
    */
   private decorateTop(x: number, y: number): void {
+    if (this.def.clearings?.some(([from, to]) => x >= from && x <= to)) return;
     const bottom = y * this.tileSize + 6; // tuck the plants into the grass cap
 
     const strip = this.theme.topDecor;

@@ -59,9 +59,36 @@ export interface LevelDef {
    * gun, so F is a punch and grenades are the only ranged weapon; `rifle` shoots on F.
    */
   loadout?: 'rifle' | 'melee';
+
+  /**
+   * Column ranges `[from, to]` (inclusive) where no themed scenery (palms,
+   * canopy) grows on the ground, e.g. a cleared camp or landing zone.
+   */
+  clearings?: Array<[number, number]>;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'jungle';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'jungle' | 'jungleAfternoon';
+
+/**
+ * Time-of-day lighting for the jungle backdrop. Leave it out for the default
+ * midday look; see the `jungleAfternoon` theme for an example.
+ */
+export interface ThemeLight {
+  /** Sky gradient, top to horizon. */
+  sky: [top: number, middle: number, horizon: number];
+  /** Low sun disc, in screen pixels (it barely scrolls). */
+  sun?: { x: number; y: number; radius: number; color: number };
+  /** Tints for the far, middle and near tree layers. */
+  trees: [far: number, mid: number, near: number];
+  haze: number;
+  beams: number;
+  /** Sunbeam angle in degrees; negative leans away from a sun on the left. */
+  beamAngle: number;
+  pollen: number;
+  mist: number;
+  /** A colour multiplied over the playfield (not the UI) to warm or cool it. */
+  grade?: number;
+}
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -80,6 +107,8 @@ export interface Theme {
   topTrees?: string;
   /** Water colour. When set, a river fills the bottom of the level. */
   water?: number;
+  /** Optional time-of-day lighting (jungle backdrop only). */
+  light?: ThemeLight;
 }
 
 /** Payloads for the global event bus. Add your own events here. */
