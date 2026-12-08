@@ -33,6 +33,7 @@ import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
 import { save } from '@/systems/SaveManager';
+import { godMode } from '@/systems/GodMode';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox } from '@/ui/DialogueBox';
 import type { GameScene, WorldGroups } from '@/scenes/GameScene';
@@ -340,6 +341,8 @@ export class Level4Scene extends Phaser.Scene {
       'keydown-M',
       unlessBusy(() => sfx.toggleMute()),
     );
+    // Dev builds only: the shared playtest god mode (0 or ?god), as in the other levels.
+    if (godMode.available) kb.on('keydown-ZERO', () => godMode.toggle());
     // Events, not polled keys: a tap shorter than a frame still counts.
     kb.on(
       'keydown-G',
@@ -370,7 +373,10 @@ export class Level4Scene extends Phaser.Scene {
     if (this.bossPhase === 'idle' && this.player.x > this.colX(ARENA_TRIGGER_COL))
       void this.startBossIntro();
 
-    if (this.player.y > this.level.heightPx + 40) this.heroDown();
+    if (this.player.y > this.level.heightPx + 40) {
+      if (godMode.on) this.backToCheckpoint();
+      else this.heroDown();
+    }
   }
 
   /* ----------------------------------------------------------- weapons */
@@ -439,7 +445,20 @@ export class Level4Scene extends Phaser.Scene {
     this.hud.setHealth(this.hp);
     this.hud.hurtFlash();
     this.cameras.main.shake(90, 0.004);
+    if (this.hp <= 0 && godMode.on) {
+      // God mode (dev only): the hit lands, but he never goes down.
+      this.hp = HERO.maxHp;
+      this.hud.setHealth(this.hp);
+      return;
+    }
     if (this.hp <= 0) this.heroDown();
+  }
+
+  /** God mode: out of a pit and back on the last checkpoint's ground. */
+  private backToCheckpoint(): void {
+    const col = CHECKPOINTS[this.checkpoint] ?? CHECKPOINTS[0];
+    this.player.body.setVelocity(0, 0);
+    this.player.placeFeetAt(this.colX(col), this.feetY(GROUND_ROW));
   }
 
   /** Scripted damage (bomb timer). Never kills: the finale must play out. */
