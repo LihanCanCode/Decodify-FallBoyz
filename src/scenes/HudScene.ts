@@ -20,13 +20,16 @@ export class HudScene extends Phaser.Scene {
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
+  /** The gameplay scene this HUD belongs to (pause targets it). */
+  private target: string = SCENES.GAME;
 
   constructor() {
     super(SCENES.HUD);
   }
 
-  create(data: { levelId?: string }): void {
+  create(data: { levelId?: string; target?: string }): void {
     this.levelId = data.levelId ?? gameState.currentLevelId;
+    this.target = data.target ?? SCENES.GAME;
     const level = getLevel(this.levelId);
 
     this.add
@@ -137,8 +140,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   private pauseGame(): void {
-    if (this.scene.isPaused(SCENES.GAME)) return;
-    this.scene.pause(SCENES.GAME);
-    this.scene.launch(SCENES.PAUSE, { levelId: this.levelId });
+    if (this.scene.isPaused(this.target)) return;
+    this.scene.pause(this.target);
+    this.scene.launch(SCENES.PAUSE, { levelId: this.levelId, sceneKey: this.target });
   }
 }
