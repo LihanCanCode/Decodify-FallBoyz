@@ -3,7 +3,7 @@ import { DEPTH } from '@/config/game';
 import { animKey, frameOf, SHEETS, type SheetKey } from '@/content/characters';
 import { BOSS_NAME, CAPTIVE_TINTS, FINAL_CODE, LEVEL4 } from '@/content/story';
 import { TEX } from '@/core/textures';
-import { PLAYER_ANIM } from '@/entities/Player';
+import type { Player } from '@/entities/Player';
 import type { Boss } from '@/level4/Boss';
 import { CodeLock } from '@/level4/CodeLock';
 import { HURT } from '@/level4/constants';
@@ -52,10 +52,13 @@ interface Mate {
   nextShot: number;
 }
 
-/** The three captives rescued in Levels 1-3: two riflemen and a grenadier. */
+/**
+ * The three captives rescued in Levels 1-3, dressed as in their own levels:
+ * Tanvir and Sakib with rifles, Rahim with the grenade launcher he got back in Level 2.
+ */
 const SQUAD: { sheet: SheetKey; tint?: number; role: Role }[] = [
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[0], role: 'rifle' },
-  { sheet: SHEETS.friendTan, role: 'grenadier' },
+  { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[1], role: 'grenadier' },
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[2], role: 'rifle' },
 ];
 
@@ -317,7 +320,7 @@ export class Finale {
     await this.wait(1000);
 
     this.setSlowMotion(true);
-    hero.play(PLAYER_ANIM.shoot, false);
+    hero.play(hero.animKey('shoot'), false);
     sfx.shot();
     const dir = boss.x < hero.x ? -1 : 1;
     const tracer = this.scene.add
@@ -368,7 +371,7 @@ export class Finale {
     const { boss } = this.host;
     const { sprite } = m;
     const isHero = sprite === this.player();
-    sprite.play(isHero ? PLAYER_ANIM.shoot : animKey(m.sheet, 'shoot'), true);
+    sprite.play(isHero ? this.player().animKey('shoot') : animKey(m.sheet, 'shoot'), true);
     const dir = boss.x < sprite.x ? -1 : 1;
     const fromX = sprite.x + dir * 34;
     const fromY = sprite.y + (isHero ? 4 : 2);
@@ -393,7 +396,7 @@ export class Finale {
     sfx.shot();
   }
 
-  /** A grenadier lobs one over: the punch row doubles as the throw. */
+  /** A grenadier lobs one over: Rahim fires his launcher, Nabil throws by hand (punch row). */
   private squadGrenade(m: Mate): void {
     const { boss, ctx } = this.host;
     const { sprite } = m;
@@ -453,7 +456,7 @@ export class Finale {
 
   /* ------------------------------------------------------------- helpers */
 
-  private player(): Phaser.Physics.Arcade.Sprite {
+  private player(): Player {
     return this.host.ctx.player;
   }
 
@@ -479,7 +482,7 @@ export class Finale {
     const dx = x - sprite.x;
     if (Math.abs(dx) < 4) return Promise.resolve();
     sprite.setFlipX(dx < 0);
-    sprite.play(sheet === 'hero' ? PLAYER_ANIM.run : animKey(sheet, 'run'), true);
+    sprite.play(sheet === 'hero' ? this.player().animKey('run') : animKey(sheet, 'run'), true);
     if (speed < 200) sprite.anims.timeScale = speed / 230;
     return this.tween({ targets: sprite, x, duration: (Math.abs(dx) / speed) * 1000 }).then(
       () => {
@@ -490,7 +493,7 @@ export class Finale {
 
   private idle(sprite: Phaser.GameObjects.Sprite, sheet: SheetKey | 'hero', facing: number): void {
     sprite.setFlipX(facing < 0);
-    sprite.play(sheet === 'hero' ? PLAYER_ANIM.idle : animKey(sheet, 'idle'), true);
+    sprite.play(sheet === 'hero' ? this.player().animKey('idle') : animKey(sheet, 'idle'), true);
   }
 
   /** Throw an object along a parabola to (x, y). */

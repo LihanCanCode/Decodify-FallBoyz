@@ -5,8 +5,8 @@ import { resolveTheme } from '@/config/theme';
 import { BOSS_NAME, LEVEL4 } from '@/content/story';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
-import { createPlayer } from '@/content/player';
-import { PLAYER_ANIM, type Player } from '@/entities/Player';
+import { createPlayer, RIFLE_SPEC } from '@/content/player';
+import type { Player } from '@/entities/Player';
 import { Ambush } from '@/level4/Ambush';
 import { Boss } from '@/level4/Boss';
 import { Combat } from '@/level4/Combat';
@@ -185,9 +185,10 @@ export class Level4Scene extends Phaser.Scene {
     const col = CHECKPOINTS[this.checkpoint] ?? CHECKPOINTS[0];
     const spawn = this.level.tileToWorld(col, GROUND_ROW - 1);
     this.player = createPlayer(this as unknown as GameScene, spawn.x, spawn.y);
-    this.player.placeFeetAt(spawn.x, this.feetY(GROUND_ROW));
-    // Level 4 is armed: F shoots, E is the knife (the hero is fist-only by default)
+    // From Level 2 on the hero carries his rifle: F shoots, E is the knife.
+    this.player.equip(RIFLE_SPEC);
     this.player.loadout = 'rifle';
+    this.player.placeFeetAt(spawn.x, this.feetY(GROUND_ROW));
   }
 
   private buildContext(): void {
@@ -617,7 +618,7 @@ export class Level4Scene extends Phaser.Scene {
     if (on) {
       this.player.body.setVelocityX(0);
       this.player.setAlpha(1);
-      this.player.play(PLAYER_ANIM.idle, true);
+      this.player.play(this.player.animKey('idle'), true);
     } else {
       input.clearTransient();
     }

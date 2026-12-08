@@ -5,7 +5,7 @@ import { registerAnimations } from '@/core/animations';
 import { createGameTextures } from '@/core/textures';
 import { createJungleTextures } from '@/core/jungleTextures';
 import { createCombatTextures } from '@/core/combatTextures';
-import { KNIFE_SPEC, PLAYER_SPEC } from '@/content/player';
+import { KNIFE_SPEC, PLAYER_SPEC, RIFLE_SPEC } from '@/content/player';
 import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
 import soldier from '@/content/soldier.json';
 import { getLevel, sceneFor } from '@/levels/worlds';
@@ -97,6 +97,7 @@ export class PreloadScene extends Phaser.Scene {
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
     registerAnimations(this, KNIFE_SPEC);
+    registerAnimations(this, RIFLE_SPEC);
     registerSoldierAnimations(this);
     registerKniferAnimations(this);
 

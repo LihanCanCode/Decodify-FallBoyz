@@ -41,7 +41,7 @@ interface Walker {
 const SQUAD: { sheet: SheetKey; tint: number }[] = [
   { sheet: SHEETS.hero, tint: 0xffffff },
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[0] },
-  { sheet: SHEETS.friendTan, tint: 0xffffff },
+  { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[1] },
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[2] },
   { sheet: SHEETS.friendGreen, tint: 0xffffff },
 ];
