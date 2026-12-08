@@ -1,131 +1,145 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify: Operation Homecoming
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+**Decodify** is a story-driven 2D action platformer built with Phaser 3 and TypeScript for the **Decode December: Online Preliminary Hackathon**. It started from the two-level Decodify starter kit and grew into a prologue, four levels and an ending.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+> At 04:00 in the hill tracts, Team Falcon's truck is ambushed by the Black Cobra militia. Four soldiers are dragged away, and Rafi dies in Arif's arms after one last request: _bring them home_. Each level rescues one captive, until the last one is freed and the squad walks home at sunrise.
 
-## Prerequisites and quickstart
+**Play it live: <https://decodify-chi.vercel.app>**
 
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+## Quick start
+
+Requires **Node 22.12+**.
 
 ```bash
 npm install
 npm run dev
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
+Open the printed URL. On Windows PowerShell, use `npm.cmd` if `npm` is blocked by the script policy.
 
-## Keep the name
+## The story and the levels
 
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+|    #     | Level                              | What you do                                                                                                                                                                                                                                                                                                                                    | Rescued |
+| :------: | :--------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-----: |
+| Prologue | **The Ambush**                     | Cutscene: the truck is hit by an RPG, the captives are dragged away and Rafi dies.                                                                                                                                                                                                                                                             |         |
+|    1     | **Rainforest River** (morning)     | No gun, only fists. Duck the knife throwers' blades, jump the blinking mines and take the first knife fighter's blade. A sergeant on a tower holds Tanvir with the only rifle, and only a lobbed grenade can reach him. At the very end a hidden pressure mine clicks under you: mash R to jam it.                                             | Tanvir  |
+|    2     | **Siege at the Ridge** (afternoon) | Walk the forest with Tanvir while he explains where Rahim is held. Then fight an artillery duel over a mountain: drag back from the cannon like a slingshot, read the arc, and flatten the outpost before it flattens you. The shells dig craters in the ground.                                                                               |  Rahim  |
+|    3     | **Labib**                          | Rahim stays behind on the radio. A Black Cobra gunship attacks the landing zone. Aim with the mouse, hide behind sandbags when it flashes "!", and shoot it down. Then find four torn INTEL pages that teach a Caesar cipher, and decode the vault door (`GHFRGLIB`) to free Sakib.                                                            |  Sakib  |
+|    4     | **Cobra's Den** (midnight)         | Night assault on the militia base: knife fighters, gunners, bombers, shield brutes and an ambush. A storm breaks as the boss **Kuki Chin** drops in. Beat him, enter the code from Level 3 to defuse his bomb, and free Nabil. When the boss rises again, the whole rescued squad makes a last stand, and the final shot plays in slow motion. |  Nabil  |
+|  Ending  | **The Ridge, 05:41**               | The squad walks home and the sun rises exactly as they reach Rafi's memorial.                                                                                                                                                                                                                                                                  |         |
+
+The four captives keep the same look (sheet and tint) in every scene they appear in. The hero fights bare-handed, then with a knife in Level 1, and carries his rifle from Level 2 on.
+
+## Custom mechanics and entities
+
+- **Shared health:** an HP bar (100) plus 3 hearts in every on-foot level. Bullets, strikes, contact and blasts each take a fixed amount (`DAMAGE` in `src/systems/GameState.ts`). An empty bar costs a heart.
+- **Tap-to-lob grenades:** tap G and the hero lobs a grenade in a clean arc at the nearest enemy ahead, high enough to clear walls (`src/systems/GrenadeAim.ts`).
+- **Melee loadouts:** punches, a knife pickup, kneeling, and crawling through low gaps.
+- **Enemies:**
+  - knife fighters, knife throwers, rifle gunners, bombers and shield brutes;
+  - a tower sniper (Level 1), an artillery outpost (Level 2), a gunship boss (Level 3);
+  - a final boss with rifle bursts to duck, lobbed grenades with landing markers, a rolling machete lunge, a wall-slamming charge, and an enraged second phase (Level 4).
+- **Hazards:** pressure mines (including one that has to be jammed), gates, checkpoints, a laser fence, sandbag cover that blocks shots both ways, and destructible terrain in the siege.
+- **Puzzles:** the Caesar-cipher vault (letter wheels) in Level 3, and the bomb code lock in Level 4 that needs the same word.
+- **Friendly AI:** a freed captive follows the hero, hops gaps, crawls, takes cover and catches up if left behind.
+- **Cutscene system:** letterbox bars, camera moves, dialogue at the top of the screen with character portraits, and a HUD that steps aside while a dialogue box is open.
+- **Weather and light:** a lightning storm, slow motion for the last shot, and a timed sunrise in the ending.
+- **Main menu:** live level previews in each level's time of day. Levels unlock as you progress.
 
 ## Controls
 
-| Action | Keys |
-| :--- | :--- |
-| Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
-| Punch, or shoot with a rifle | `F`, `J`, or `X` |
-| Grenade (hold to aim, release to throw) | `G` or `K` |
-| Aim + shoot (Labib gunship fight only) | Mouse to aim, left click to fire |
-| Kneel / crouch-walk | `S` or Down (move while held) |
-| Pause | `Esc` or `P` |
-| Restart level | `R` |
-| Open Level Select (main menu) | `L`, or the LEVEL SELECT button |
-| Unlock all levels (Level Select or main menu) | `U` |
-| Tuning panel | `~` (backtick) |
-| Erase saved progress | `R` twice on the title screen |
+| Action                                        | Keys                                                           |
+| :-------------------------------------------- | :------------------------------------------------------------- |
+| Move                                          | `A` / `D` or Left / Right                                      |
+| Jump                                          | `Space`, `W`, `Z`, or Up                                       |
+| Punch, or shoot with a rifle                  | `F`, `J`, or `X`                                               |
+| Lob a grenade (tap)                           | `G` or `K`                                                     |
+| Knife (Level 4)                               | `E`                                                            |
+| Kneel / crouch-walk                           | `S` or Down (move while held)                                  |
+| Aim + shoot (Level 3 gunship fight)           | Mouse to aim, left click to fire                               |
+| Siege cannon (Level 2)                        | Drag back from the cannon and release                          |
+| Advance dialogue                              | `Enter`, `Space`, or click                                     |
+| Pause / resume                                | `Esc` or `P` (in Pause: `R` restart, `Q` quit to Level Select) |
+| Restart level                                 | `R`                                                            |
+| Mute                                          | `M`                                                            |
+| Skip the intro / walk                         | `Esc`                                                          |
+| Open Level Select (main menu)                 | `L`, or the LEVEL SELECT button                                |
+| Quick-play a level (menu or Level Select)     | `1` to `4`                                                     |
+| Unlock all levels (Level Select or main menu) | `U`                                                            |
+| Tuning panel                                  | `~` (backtick)                                                 |
+| Erase saved progress                          | `R` twice on the main menu                                     |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+Touch devices get on-screen controls automatically.
 
-## Hackathon rules and judging
+## Note for judges
 
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+- **Unlock everything:** open Level Select (`L` or the LEVEL SELECT button on the main menu, or `Q` from Pause), then press **`U`**. It calls `SaveManager.unlockAll(...)` in `src/scenes/LevelSelectScene.ts`. `U` also works on the main menu.
+- **Dev god mode:** in `npm run dev` only, add `?god` to the URL or press `0` to toggle invincibility. It does not exist in production builds.
 
-### Scoring rubric (100% Base + Up to 15% Bonus)
+## Offline and AI behaviour
 
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
-
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
-
-## What is in the box
-
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+The game makes **no AI or network calls at runtime**. All dialogue, levels and enemy behaviour are written in the code and level data, so it boots and plays from start to finish with no AI server, API key or internet connection. The starter's optional client (`src/ai/client.ts`) is still in the repo but is not used. We did not enter the optional AI bonus track.
 
 ## Project map
 
 ```text
 src/
   main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
-  scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
-scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+  content/                story text, cast, player specs, missions, sprite sheets
+  entities/               Player, Level 1 combat entities and enemies
+  level2/                 Level 2: forest walk + artillery siege
+  levels/labib/           Level 3: gunship, intel pages, cipher vault, helper AI
+  level4/                 Level 4: night base, enemies, boss, finale, ending
+  menu/                   animated main menu with live level previews
+  scenes/                 Boot, Intro, LevelSelect, Game, HUD, Pause, Result
+  systems/                input, save, run state (HP, lives), grenades, sound, god mode
+  ui/                     dialogue box, buttons, tuning panel, touch controls
+scripts/                  sprite slicing, level validator, submission check
+tests/                    Vitest unit tests + Playwright end-to-end tests
 ```
 
-## Common tasks
+## Scripts
 
-| I want to... | Do this |
-| :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
+| Command            | What it does                                                          |
+| :----------------- | :-------------------------------------------------------------------- |
+| `npm run dev`      | Start the Vite dev server                                             |
+| `npm run check`    | Name check, secret scan, `validate`, `typecheck`, `test`, and `build` |
+| `npm run build`    | Type-check and build static files into `dist/`                        |
+| `npm run preview`  | Serve the production build locally                                    |
+| `npm test`         | Vitest unit tests                                                     |
+| `npm run test:e2e` | Playwright end-to-end tests (`npx playwright install chromium` once)  |
+| `npm run validate` | Validate every level JSON                                             |
 
-## Scripts and submission check
+## Deploying
 
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
+`vite.config.ts` sets `base: './'`, and `vercel.json` sets the build command and output folder, so the game deploys to Vercel as a static site (`npm run build` → `dist/`). No environment variables are needed.
 
-| Command | What it does |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
-| `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
+## Credits
 
-## Deploying (optional)
+**Team:** LihanCanCode, MultazamMahmud12, ettisafxrup, jehad108, Labib and nakib.
 
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
+**Art**
 
-## Note for organizers and judges
+- The painted character sprite sheets (hero, squad, captives, enemies and the boss Kuki Chin) were generated by the team with an AI image tool. They were then sliced into game sheets with `scripts/slice_sprites.py` and `scripts/slice_boss.py`.
+- Everything else is drawn in code at runtime, with no image files:
+  - tiles, jungle backgrounds and the main-menu scenery;
+  - the truck, the gunship, the base, props, the weather, the ending scenery and the UI.
 
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select (`src/scenes/LevelSelectScene.ts`; open it with `L` or the LEVEL SELECT button on the main menu, or `Q` from Pause), press **`U`** to unlock every level immediately so you can reach custom levels in seconds. `U` works on the main menu too.
+**Audio:** every sound effect and the music pad are synthesized live with the Web Audio API (`src/systems/Sfx.ts`). There are no audio files.
+
+**Fonts:** system fonts only.
+
+**Starting point:** the Decodify starter kit provided by the Decode December organizers.
+
+**Libraries and tools**
+
+- [Phaser 3](https://phaser.io) (MIT)
+- [Vite](https://vite.dev) (MIT)
+- [TypeScript](https://www.typescriptlang.org) (Apache-2.0)
+- [Vitest](https://vitest.dev) (MIT)
+- [Playwright](https://playwright.dev) (Apache-2.0)
+- [Prettier](https://prettier.io) (MIT)
+- [tsx](https://github.com/privatenumber/tsx) (MIT)
+- Pillow and NumPy, for the sprite-slicing scripts
+
+**AI assistance:** AI coding assistants (including Claude Code) helped write and test code, as the rules allow. Every change was reviewed and play-tested by the team.
