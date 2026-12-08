@@ -40,6 +40,12 @@ const SHOOT_POSE_MS = 220;
 const HURT_POSE_MS = 380;
 /** Crawling speed as a fraction of running speed. */
 const CRAWL_SPEED = 0.35;
+/** Gun length: the muzzle swings around a shoulder this far behind it, px. */
+const GUN_REACH = 26;
+/** Mouse aim limits, radians above (+) / below (-) horizontal. */
+const AIM_LIMIT = { up: 1.45, down: -1.2, proneUp: 0.25, proneDown: -0.25 } as const;
+/** The body leans into the aim by this fraction of the aim angle. */
+const AIM_LEAN = 0.18;
 
 /**
  * The reference character controller.
@@ -73,10 +79,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private hurtUntil = 0;
 
   /**
-   * Called for every shot with the muzzle position and direction (1 or -1).
-   * The scene sets this and owns the bullets.
+   * Called for every shot with the muzzle position, direction (1 or -1) and
+   * the angle above horizontal in radians (0 unless mouse aiming is on;
+   * negative aims down). The scene sets this and owns the bullets.
    */
-  onFire?: (x: number, y: number, dir: number) => void;
+  onFire?: (x: number, y: number, dir: number, angle: number) => void;
   /** Called when a punch lands its active frame. */
   onStrike?: (dir: number) => void;
 
@@ -90,6 +97,20 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private strikeUntil = 0;
   private strikeAnim: AnimName = 'strike';
 
+  /** Short dotted sight line from the muzzle toward the mouse. */
+  private aimGuide: Phaser.GameObjects.Graphics;
+  /**
+   * Mouse aiming (rifle only) is off by default: F fires straight ahead. A
+   * level script switches it on for one scene with `setMouseAim(true)` (the
+   * Labib gunship fight); it takes over the first time the mouse moves or
+   * clicks.
+   */
+  private mouseAimEnabled = false;
+  private mouseAim = false;
+  private lastPointer: { x: number; y: number } | null = null;
+  /** Current aim, radians above horizontal. */
+  private aimAngle = 0;
+
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
     this.spec = spec;
@@ -101,6 +122,94 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.applyPose('stand', true);
     this.body.setCollideWorldBounds(false);
     this.play(this.anim('idle'));
+
+    this.aimGuide = scene.add.graphics().setDepth(DEPTH.player + 1);
+    this.once(Phaser.GameObjects.Events.DESTROY, () => this.aimGuide.destroy());
+  }
+
+  /** Drop the aim lean and sight line (cutscenes call this). */
+  clearAim(): void {
+    this.rotation = 0;
+    this.aimGuide.clear();
+  }
+
+  /** Turn mouse aiming (and the crosshair cursor) on or off. */
+  setMouseAim(enabled: boolean): void {
+    this.mouseAimEnabled = enabled;
+    this.mouseAim = false;
+    this.lastPointer = null;
+    this.aimAngle = 0;
+    this.clearAim();
+    this.scene.input.setDefaultCursor(enabled ? 'crosshair' : 'default');
+  }
+
+  /** The shoulder the gun swings around, in world px. */
+  private shoulderPoint(): { x: number; y: number } {
+    const muzzle = this.spec.muzzle[this.pose];
+    return { x: this.x + (muzzle.x - GUN_REACH) * this.facing, y: this.y + muzzle.y };
+  }
+
+  /** Where the next shot leaves the gun, in world px (the spec muzzle at angle 0). */
+  private muzzlePoint(): { x: number; y: number } {
+    const shoulder = this.shoulderPoint();
+    return {
+      x: shoulder.x + Math.cos(this.aimAngle) * GUN_REACH * this.facing,
+      y: shoulder.y - Math.sin(this.aimAngle) * GUN_REACH,
+    };
+  }
+
+  /**
+   * Mouse aiming: track the cursor in world space, turn to face it when
+   * standing or firing, and work out the aim angle. Returns true while the
+   * left mouse button is held (click to fire).
+   */
+  private updateAim(moveDir: number, wantsToFire: boolean): boolean {
+    if (!this.mouseAimEnabled) {
+      this.aimAngle = 0;
+      return false;
+    }
+    const pointer = this.scene.input.activePointer;
+    if (pointer.wasTouch) return false; // touch uses the on-screen buttons
+    const moved =
+      this.lastPointer !== null &&
+      (pointer.x !== this.lastPointer.x || pointer.y !== this.lastPointer.y);
+    this.lastPointer = { x: pointer.x, y: pointer.y };
+    if (moved) this.mouseAim = true;
+    const clicking = pointer.isDown && pointer.leftButtonDown();
+    if (clicking) this.mouseAim = true;
+    if (!this.mouseAim) {
+      this.aimAngle = 0;
+      return false;
+    }
+
+    const target = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const towardX = target.x - this.x;
+    if ((moveDir === 0 || wantsToFire || clicking) && Math.abs(towardX) > 6) {
+      this.facing = Math.sign(towardX);
+      this.setFlipX(this.facing < 0);
+    }
+    const shoulder = this.shoulderPoint();
+    const angle = Math.atan2(shoulder.y - target.y, Math.abs(target.x - shoulder.x));
+    const prone = this.pose === 'prone';
+    this.aimAngle = Phaser.Math.Clamp(
+      angle,
+      prone ? AIM_LIMIT.proneDown : AIM_LIMIT.down,
+      prone ? AIM_LIMIT.proneUp : AIM_LIMIT.up,
+    );
+    return clicking;
+  }
+
+  private drawAimGuide(): void {
+    this.aimGuide.clear();
+    if (!this.mouseAim || this.dead) return;
+    const start = this.muzzlePoint();
+    const dx = Math.cos(this.aimAngle) * this.facing;
+    const dy = -Math.sin(this.aimAngle);
+    for (let i = 1; i <= 5; i++) {
+      const d = 6 + i * 10;
+      this.aimGuide.fillStyle(0xffe08a, 0.8 - i * 0.13);
+      this.aimGuide.fillCircle(start.x + dx * d, start.y + dy * d, 1.8);
+    }
   }
 
   /**
@@ -161,6 +270,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   override update(time: number, delta: number): void {
     if (this.dead) {
+      this.clearAim();
       // let the body slide to a stop while the death animation plays
       if (this.body.blocked.down) this.body.setVelocityX(this.body.velocity.x * 0.85);
       return;
@@ -171,6 +281,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // Frozen (cutscene) or aiming a grenade: no walking, no jumping.
     if (this.frozen || this.aiming) {
+      this.clearAim();
       input.consumeJump();
       this.applyPose('stand');
       this.body.setVelocityX(approach(this.body.velocity.x, 0, TUNING.runDecel * dt));
@@ -239,15 +350,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.fireCooldown = Math.max(0, this.fireCooldown - delta);
     const firePressed = input.fire && !this.firePrev;
     this.firePrev = input.fire;
+    // Rifle: F / J / X fires straight ahead. Where a level turns mouse aiming
+    // on, the left mouse button fires too and every shot goes toward the mouse.
+    const clickFire = this.loadout === 'rifle' ? this.updateAim(dir, input.fire) : false;
     if (this.loadout === 'melee') {
       if (firePressed && this.fireCooldown === 0) this.strike(time, onGround);
-    } else if (input.fire && this.fireCooldown === 0) {
+    } else if ((input.fire || clickFire) && this.fireCooldown === 0) {
       this.fireCooldown = FIRE_INTERVAL_MS;
       this.shootingUntil = time + SHOOT_POSE_MS;
-      const muzzle = this.spec.muzzle[this.pose];
-      this.onFire?.(this.x + muzzle.x * this.facing, this.y + muzzle.y, this.facing);
+      const muzzle = this.muzzlePoint();
+      this.onFire?.(muzzle.x, muzzle.y, this.facing, this.aimAngle);
     }
     const shooting = time < this.shootingUntil;
+    // No aiming frames in the art: lean into the aim a touch, show a sight line.
+    const lean = Phaser.Math.Clamp(this.aimAngle, -0.8, 0.9) * AIM_LEAN;
+    this.rotation = time >= this.hurtUntil ? -lean * this.facing : 0;
+    this.drawAimGuide();
 
     // --- animation -------------------------------------------------------
     // Highest priority first. Running and jumping have no shooting frames in

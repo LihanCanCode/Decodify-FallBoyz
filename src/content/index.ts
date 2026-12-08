@@ -14,6 +14,8 @@ import { KnifePickup } from '@/entities/combat/KnifePickup';
 import { Mine } from '@/entities/combat/Mine';
 import { Trigger } from '@/entities/combat/Trigger';
 import { CAST } from '@/content/story';
+// Level "Labib" registers its own object types (labib.*).
+import '@/levels/labib';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐

@@ -2,6 +2,8 @@ import level11 from './world1/1-1.json';
 import level2Siege from '@/level2/level.json';
 // The final stage lives with its own code in src/level4 and runs in Level4Scene.
 import level4 from '@/level4/level4.json';
+// Level 3 lives with all its own code in src/levels/labib/.
+import levelLabib from './labib/labib.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -30,7 +32,8 @@ export const WORLDS: World[] = [
       level11 as unknown as LevelDef,
       // Level 2: forest walk, then the artillery siege (src/level2/).
       level2Siege as unknown as LevelDef,
-      // Level 3 goes here.
+      // Level 3: "Labib", the gunship and the cipher vault (src/levels/labib/).
+      levelLabib as unknown as LevelDef,
       // Level 4: Cobra's Den, the boss fight and the finale (src/level4/).
       level4 as unknown as LevelDef,
     ],

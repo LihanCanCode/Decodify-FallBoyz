@@ -50,6 +50,12 @@ export interface WorldGroups {
 /** Thrown knife speed, px/s. */
 const KNIFE_SPEED = 330;
 
+/**
+ * Scene event emitted once the level, player, camera and collisions exist.
+ * Level scripts (see src/levels/labib) listen for it to wire themselves up.
+ */
+export const WORLD_READY = 'world-ready';
+
 /** Bullet speed in px/s, and how long one flies before it fizzles, in ms. */
 const BULLET_SPEED = 780;
 const BULLET_LIFE_MS = 650;
@@ -78,6 +84,13 @@ export class GameScene extends Phaser.Scene {
   levelDef!: LevelDef;
   /** True while a cutscene runs: enemies hold, R does not restart. */
   inCutscene = false;
+  /** True when this run of the scene is a restart after a death. */
+  respawned = false;
+  /**
+   * Cover that stops the hero's shots (sandbags, for example), even at
+   * point-blank range. Level scripts push their objects here.
+   */
+  shotBlockers: Phaser.GameObjects.Zone[] = [];
   private mission: Mission | null = null;
   private aim?: GrenadeAim;
 
@@ -114,6 +127,8 @@ export class GameScene extends Phaser.Scene {
     this.dying = false;
     this.knifeDropped = false;
     this.inCutscene = false;
+    this.respawned = Boolean(data.respawn);
+    this.shotBlockers = [];
     if (!data.respawn) gameState.freshLevel();
     this.platformPrev.clear();
     gameState.startLevel(def.id);
@@ -163,7 +178,7 @@ export class GameScene extends Phaser.Scene {
     this.lastSafe = { x: this.player.x, feetY: this.player.body.bottom };
     this.player.loadout = def.loadout ?? 'melee';
     if (gameState.flags.has(HAS_KNIFE)) this.player.equip(KNIFE_SPEC);
-    this.player.onFire = (x, y, dir) => this.fireBullet(x, y, dir);
+    this.player.onFire = (x, y, dir, angle) => this.fireBullet(x, y, dir, angle);
     this.player.onStrike = (dir) => this.strike(dir);
     this.aim = new GrenadeAim(this);
     this.mission = createMission(this);
@@ -187,10 +202,18 @@ export class GameScene extends Phaser.Scene {
     this.bindKeys();
 
     this.events.once('shutdown', () => {
+      this.input.setDefaultCursor('default');
       this.scene.stop(SCENES.HUD);
       this.tuning?.destroy();
       this.tuning = undefined;
     });
+
+    this.events.emit(WORLD_READY, this);
+  }
+
+  /** True once the level is won or the hero is dying. */
+  get isOver(): boolean {
+    return this.finished || this.dying;
   }
 
   override update(time: number, delta: number): void {
@@ -333,14 +356,45 @@ export class GameScene extends Phaser.Scene {
 
   /* ------------------------------------------------------- interaction */
 
-  private fireBullet(x: number, y: number, dir: number): void {
+  /** `angle` is radians above horizontal (0 = straight ahead; mouse aim sets it). */
+  private fireBullet(x: number, y: number, dir: number, angle = 0): void {
+    // The muzzle sticks out past the hero: pressed up against cover or a wall
+    // it would be on the other side. Check the hero-to-muzzle line first.
+    const blockedAt = this.shotBlockedAt(this.player.x, y, x, y);
+    if (blockedAt) {
+      this.burst(blockedAt.x, blockedAt.y, 0xd8c79a, 4);
+      return;
+    }
+
     const bullet = this.groups.bullets.create(x, y, TEX.bullet) as Phaser.Physics.Arcade.Image;
     bullet.setDepth(DEPTH.effects).setFlipX(dir < 0);
-    bullet.setVelocityX(dir * BULLET_SPEED);
+    bullet.setRotation(dir > 0 ? -angle : angle);
+    bullet.setVelocity(dir * Math.cos(angle) * BULLET_SPEED, -Math.sin(angle) * BULLET_SPEED);
     // The tracer is thin, but its hitbox is tall so short enemies below the
-    // gun line still get hit. Feels fair; nobody sees the box.
-    (bullet.body as Phaser.Physics.Arcade.Body).setSize(14, 18, true);
+    // gun line still get hit. Feels fair; nobody sees the box. Angled shots
+    // get a square box instead.
+    (bullet.body as Phaser.Physics.Arcade.Body).setSize(14, angle === 0 ? 18 : 14, true);
     this.time.delayedCall(BULLET_LIFE_MS, () => bullet.destroy());
+  }
+
+  /** Where the line from (x1, y1) to (x2, y2) first hits cover or a wall, if it does. */
+  private shotBlockedAt(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+  ): { x: number; y: number } | null {
+    const line = new Phaser.Geom.Line(x1, y1, x2, y2);
+    for (const zone of this.shotBlockers) {
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody | null;
+      if (!zone.active || !body?.enable) continue;
+      const rect = new Phaser.Geom.Rectangle(body.x, body.y, body.width, body.height);
+      if (Phaser.Geom.Intersects.LineToRectangle(line, rect)) {
+        return { x: x2 > x1 ? rect.left : rect.right, y: Phaser.Math.Clamp(y1, rect.top, rect.bottom) };
+      }
+    }
+    if (this.level.isSolidAt(x2, y2)) return { x: x2, y: y2 };
+    return null;
   }
 
   private handleCoin(coin: Coin): void {
@@ -696,7 +750,7 @@ export class GameScene extends Phaser.Scene {
 
   /* ------------------------------------------------------------ effects */
 
-  private burst(x: number, y: number, tint: number, quantity: number): void {
+  burst(x: number, y: number, tint: number, quantity: number): void {
     const emitter = this.add.particles(x, y, TEX.particle, {
       speed: { min: 60, max: 190 },
       angle: { min: 200, max: 340 },

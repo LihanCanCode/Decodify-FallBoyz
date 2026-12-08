@@ -21,6 +21,34 @@ export function createBackground(
   else createHillsBackdrop(scene, theme, widthPx);
 
   if (theme.water !== undefined) createWater(scene, theme.water, widthPx, heightPx);
+
+  // Time-of-day colour grade: multiplied over the world, under bubbles, effects and UI.
+  if (theme.light?.grade !== undefined) {
+    scene.add
+      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, theme.light.grade, 1)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setDepth(DEPTH.effects - 0.5);
+  }
+}
+
+/** A vertical three-stop gradient texture for a lit sky. Cached by colours. */
+function skyTexture(scene: Phaser.Scene, [top, middle, horizon]: [number, number, number]): string {
+  const key = `sky-${top.toString(16)}-${middle.toString(16)}-${horizon.toString(16)}`;
+  if (scene.textures.exists(key)) return key;
+  const texture = scene.textures.createCanvas(key, 8, GAME.HEIGHT);
+  if (!texture) return JUNGLE_TEX.sky;
+  const ctx = texture.getContext();
+  const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+  const g = ctx.createLinearGradient(0, 0, 0, GAME.HEIGHT);
+  g.addColorStop(0, css(top));
+  g.addColorStop(0.55, css(middle));
+  g.addColorStop(1, css(horizon));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 8, GAME.HEIGHT);
+  texture.refresh();
+  return key;
 }
 
 function createHillsBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
@@ -85,18 +113,33 @@ function createJungleBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number
   const rand = seededRandom(23);
   const W = GAME.WIDTH;
   const H = GAME.HEIGHT;
+  const light = theme.light;
 
   scene.add
-    .image(0, 0, JUNGLE_TEX.sky)
+    .image(0, 0, light ? skyTexture(scene, light.sky) : JUNGLE_TEX.sky)
     .setOrigin(0, 0)
     .setDisplaySize(W, H)
     .setScrollFactor(0)
     .setDepth(DEPTH.background);
 
+  // A low sun with a soft glow, sinking behind the far trees.
+  if (light?.sun) {
+    const { x, y, radius, color } = light.sun;
+    const glow = scene.add.graphics().setScrollFactor(0.02, 0).setDepth(DEPTH.background + 1);
+    for (let i = 6; i >= 1; i--) {
+      glow.fillStyle(color, 0.05 + (6 - i) * 0.02);
+      glow.fillCircle(x, y, radius * (1 + i * 0.7));
+    }
+    glow.fillStyle(color, 1);
+    glow.fillCircle(x, y, radius);
+  }
+
+  const treeTints = light?.trees ?? [0xd8ecb0, 0x9cc884, 0x6f9e5e];
+  const hazeColour = light?.haze ?? 0xe4f4c0;
   const layers: TreeLayer[] = [
-    { factor: 0.12, spacing: 80, scale: 0.85, tint: 0xd8ecb0, depth: -90, sway: 0.8, haze: 0.45 },
-    { factor: 0.3, spacing: 115, scale: 1.0, tint: 0x9cc884, depth: -80, sway: 1.4, haze: 0.18 },
-    { factor: 0.55, spacing: 230, scale: 1.1, tint: 0x6f9e5e, depth: -60, sway: 2.2, haze: 0 },
+    { factor: 0.12, spacing: 80, scale: 0.85, tint: treeTints[0], depth: -90, sway: 0.8, haze: 0.45 },
+    { factor: 0.3, spacing: 115, scale: 1.0, tint: treeTints[1], depth: -80, sway: 1.4, haze: 0.18 },
+    { factor: 0.55, spacing: 230, scale: 1.1, tint: treeTints[2], depth: -60, sway: 2.2, haze: 0 },
   ];
 
   for (const layer of layers) {
@@ -115,7 +158,7 @@ function createJungleBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number
     }
     if (layer.haze > 0) {
       scene.add
-        .rectangle(0, 0, W, H, 0xe4f4c0, layer.haze)
+        .rectangle(0, 0, W, H, hazeColour, layer.haze)
         .setOrigin(0, 0)
         .setScrollFactor(0)
         .setDepth(layer.depth + 1);
@@ -132,9 +175,10 @@ function createJungleBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number
     const beam = scene.add
       .image(60 + i * 170 + rand() * 60, -60, JUNGLE_TEX.ray)
       .setOrigin(0.5, 0)
-      .setAngle(18 + rand() * 6)
-      .setScale(0.6 + rand() * 0.7, 1)
+      .setAngle(light ? light.beamAngle - rand() * 6 : 18 + rand() * 6)
+      .setScale(0.6 + rand() * 0.7, light ? 1.3 : 1)
       .setAlpha(0.18 + rand() * 0.12)
+      .setTint(light?.beams ?? 0xffffff)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setScrollFactor(0.08, 0)
       .setDepth(-70);
@@ -155,6 +199,7 @@ function createJungleBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number
       .image(rand() * (widthPx * 0.4 + W), 330 + rand() * 110, JUNGLE_TEX.mist)
       .setScale(2 + rand() * 1.5, 1.2)
       .setAlpha(0.35)
+      .setTint(light?.mist ?? 0xffffff)
       .setScrollFactor(0.4, 0)
       .setDepth(-55);
     scene.tweens.add({
@@ -189,7 +234,7 @@ function createJungleBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number
       speedY: { min: -6, max: 4 },
       scale: { min: 0.15, max: 0.4 },
       alpha: { start: 0.75, end: 0 },
-      tint: 0xfff6b0,
+      tint: light?.pollen ?? 0xfff6b0,
       blendMode: Phaser.BlendModes.ADD,
       frequency: 140,
     })
@@ -209,8 +254,6 @@ function createJungleBackdrop(scene: Phaser.Scene, theme: Theme, widthPx: number
     })
     .setScrollFactor(0)
     .setDepth(DEPTH.effects);
-
-  void theme;
 }
 
 /**
