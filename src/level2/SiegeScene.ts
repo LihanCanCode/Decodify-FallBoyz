@@ -140,7 +140,7 @@ export class SiegeScene extends Phaser.Scene {
   create(data: SiegeData): void {
     const def = getLevel(data.levelId ?? gameState.currentLevelId);
     if (!def) {
-      this.scene.start(SCENES.LEVEL_SELECT);
+      this.scene.start(SCENES.TITLE);
       return;
     }
     this.levelDef = def;

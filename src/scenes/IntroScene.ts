@@ -11,7 +11,7 @@ import {
   TRUCK_SIZE,
   TRUCK_WHEELS,
 } from '@/core/introTextures';
-import { allLevels } from '@/levels/worlds';
+import { allLevels, sceneFor } from '@/levels/worlds';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox, type Speaker } from '@/ui/DialogueBox';
 
@@ -507,8 +507,8 @@ export class IntroScene extends Phaser.Scene {
     this.ended = true;
     markIntroSeen();
     const first = allLevels()[0];
-    if (first) this.scene.start(SCENES.GAME, { levelId: first.id });
-    else this.scene.start(SCENES.LEVEL_SELECT);
+    if (first) this.scene.start(sceneFor(first), { levelId: first.id });
+    else this.scene.start(SCENES.TITLE);
   }
 }
 
