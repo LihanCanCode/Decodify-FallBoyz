@@ -9,11 +9,16 @@ import type { PlayerSpec } from '@/content/player';
 export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void {
   const frames = (indices: number[]) => indices.map((frame) => ({ key: spec.texture, frame }));
 
-  create(scene, 'player-idle', frames(spec.anims.idle), 3, -1);
+  create(scene, 'player-idle', frames(spec.anims.idle), 6, -1);
   create(scene, 'player-run', frames(spec.anims.run), spec.runFrameRate, -1);
-  create(scene, 'player-jump', frames(spec.anims.jump), 1, 0);
+  create(scene, 'player-jump', frames(spec.anims.jump), 12, 0);
   create(scene, 'player-fall', frames(spec.anims.fall), 1, 0);
-  create(scene, 'player-hurt', frames(spec.anims.hurt), 1, 0);
+  create(scene, 'player-hurt', frames(spec.anims.hurt), 12, 0);
+  create(scene, 'player-die', frames(spec.anims.die), 9, 0);
+  create(scene, 'player-shoot', frames(spec.anims.shoot), 16, -1);
+  create(scene, 'player-crouch', frames(spec.anims.crouch), 1, 0);
+  create(scene, 'player-crouch-shoot', frames(spec.anims.crouchShoot), 16, -1);
+  create(scene, 'player-crawl', frames(spec.anims.crawl), 10, -1);
 
   create(
     scene,

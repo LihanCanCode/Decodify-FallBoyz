@@ -23,6 +23,7 @@ export const TEX = {
   spike: 'spike',
   platform: 'platform',
   particle: 'particle',
+  bullet: 'bullet',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
@@ -440,6 +441,14 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
+  makeCanvas(scene, TEX.bullet, 14, 4, (ctx) => {
+    ctx.fillStyle = 'rgba(255, 200, 80, 0.55)';
+    ctx.fillRect(0, 1, 9, 2);
+    ctx.fillStyle = '#ffe27a';
+    ctx.fillRect(6, 0, 6, 4);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(10, 1, 4, 2);
+  });
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);
     ctx.fillStyle = '#ffffff';

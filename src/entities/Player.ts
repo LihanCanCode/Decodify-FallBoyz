@@ -3,7 +3,7 @@ import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { input } from '@/systems/InputManager';
 import { approach } from '@/utils/math';
-import type { PlayerSpec } from '@/content/player';
+import type { PlayerSpec, Pose } from '@/content/player';
 
 export const PLAYER_ANIM = {
   idle: 'player-idle',
@@ -11,7 +11,21 @@ export const PLAYER_ANIM = {
   jump: 'player-jump',
   fall: 'player-fall',
   hurt: 'player-hurt',
+  die: 'player-die',
+  shoot: 'player-shoot',
+  crouch: 'player-crouch',
+  crouchShoot: 'player-crouch-shoot',
+  crawl: 'player-crawl',
 } as const;
+
+/** Time between shots while fire is held, in ms. */
+const FIRE_INTERVAL_MS = 140;
+/** How long the shooting pose holds after the last shot, in ms. */
+const SHOOT_POSE_MS = 220;
+/** How long the hurt animation owns the sprite after a hit, in ms. */
+const HURT_POSE_MS = 380;
+/** Crawling speed as a fraction of running speed. */
+const CRAWL_SPEED = 0.35;
 
 /**
  * The reference character controller.
@@ -38,6 +52,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpCutDone = true;
   private invulnUntil = 0;
   private facing = 1;
+  private pose: Pose = 'stand';
+  private fireCooldown = 0;
+  private shootingUntil = 0;
+  private hurtUntil = 0;
+
+  /**
+   * Called for every shot with the muzzle position and direction (1 or -1).
+   * The scene sets this and owns the bullets.
+   */
+  onFire?: (x: number, y: number, dir: number) => void;
 
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
@@ -47,8 +71,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setDepth(DEPTH.player);
-    this.body.setSize(spec.body.width, spec.body.height);
-    this.body.setOffset(spec.body.offsetX, spec.body.offsetY);
+    this.applyPose('stand', true);
     this.body.setCollideWorldBounds(false);
     this.play(PLAYER_ANIM.idle);
   }
@@ -62,8 +85,36 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return time < this.invulnUntil;
   }
 
+  /** Move so the bottom of the collision box rests at `feetY`. */
+  placeFeetAt(x: number, feetY: number): void {
+    const box = this.spec.bodies[this.pose];
+    const feetBelowCentre = box.offsetY + box.height - this.displayOriginY;
+    this.body.reset(x, feetY - feetBelowCentre);
+  }
+
+  /** Current pose: standing, kneeling, or crawling flat. */
+  get currentPose(): Pose {
+    return this.pose;
+  }
+
+  /**
+   * Resize the collision box for a pose. The box grows and shrinks from the
+   * feet, so changing pose never pushes the hero into the floor.
+   */
+  private applyPose(pose: Pose, force = false): void {
+    if (pose === this.pose && !force) return;
+    this.pose = pose;
+    const box = this.spec.bodies[pose];
+    this.body.setSize(box.width, box.height, false);
+    this.body.setOffset(box.offsetX, box.offsetY);
+  }
+
   override update(time: number, delta: number): void {
-    if (this.dead) return;
+    if (this.dead) {
+      // let the body slide to a stop while the death animation plays
+      if (this.body.blocked.down) this.body.setVelocityX(this.body.velocity.x * 0.85);
+      return;
+    }
 
     const dt = Math.min(delta, 40) / 1000;
     const onGround = this.body.blocked.down;
@@ -76,9 +127,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (input.consumeJump()) this.buffer = TUNING.jumpBufferMs;
     else this.buffer = Math.max(0, this.buffer - delta);
 
-    // --- horizontal movement -------------------------------------------
+    // --- pose ------------------------------------------------------------
+    // Hold down on the ground: kneel when still, crawl when moving.
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const target = dir * TUNING.maxRun;
+    const low = input.down && onGround;
+    this.applyPose(low ? (dir !== 0 ? 'prone' : 'crouch') : 'stand');
+
+    // --- horizontal movement -------------------------------------------
+    const speed = this.pose === 'prone' ? CRAWL_SPEED : this.pose === 'crouch' ? 0 : 1;
+    const target = dir * TUNING.maxRun * speed;
     const accel = onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel;
     this.body.setVelocityX(approach(this.body.velocity.x, target, accel * dt));
 
@@ -108,12 +165,32 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.jumpCutDone = true;
     }
 
+    // --- shooting --------------------------------------------------------
+    this.fireCooldown = Math.max(0, this.fireCooldown - delta);
+    if (input.fire && this.fireCooldown === 0) {
+      this.fireCooldown = FIRE_INTERVAL_MS;
+      this.shootingUntil = time + SHOOT_POSE_MS;
+      const muzzle = this.spec.muzzle[this.pose];
+      this.onFire?.(this.x + muzzle.x * this.facing, this.y + muzzle.y, this.facing);
+    }
+    const shooting = time < this.shootingUntil;
+
     // --- animation -------------------------------------------------------
+    // Highest priority first. Running and jumping have no shooting frames in
+    // the art, so the bullets still fly but the body keeps its motion pose.
     const vx = Math.abs(this.body.velocity.x);
-    if (!onGround) {
+    if (time < this.hurtUntil) {
+      this.play(PLAYER_ANIM.hurt, true);
+    } else if (!onGround) {
       this.play(this.body.velocity.y < 0 ? PLAYER_ANIM.jump : PLAYER_ANIM.fall, true);
+    } else if (this.pose === 'prone') {
+      this.play(PLAYER_ANIM.crawl, true);
+    } else if (this.pose === 'crouch') {
+      this.play(shooting ? PLAYER_ANIM.crouchShoot : PLAYER_ANIM.crouch, true);
     } else if (vx > 18) {
       this.play(PLAYER_ANIM.run, true);
+    } else if (shooting) {
+      this.play(PLAYER_ANIM.shoot, true);
     } else {
       this.play(PLAYER_ANIM.idle, true);
     }
@@ -151,6 +228,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.dead || this.isInvulnerable(time)) return false;
 
     this.invulnUntil = time + TUNING.invulnMs;
+    this.hurtUntil = time + HURT_POSE_MS;
+    this.applyPose('stand');
     const away = this.x < fromX ? -1 : 1;
     this.body.setVelocity(away * TUNING.knockbackX, -TUNING.knockbackY);
     this.play(PLAYER_ANIM.hurt, true);
@@ -160,21 +239,23 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return true;
   }
 
-  /** Death animation. The scene decides when to restart. */
+  /**
+   * Death: the hero is knocked back, plays the fall-and-collapse animation,
+   * lies still for a moment, then fades. The scene decides when to restart.
+   */
   kill(): void {
     if (this.dead) return;
     this.dead = true;
-    this.body.checkCollision.none = true;
-    this.body.setVelocity(0, -260);
-    this.body.setAllowGravity(true);
-    this.play(PLAYER_ANIM.hurt, true);
-    this.setTint(0xff6b6b);
-    this.scene.tweens.add({
-      targets: this,
-      alpha: 0,
-      y: this.y - 48,
-      duration: 550,
-      delay: 120,
+    this.applyPose('stand');
+    this.setAlpha(1);
+    this.body.setVelocity(-this.facing * 110, -240);
+    this.play(PLAYER_ANIM.die, true);
+
+    this.setTint(0xff9a9a);
+    this.scene.time.delayedCall(160, () => this.clearTint());
+
+    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + PLAYER_ANIM.die, () => {
+      this.scene.tweens.add({ targets: this, alpha: 0, delay: 350, duration: 400 });
     });
   }
 }

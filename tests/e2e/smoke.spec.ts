@@ -26,7 +26,15 @@ async function activeScenes(page: Page): Promise<string[]> {
   });
 }
 
-async function bootToTitle(page: Page): Promise<void> {
+/** localStorage flag the intro sets once it has been watched or skipped. */
+const INTRO_SEEN_KEY = 'decodify.introSeen';
+
+async function bootToTitle(page: Page, { introSeen = true } = {}): Promise<void> {
+  // Level tests start as a returning player, so Enter goes to level select
+  // instead of the first-run story. The intro has its own test below.
+  if (introSeen) {
+    await page.addInitScript((key) => localStorage.setItem(key, '1'), INTRO_SEEN_KEY);
+  }
   await page.goto('/');
   await page.waitForFunction(() => {
     const game = (window as { __DECODIFY__?: { isBooted?: boolean } }).__DECODIFY__;
@@ -110,5 +118,29 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   );
 
   expect(await activeScenes(page)).toContain('Hud');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('first run plays the intro, and skipping it starts 1-1 with the soldier', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page, { introSeen: false });
+
+  await page.keyboard.press('Enter');
+  await expect.poll(() => activeScenes(page)).toContain('Intro');
+  await page.waitForTimeout(1500);
+
+  await page.keyboard.press('Escape');
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+
+  const state = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    return {
+      level: scene.levelDef.id,
+      texture: scene.player.texture.key,
+      introSeen: localStorage.getItem('decodify.introSeen'),
+    };
+  });
+  expect(state).toEqual({ level: '1-1', texture: 'soldier', introSeen: '1' });
   expect(errors, errors.join('\n')).toEqual([]);
 });

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
-import { input } from '@/systems/InputManager';
+import { input, type TouchAction } from '@/systems/InputManager';
 
 /**
  * On-screen controls for touch devices.
@@ -16,7 +16,9 @@ export class TouchControls {
 
     this.makeButton(76, GAME.HEIGHT - 76, 38, '◀', 'left');
     this.makeButton(168, GAME.HEIGHT - 76, 38, '▶', 'right');
+    this.makeButton(122, GAME.HEIGHT - 160, 32, '▼', 'down');
     this.makeButton(GAME.WIDTH - 84, GAME.HEIGHT - 92, 46, '⤒', 'jump');
+    this.makeButton(GAME.WIDTH - 190, GAME.HEIGHT - 70, 38, '✷', 'fire');
   }
 
   private makeButton(
@@ -24,7 +26,7 @@ export class TouchControls {
     y: number,
     radius: number,
     glyph: string,
-    action: 'left' | 'right' | 'jump',
+    action: TouchAction,
   ): void {
     const circle = this.scene.add
       .circle(x, y, radius, 0xffffff, 0.16)
@@ -60,6 +62,8 @@ export class TouchControls {
     input.setTouch('left', false);
     input.setTouch('right', false);
     input.setTouch('jump', false);
+    input.setTouch('fire', false);
+    input.setTouch('down', false);
     this.objects.forEach((object) => object.destroy());
     this.objects = [];
   }

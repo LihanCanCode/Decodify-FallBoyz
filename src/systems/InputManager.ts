@@ -10,13 +10,16 @@ const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
 const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
 const DOWN_KEYS = ['ArrowDown', 'KeyS'];
 const JUMP_KEYS = ['Space', 'KeyZ', 'KeyW', 'ArrowUp'];
+const FIRE_KEYS = ['KeyF', 'KeyJ', 'KeyX'];
 
-const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS]);
+const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS, ...FIRE_KEYS]);
+
+export type TouchAction = 'left' | 'right' | 'jump' | 'fire' | 'down';
 
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
-  private touch = { left: false, right: false, jump: false };
+  private touch = { left: false, right: false, jump: false, fire: false, down: false };
 
   constructor() {
     if (typeof window === 'undefined') return;
@@ -45,6 +48,7 @@ class InputManager {
   private onBlur = (): void => {
     this.held.clear();
     this.touch.left = this.touch.right = this.touch.jump = false;
+    this.touch.fire = this.touch.down = false;
   };
 
   get left(): boolean {
@@ -56,7 +60,12 @@ class InputManager {
   }
 
   get down(): boolean {
-    return DOWN_KEYS.some((k) => this.held.has(k));
+    return this.touch.down || DOWN_KEYS.some((k) => this.held.has(k));
+  }
+
+  /** True while a fire button is held. The player applies its own fire rate. */
+  get fire(): boolean {
+    return this.touch.fire || FIRE_KEYS.some((k) => this.held.has(k));
   }
 
   /** True while a jump button is held — used for variable jump height. */
@@ -75,7 +84,7 @@ class InputManager {
   }
 
   /** Called by on-screen touch buttons. */
-  setTouch(action: 'left' | 'right' | 'jump', down: boolean): void {
+  setTouch(action: TouchAction, down: boolean): void {
     this.touch[action] = down;
     if (action === 'jump' && down) this.jumpQueued = true;
   }

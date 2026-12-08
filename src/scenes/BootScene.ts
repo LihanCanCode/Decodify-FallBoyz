@@ -9,6 +9,7 @@ import { createJungleTextures } from '@/core/jungleTextures';
 import { PLAYER_SPEC } from '@/content/player';
 import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
 import { hasSeenIntro } from '@/scenes/IntroScene';
+import soldier from '@/content/soldier.json';
 import { save } from '@/systems/SaveManager';
 
 /**
@@ -45,6 +46,13 @@ export class PreloadScene extends Phaser.Scene {
   preload(): void {
     // Painted soldier sheets (hero + enemy), sliced by scripts/slice_sprites.py.
     preloadSoldierSheets(this);
+
+    // The soldier hero. Built from art/hero/soldier-source.png by
+    // scripts/build-hero-sheet.py; frame size comes from the same script.
+    this.load.spritesheet(PLAYER_SPEC.texture, soldier.image, {
+      frameWidth: soldier.frameWidth,
+      frameHeight: soldier.frameHeight,
+    });
 
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
@@ -114,7 +122,7 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(3);
+    const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(1.8);
     hero.play('player-run');
     this.tweens.add({
       targets: hero,
@@ -138,7 +146,7 @@ export class TitleScene extends Phaser.Scene {
       .text(
         centerX,
         444,
-        'A / D or ← →   move     SPACE   jump     ESC   pause     I   replay story',
+        'A / D  move    SPACE  jump    F  shoot    S  crouch · crawl    ESC  pause    I  story',
         {
           fontFamily: GAME.MONO,
           fontSize: '13px',

@@ -27,7 +27,14 @@ export interface WorldGroups {
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
   platforms: Phaser.Physics.Arcade.Group;
+  bullets: Phaser.Physics.Arcade.Group;
 }
+
+/** Bullet speed in px/s, and how long one flies before it fizzles, in ms. */
+const BULLET_SPEED = 780;
+const BULLET_LIFE_MS = 650;
+/** Time between death and restart: long enough to see the death animation. */
+const DEATH_PAUSE_MS = 1600;
 
 interface GameSceneData {
   levelId?: string;
@@ -88,6 +95,7 @@ export class GameScene extends Phaser.Scene {
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
+      bullets: this.physics.add.group({ allowGravity: false }),
     };
 
     this.level = new LevelManager(this, def);
@@ -95,6 +103,9 @@ export class GameScene extends Phaser.Scene {
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
     this.player = createPlayer(this, spawn.x, spawn.y);
+    // Stand the hero on the floor of the start tile, whatever its sprite size.
+    this.player.placeFeetAt(spawn.x, spawn.y + this.level.tileSize / 2);
+    this.player.onFire = (x, y, dir) => this.fireBullet(x, y, dir);
 
     this.setupCamera();
     this.setupCollisions();
@@ -175,6 +186,21 @@ export class GameScene extends Phaser.Scene {
       (object as Npc).talk(this.time.now);
     });
 
+    this.physics.add.collider(this.groups.bullets, this.level.solids, (bullet) => {
+      const b = bullet as Phaser.Physics.Arcade.Image;
+      this.burst(b.x, b.y, 0xfff1b0, 3);
+      b.destroy();
+    });
+
+    this.physics.add.overlap(this.groups.bullets, this.groups.enemies, (bullet, object) => {
+      const enemy = object as Enemy;
+      if (!enemy.alive) return;
+      (bullet as Phaser.Physics.Arcade.Image).destroy();
+      enemy.kill();
+      gameState.addScore(enemy.points);
+      this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
+    });
+
     if (this.level.goal) {
       this.physics.add.overlap(this.player, this.level.goal, () => {
         this.completeLevel();
@@ -196,14 +222,25 @@ export class GameScene extends Phaser.Scene {
 
   /* ------------------------------------------------------- interaction */
 
+  private fireBullet(x: number, y: number, dir: number): void {
+    const bullet = this.groups.bullets.create(x, y, TEX.bullet) as Phaser.Physics.Arcade.Image;
+    bullet.setDepth(DEPTH.effects).setFlipX(dir < 0);
+    bullet.setVelocityX(dir * BULLET_SPEED);
+    // The tracer is thin, but its hitbox is tall so short enemies below the
+    // gun line still get hit. Feels fair; nobody sees the box.
+    (bullet.body as Phaser.Physics.Arcade.Body).setSize(14, 18, true);
+    this.time.delayedCall(BULLET_LIFE_MS, () => bullet.destroy());
+  }
+
   private handleCoin(coin: Coin): void {
+    if (this.dying) return;
     if (!coin.collect()) return;
     gameState.addCoin();
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
   private handleEnemy(enemy: Enemy): void {
-    if (!enemy.alive) return;
+    if (!enemy.alive || this.dying) return;
 
     const player = this.player;
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
@@ -241,7 +278,7 @@ export class GameScene extends Phaser.Scene {
     const alive = gameState.loseLife();
     this.cameras.main.shake(140, 0.009);
 
-    this.time.delayedCall(780, () => {
+    this.time.delayedCall(DEATH_PAUSE_MS, () => {
       if (alive) this.scene.restart({ levelId: this.levelDef.id });
       else this.gameOver();
     });

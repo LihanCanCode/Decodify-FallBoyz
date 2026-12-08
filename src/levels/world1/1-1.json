@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Move with A / D, jump with Space. Cross the river cliffs: miss a jump and the water takes you.",
+  "hint": "A / D move, Space jumps, F shoots, hold S to kneel (or crawl while moving). Don't fall in the river!",
   "map": [
     "................................................................................................",
     "................................................................................................",
