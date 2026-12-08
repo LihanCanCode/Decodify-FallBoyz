@@ -6,6 +6,7 @@ import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState, MAX_HP } from '@/systems/GameState';
 import { godMode } from '@/systems/GodMode';
+import { isTopDialogueOpen } from '@/ui/DialogueBox';
 import { TouchControls } from '@/ui/TouchControls';
 
 const HP_BAR_W = 180;
@@ -131,7 +132,10 @@ export class HudScene extends Phaser.Scene {
       bus.on('hp:changed', ({ hp }) => this.refreshHealth(hp)),
       bus.on('toast', ({ text }) => this.showToast(text)),
       bus.on('toast:clear', () => this.hideToast()),
+      bus.on('dialogue:top', ({ open }) => this.stepAside(open)),
     );
+    // A box may already be up (a level that opens with dialogue).
+    if (isTopDialogueOpen()) this.cameras.main.setAlpha(0);
 
     if (level?.hint) {
       this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
@@ -212,6 +216,13 @@ export class HudScene extends Phaser.Scene {
   private hideToast(): void {
     this.tweens.killTweensOf(this.toast);
     this.tweens.add({ targets: this.toast, alpha: 0, duration: 200 });
+  }
+
+  /** Fade the HUD out while a dialogue box covers the top of the screen. */
+  private stepAside(open: boolean): void {
+    const camera = this.cameras.main;
+    this.tweens.killTweensOf(camera);
+    this.tweens.add({ targets: camera, alpha: open ? 0 : 1, duration: 160 });
   }
 
   private pauseGame(): void {

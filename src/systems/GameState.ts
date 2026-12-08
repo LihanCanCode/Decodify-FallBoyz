@@ -8,6 +8,10 @@ import { bus } from '@/core/EventBus';
  */
 /** Health of the hero in every on-foot level. Hits drain it; an empty bar costs a life. */
 export const MAX_HP = 100;
+/** Health a hit takes, shared by every level built on the shared scene. */
+export const DAMAGE = { bullet: 25, strike: 30, touch: 20, blast: 40 } as const;
+/** Health a medkit gives back, in every level that has them. */
+export const MEDKIT_HP = 35;
 
 class GameState {
   lives = 3;

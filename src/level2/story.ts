@@ -1,5 +1,5 @@
 import { frameOf, SHEETS } from '@/content/characters';
-import { CAST } from '@/content/story';
+import { CAPTIVE_TINTS, CAST } from '@/content/story';
 import type { Speaker } from '@/ui/DialogueBox';
 
 /**
@@ -14,8 +14,8 @@ export const CAPTIVE = CAST.captives[1];
 
 /** Tints that tell the squad apart on the shared hero sheet. */
 export const TINT = {
-  ally: 0xffe6cc,
-  captive: 0xd9e8ff,
+  ally: CAPTIVE_TINTS[0],
+  captive: CAPTIVE_TINTS[1],
 } as const;
 
 export const SPEAKERS = {

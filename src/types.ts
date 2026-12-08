@@ -134,6 +134,8 @@ export interface GameEvents {
   'god:changed': { on: boolean };
   /** Fade out any toast, e.g. so it doesn't sit on top of cutscene dialogue. */
   'toast:clear': Record<string, never>;
+  /** A top-of-screen dialogue box opened or closed: the HUD steps aside while it is up. */
+  'dialogue:top': { open: boolean };
   'tuning:changed': { key: string; value: number };
 }
 

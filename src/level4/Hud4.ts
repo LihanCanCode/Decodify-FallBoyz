@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { bus } from '@/core/EventBus';
 
 const BOSS_W = 380;
 const BOSS_Y = 84;
@@ -27,6 +28,9 @@ export class Hud4 {
       .setScrollFactor(0)
       .setDepth(DEPTH.hud);
     this.parts.push(hint);
+    // Step aside, like the shared HUD, while a dialogue box covers the top.
+    const off = bus.on('dialogue:top', ({ open }) => hint.setVisible(!open));
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   }
 
   showBoss(name: string, color = 0xd93a3a): void {

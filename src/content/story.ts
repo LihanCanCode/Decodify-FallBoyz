@@ -41,6 +41,12 @@ export const BOSS_NAME = 'Kuki Chin';
 /** Same tints the captives wear in the intro, in CAST.captives order. */
 export const CAPTIVE_TINTS = [0xffe6cc, 0xd9e8ff, 0xe3ffd6, 0xffd9e2] as const;
 
+/** A captive's tint by name, so he looks the same in every level. */
+export function captiveTint(name: string): number | undefined {
+  const index = (CAST.captives as readonly string[]).indexOf(name);
+  return index >= 0 ? CAPTIVE_TINTS[index] : undefined;
+}
+
 /** The word decoded from the helicopter map in Level 3. */
 export const FINAL_CODE = 'DECODIFY';
 

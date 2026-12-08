@@ -5,7 +5,7 @@ import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { TEX } from '@/core/textures';
-import { KNIFE_SPEC, createPlayer } from '@/content/player';
+import { KNIFE_SPEC, RIFLE_SPEC, createPlayer } from '@/content/player';
 import { HAS_KNIFE, KnifePickup } from '@/entities/combat/KnifePickup';
 import { createMission, type Mission } from '@/content/missions';
 import { COMBAT_TEX } from '@/core/combatTextures';
@@ -23,7 +23,7 @@ import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
 import type { Spring } from '@/entities/Spring';
 import { getLevel, nextLevel } from '@/levels/worlds';
-import { gameState } from '@/systems/GameState';
+import { DAMAGE, gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
 import { save } from '@/systems/SaveManager';
@@ -62,7 +62,7 @@ const BULLET_LIFE_MS = 650;
 /** Time between death and restart: long enough to see the death animation. */
 const DEATH_PAUSE_MS = 1600;
 /** Health each kind of hit costs (of 100). An empty bar costs a life. */
-const HIT = { bullet: 25, strike: 30, touch: 20 } as const;
+const HIT = DAMAGE;
 
 interface GameSceneData {
   levelId?: string;
@@ -176,8 +176,11 @@ export class GameScene extends Phaser.Scene {
       this.player.placeFeetAt(spawn.x, spawn.y + this.level.tileSize / 2);
     }
     this.lastSafe = { x: this.player.x, feetY: this.player.body.bottom };
+    // Level 1 starts bare-handed and picks up the knife; from Level 2 on the
+    // hero carries his rifle, drawn with the squad's rifle sheet.
     this.player.loadout = def.loadout ?? 'melee';
-    if (gameState.flags.has(HAS_KNIFE)) this.player.equip(KNIFE_SPEC);
+    if (this.player.loadout === 'rifle') this.player.equip(RIFLE_SPEC);
+    else if (gameState.flags.has(HAS_KNIFE)) this.player.equip(KNIFE_SPEC);
     this.player.onFire = (x, y, dir, angle) => this.fireBullet(x, y, dir, angle);
     this.player.onStrike = (dir) => this.strike(dir);
     this.aim = new GrenadeAim(this);
@@ -343,6 +346,7 @@ export class GameScene extends Phaser.Scene {
   private bindKeys(): void {
     this.input.keyboard?.on('keydown-ESC', () => this.pauseGame());
     this.input.keyboard?.on('keydown-P', () => this.pauseGame());
+    this.input.keyboard?.on('keydown-M', () => sfx.toggleMute());
     this.input.keyboard?.on('keydown-R', () => {
       // R is the defuse key in the mine cutscene, so never restart mid-scene.
       if (!this.finished && !this.inCutscene) this.scene.restart({ levelId: this.levelDef.id });

@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
-import { animKey, frameOf, lastFrameOf, SHEETS } from '@/content/characters';
-import { CAST, INTRO, type StoryLine } from '@/content/story';
+import { animKey, frameOf, lastFrameOf, SHEETS, type SheetKey } from '@/content/characters';
+import { CAPTIVE_TINTS, CAST, INTRO, type StoryLine } from '@/content/story';
 import { createBackground } from '@/core/background';
 import {
   createIntroTextures,
@@ -39,6 +39,7 @@ interface Soldier {
   /** Landing offset from the truck's left edge after the blast. */
   landing: number;
   role: 'hero' | 'fallen' | 'captive';
+  sheet: SheetKey;
 }
 
 export function hasSeenIntro(): boolean {
@@ -59,12 +60,12 @@ function markIntroSeen(): void {
 
 const SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
   hero: { name: CAST.hero, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
+  // The dying friend: the unarmed sheet with the blood on it.
   fallen: {
     name: CAST.fallen,
-    sheet: SHEETS.hero,
+    sheet: SHEETS.friendGreen,
     frame: frameOf('hurt', 1),
     color: '#ffd166',
-    tint: 0xffe2b8,
   },
   enemy: {
     name: `${CAST.enemyFaction} Officer`,
@@ -78,7 +79,7 @@ const SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
     sheet: SHEETS.hero,
     frame: frameOf('idle'),
     color: '#8fd3ff',
-    tint: 0xffe6cc,
+    tint: CAPTIVE_TINTS[0],
   },
   squad: { name: 'Team Falcon', sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
 };
@@ -338,22 +339,25 @@ export class IntroScene extends Phaser.Scene {
 
   private buildSquad(): void {
     // [role, tint, landing offset]. The hero and the fallen land to the left.
+    // Captives wear the tints they keep for the rest of the game; the fallen
+    // friend is on the unarmed, bloodied sheet.
     const roster: Array<[Soldier['role'], number | null, number]> = [
-      ['captive', 0xffe6cc, -150],
-      ['fallen', 0xfff0c0, -420],
-      ['captive', 0xd9e8ff, -90],
+      ['captive', CAPTIVE_TINTS[0], -150],
+      ['fallen', null, -420],
+      ['captive', CAPTIVE_TINTS[1], -90],
       ['hero', null, -330],
-      ['captive', 0xe3ffd6, 250],
-      ['captive', 0xffd9e2, 300],
+      ['captive', CAPTIVE_TINTS[2], 250],
+      ['captive', CAPTIVE_TINTS[3], 300],
     ];
     roster.forEach(([role, tint, landing], i) => {
+      const sheet = role === 'fallen' ? SHEETS.friendGreen : SHEETS.hero;
       const sprite = this.add
-        .sprite(0, 0, SHEETS.hero, frameOf('idle', i % 4))
+        .sprite(0, 0, sheet, frameOf('idle', i % 4))
         .setOrigin(0.5, 1)
         .setFlipX(i % 2 === 1)
         .setDepth(DEPTH.player);
       if (tint !== null) sprite.setTint(tint);
-      this.soldiers.push({ sprite, seat: SEATS[i], landing, role });
+      this.soldiers.push({ sprite, seat: SEATS[i], landing, role, sheet });
     });
   }
 
@@ -457,7 +461,7 @@ export class IntroScene extends Phaser.Scene {
     const toY = GROUND_Y + 4;
     const height = 120 + (index % 3) * 40;
     sprite.setDepth(DEPTH.player + 3).setFlipX(s.landing < 0);
-    sprite.play(animKey(SHEETS.hero, 'death'));
+    sprite.play(animKey(s.sheet, 'death'));
     const t = { v: 0 };
     return this.tween({
       targets: t,

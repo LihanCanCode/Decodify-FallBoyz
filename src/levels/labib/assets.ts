@@ -1,19 +1,18 @@
 import Phaser from 'phaser';
+import { SHEETS } from '@/content/characters';
+import { CAPTIVE_TINTS } from '@/content/story';
 
 /**
  * Art for level "Labib".
  *
- * - The helper soldier is painted art: `art/helper/helper1.png`
- *   (2048×2048) sliced by `scripts/slice_sprites.py` into
- *   `public/assets/labib/helper.png`, 8×8 frames of 88×72. His sheet has no
- *   crawl row, so `scripts/build-helper-crawl.py` makes
- *   `public/assets/labib/helper-crawl.png` (6 frames, same size).
+ * - The helper is Rahim, so he wears the look he has in Level 2 and Level 4:
+ *   the squad's painted rifle sheet (`SHEETS.hero`) in his captive tint. That
+ *   sheet has every row he needs, including the crawl.
  * - Everything else (gunship, intel pages, terminal, gates) is drawn here on a
  *   canvas at boot, like the rest of the game's generated art.
  */
 
 export const LABIB_TEX = {
-  helper: 'labib-helper',
   gunship: 'labib-gunship',
   rotor: 'labib-rotor',
   intel: 'labib-intel',
@@ -24,7 +23,6 @@ export const LABIB_TEX = {
   tracer: 'labib-tracer',
   puff: 'labib-puff',
   medkit: 'labib-medkit',
-  helperCrawl: 'labib-helper-crawl',
   sandbags: 'labib-sandbags',
   concrete: 'labib-concrete',
   drum: 'labib-drum',
@@ -36,21 +34,22 @@ export const LABIB_TEX = {
   lamp: 'labib-lamp',
 } as const;
 
-/** Animation key for the helper's crawl strip. */
-export const HELPER_CRAWL_ANIM = 'labib-helper-crawl-loop';
+/** Rahim's sheet and tint, the same as in Level 2's cage and Level 4's finale. */
+export const HELPER_SHEET = SHEETS.hero;
+export const HELPER_TINT = CAPTIVE_TINTS[1];
 
 /** Sandbag cover size in px; its body matches the texture. */
 export const SANDBAG_SIZE = { width: 64, height: 54 } as const;
 
 export const HELPER_FRAME = { width: 88, height: 72 } as const;
 
-/** Row layout of the helper sheet: one animation per row. */
+/** The helper's animations, as rows of the squad sheet (8 frames per row). */
 export const HELPER_ANIMS = {
   idle: { row: 0, count: 4, frameRate: 6, repeat: -1 },
   run: { row: 1, count: 8, frameRate: 14, repeat: -1 },
-  punch: { row: 2, count: 4, frameRate: 12, repeat: 0 },
-  kneel: { row: 3, count: 4, frameRate: 6, repeat: -1 },
-  walk: { row: 4, count: 6, frameRate: 10, repeat: -1 },
+  walk: { row: 1, count: 8, frameRate: 9, repeat: -1 },
+  kneel: { row: 3, count: 1, frameRate: 6, repeat: -1 },
+  crawl: { row: 4, count: 6, frameRate: 10, repeat: -1 },
   jump: { row: 5, count: 6, frameRate: 12, repeat: 0 },
   hurt: { row: 6, count: 3, frameRate: 10, repeat: 0 },
   death: { row: 7, count: 6, frameRate: 10, repeat: 0 },
@@ -59,31 +58,26 @@ export const HELPER_ANIMS = {
 export type HelperAnim = keyof typeof HELPER_ANIMS;
 
 export function helperAnim(anim: HelperAnim): string {
-  return `${LABIB_TEX.helper}-${anim}`;
+  return `labib-helper-${anim}`;
 }
 
-/** Call from PreloadScene.preload(). */
-export function preloadLabib(scene: Phaser.Scene): void {
-  scene.load.spritesheet(LABIB_TEX.helper, 'assets/labib/helper.png', {
-    frameWidth: HELPER_FRAME.width,
-    frameHeight: HELPER_FRAME.height,
-  });
-  scene.load.spritesheet(LABIB_TEX.helperCrawl, 'assets/labib/helper-crawl.png', {
-    frameWidth: HELPER_FRAME.width,
-    frameHeight: HELPER_FRAME.height,
-  });
+/** First frame of a helper row, for holding a still pose. */
+export function helperFrame(anim: HelperAnim, index = 0): number {
+  return HELPER_ANIMS[anim].row * 8 + index;
 }
+
+/** Call from PreloadScene.preload(). The helper uses the shared squad sheet, already loaded. */
+export function preloadLabib(_scene: Phaser.Scene): void {}
 
 /** Call from PreloadScene.create(): animations plus the generated art. */
 export function registerLabib(scene: Phaser.Scene): void {
-  if (scene.textures.exists(LABIB_TEX.helper)) {
-    scene.textures.get(LABIB_TEX.helper).setFilter(Phaser.Textures.FilterMode.LINEAR);
+  if (scene.textures.exists(HELPER_SHEET)) {
     for (const [name, def] of Object.entries(HELPER_ANIMS)) {
       const key = helperAnim(name as HelperAnim);
       if (scene.anims.exists(key)) continue;
       scene.anims.create({
         key,
-        frames: scene.anims.generateFrameNumbers(LABIB_TEX.helper, {
+        frames: scene.anims.generateFrameNumbers(HELPER_SHEET, {
           start: def.row * 8,
           end: def.row * 8 + def.count - 1,
         }),
@@ -91,15 +85,6 @@ export function registerLabib(scene: Phaser.Scene): void {
         repeat: def.repeat,
       });
     }
-  }
-  if (scene.textures.exists(LABIB_TEX.helperCrawl) && !scene.anims.exists(HELPER_CRAWL_ANIM)) {
-    scene.textures.get(LABIB_TEX.helperCrawl).setFilter(Phaser.Textures.FilterMode.LINEAR);
-    scene.anims.create({
-      key: HELPER_CRAWL_ANIM,
-      frames: scene.anims.generateFrameNumbers(LABIB_TEX.helperCrawl, { start: 0, end: 5 }),
-      frameRate: 10,
-      repeat: -1,
-    });
   }
   createLabibTextures(scene);
   createLandingZoneTextures(scene);
