@@ -55,6 +55,8 @@ const BULLET_SPEED = 780;
 const BULLET_LIFE_MS = 650;
 /** Time between death and restart: long enough to see the death animation. */
 const DEATH_PAUSE_MS = 1600;
+/** Health each kind of hit costs (of 100). An empty bar costs a life. */
+const HIT = { bullet: 25, strike: 30, touch: 20 } as const;
 
 interface GameSceneData {
   levelId?: string;
@@ -115,6 +117,8 @@ export class GameScene extends Phaser.Scene {
     if (!data.respawn) gameState.freshLevel();
     this.platformPrev.clear();
     gameState.startLevel(def.id);
+    // every life starts at full health
+    gameState.healFull();
     input.clearTransient();
 
     this.physics.world.gravity.y = TUNING.gravity;
@@ -288,7 +292,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.groups.enemyBullets, (_p, bullet) => {
       const b = bullet as Phaser.Physics.Arcade.Image;
       b.destroy();
-      this.hurtPlayer(b.x);
+      this.hurtPlayer(b.x, HIT.bullet);
     });
 
     this.physics.add.collider(this.groups.bullets, this.level.solids, (bullet) => {
@@ -373,14 +377,14 @@ export class GameScene extends Phaser.Scene {
     if (!enemy.alive) gameState.addScore(enemy.points);
   }
 
-  /** One hit on the hero (bullet, strike, touch). Costs a life. */
-  hurtPlayer(fromX: number): void {
+  /** One hit on the hero (bullet, strike, touch). Drains health; an empty bar costs a life. */
+  hurtPlayer(fromX: number, damage: number = HIT.touch): void {
     if (this.dying || this.finished || this.inCutscene) return;
     const player = this.player;
     if (!player.hurt(fromX, this.time.now)) return;
     this.burst(player.x, player.y, 0xff6b6b, 5);
-    if (godMode.on) return; // knocked back, but no life lost
-    if (!gameState.loseLife()) this.gameOver();
+    if (godMode.on) return; // knocked back, but no health lost
+    if (!gameState.damage(damage)) this.killPlayer();
   }
 
   /** A brawler's rifle butt connects. */
@@ -388,7 +392,7 @@ export class GameScene extends Phaser.Scene {
     if (this.player.isInvulnerable(this.time.now)) return;
     sfx.punch();
     this.cameras.main.shake(90, 0.006);
-    this.hurtPlayer(fromX);
+    this.hurtPlayer(fromX, HIT.strike);
   }
 
   /** The hero's punch: hits every enemy in reach in front of him. */
@@ -550,6 +554,7 @@ export class GameScene extends Phaser.Scene {
     this.aim?.cancel();
 
     this.player.kill();
+    gameState.setHp(0);
     const alive = gameState.loseLife();
     this.cameras.main.shake(140, 0.009);
 

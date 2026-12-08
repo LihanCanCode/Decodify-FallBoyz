@@ -86,6 +86,8 @@ export interface Theme {
 export interface GameEvents {
   'coins:changed': { coins: number };
   'lives:changed': { lives: number };
+  /** Hero health in the on-foot levels; `max` for the bar. */
+  'hp:changed': { hp: number; max: number };
   'score:changed': { score: number };
   'grenades:changed': { grenades: number };
   'level:started': {
