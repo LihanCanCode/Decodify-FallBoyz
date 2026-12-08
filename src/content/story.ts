@@ -12,16 +12,14 @@ export const CAST = {
 } as const;
 
 export interface StoryLine {
-  speaker: 'hero' | 'fallen' | 'enemy';
+  speaker: 'hero' | 'fallen' | 'enemy' | 'captive' | 'squad';
   text: string;
 }
 
 export const INTRO = {
   caption: 'Somewhere in the hill tracts  ·  04:00 hrs',
   warning: 'RPG! GET DOWN!',
-  enemyOrder: [
-    { speaker: 'enemy', text: 'Take the living ones. Leave the dead.' },
-  ] as StoryLine[],
+  enemyOrder: [{ speaker: 'enemy', text: 'Take the living ones. Leave the dead.' }] as StoryLine[],
   farewell: [
     { speaker: 'fallen', text: `${CAST.hero}... you're alive...` },
     {
@@ -33,4 +31,44 @@ export const INTRO = {
     { speaker: 'hero', text: `I promise, ${CAST.fallen}. I'll bring every one of them back.` },
   ] as StoryLine[],
   titleCard: 'OPERATION: HOMECOMING',
+} as const;
+
+/* ------------------------------------------------------------ level 4 */
+
+/** The final boss. Change the name here and every scene follows. */
+export const BOSS_NAME = 'Kuki Chin';
+
+/** Same tints the captives wear in the intro, in CAST.captives order. */
+export const CAPTIVE_TINTS = [0xffe6cc, 0xd9e8ff, 0xe3ffd6, 0xffd9e2] as const;
+
+/** The word decoded from the helicopter map in Level 3. */
+export const FINAL_CODE = 'DECODIFY';
+
+export const LEVEL4 = {
+  bossIntro: [
+    { speaker: 'enemy', text: `So the lone survivor crawls into my den.` },
+    { speaker: 'enemy', text: `I am ${BOSS_NAME}. This jungle answers to me.` },
+    { speaker: 'hero', text: `I'm here for my brother. Step aside or go down.` },
+    { speaker: 'enemy', text: 'Then come and take him!' },
+  ] as StoryLine[],
+  bossDown: [
+    { speaker: 'captive', text: `${CAST.hero}! The cage is wired to a bomb!` },
+    { speaker: 'captive', text: 'The lock wants a code word. Hurry!' },
+    { speaker: 'hero', text: 'The map from the helicopter... I know the word.' },
+  ] as StoryLine[],
+  freed: [
+    { speaker: 'captive', text: `You came back for me... Rafi would be proud.` },
+    { speaker: 'hero', text: `Every one of you is going home. That was the promise.` },
+  ] as StoryLine[],
+  reunion: [{ speaker: 'squad', text: 'Team Falcon, all present!' }] as StoryLine[],
+  revival: [
+    { speaker: 'enemy', text: 'You think a few bullets can end me?!' },
+    { speaker: 'enemy', text: 'I will bury ALL of you in this jungle!' },
+    { speaker: 'hero', text: 'Team Falcon... together. OPEN FIRE!' },
+  ] as StoryLine[],
+  ending: [
+    { speaker: 'hero', text: `Rafi... we kept the promise.` },
+    { speaker: 'captive', text: 'Five went in. Five walk out. For Rafi.' },
+    { speaker: 'hero', text: "Let's go home, brothers." },
+  ] as StoryLine[],
 } as const;

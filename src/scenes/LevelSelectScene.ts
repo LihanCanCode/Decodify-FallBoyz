@@ -28,6 +28,9 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Fields survive scene.restart() (U = unlock all): drop the old, destroyed cards.
+    this.cards = [];
+    this.selected = 0;
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH);
 
@@ -116,7 +119,11 @@ export class LevelSelectScene extends Phaser.Scene {
     const { x, width, height } = this.cardLayout(slot, slots);
     const frame = this.add.rectangle(0, 0, width, height, 0x16202e, 0.92).setOrigin(0.5);
     const label = this.add
-      .text(0, -height / 2 + 8, 'PROLOGUE', { fontFamily: GAME.MONO, fontSize: '13px', color: '#ffd166' })
+      .text(0, -height / 2 + 8, 'PROLOGUE', {
+        fontFamily: GAME.MONO,
+        fontSize: '13px',
+        color: '#ffd166',
+      })
       .setOrigin(0.5, 0);
     const title = this.add
       .text(0, -22, 'The Ambush', {
@@ -128,7 +135,11 @@ export class LevelSelectScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const blurb = this.add
-      .text(0, 34, 'how the mission began', { fontFamily: GAME.MONO, fontSize: '12px', color: '#b9c9dd' })
+      .text(0, 34, 'how the mission began', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#b9c9dd',
+      })
       .setOrigin(0.5);
     const badge = this.add
       .text(0, height / 2 - 26, '▶ WATCH STORY', {

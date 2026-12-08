@@ -6,13 +6,16 @@ import { input } from '@/systems/InputManager';
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
   private levelId = '1-1';
+  /** The paused gameplay scene (GameScene, or a level with its own scene). */
+  private target: string = SCENES.GAME;
 
   constructor() {
     super(SCENES.PAUSE);
   }
 
-  create(data: { levelId?: string }): void {
+  create(data: { levelId?: string; target?: string }): void {
     this.levelId = data.levelId ?? '1-1';
+    this.target = data.target ?? SCENES.GAME;
     input.clearTransient();
 
     this.add
@@ -56,7 +59,7 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resume(): void {
-    this.scene.resume(SCENES.GAME);
+    this.scene.resume(this.target);
     this.scene.stop();
   }
 
@@ -64,7 +67,7 @@ export class PauseScene extends Phaser.Scene {
     const manager = this.scene.manager;
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
-    manager.stop(SCENES.GAME);
+    manager.stop(this.target);
     manager.start(SCENES.GAME, { levelId: this.levelId });
   }
 
@@ -72,7 +75,7 @@ export class PauseScene extends Phaser.Scene {
     const manager = this.scene.manager;
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
-    manager.stop(SCENES.GAME);
+    manager.stop(this.target);
     manager.start(SCENES.LEVEL_SELECT);
   }
 }

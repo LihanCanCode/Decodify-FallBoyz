@@ -70,6 +70,11 @@ export class GameScene extends Phaser.Scene {
       this.scene.start(SCENES.LEVEL_SELECT);
       return;
     }
+    if (def.scene) {
+      // Levels with their own rules (the final stage) run in their own scene.
+      this.scene.start(def.scene, { levelId: def.id });
+      return;
+    }
 
     this.levelDef = def;
     this.finished = false;

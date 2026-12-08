@@ -47,6 +47,11 @@ export interface LevelDef {
   objects?: SpawnSpec[];
   /** Short line shown when the level starts. */
   hint?: string;
+  /**
+   * Optional scene key that runs this level instead of the default GameScene
+   * (the final stage has its own rules). Receives `{ levelId }`.
+   */
+  scene?: string;
 }
 
 export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'jungle';

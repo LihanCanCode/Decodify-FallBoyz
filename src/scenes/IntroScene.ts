@@ -72,6 +72,15 @@ const SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
     frame: frameOf('idle'),
     color: '#ff6b81',
   },
+  // Not used by the intro itself; the shared StoryLine type includes them for Level 4.
+  captive: {
+    name: CAST.captives[0],
+    sheet: SHEETS.hero,
+    frame: frameOf('idle'),
+    color: '#8fd3ff',
+    tint: 0xffe6cc,
+  },
+  squad: { name: 'Team Falcon', sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
 };
 
 export class IntroScene extends Phaser.Scene {
@@ -146,7 +155,12 @@ export class IntroScene extends Phaser.Scene {
     sfx.startEngine();
     this.cameras.main.startFollow(this.truckBody, true, 0.08, 0.08, -TRUCK_SIZE.width / 2, 0);
     this.caption(INTRO.caption);
-    await this.tween({ targets: this.truck, x: AMBUSH_X, duration: DRIVE_MS, ease: 'Sine.easeOut' });
+    await this.tween({
+      targets: this.truck,
+      x: AMBUSH_X,
+      duration: DRIVE_MS,
+      ease: 'Sine.easeOut',
+    });
   }
 
   private async ambush(): Promise<void> {
@@ -272,7 +286,10 @@ export class IntroScene extends Phaser.Scene {
     const texts = [
       this.add.text(cx, 220, 'DECODIFY', { ...style, fontSize: '64px', fontStyle: 'bold' }),
       this.add.text(cx, 290, INTRO.titleCard, { ...style, fontSize: '22px', color: '#ffd166' }),
-      this.add.text(cx, 330, 'Rescue all four. Leave no one behind.', { ...style, fontSize: '18px' }),
+      this.add.text(cx, 330, 'Rescue all four. Leave no one behind.', {
+        ...style,
+        fontSize: '18px',
+      }),
     ];
     // The camera is faded out, so draw the card on a fresh, un-faded camera.
     this.cameras.main.resetFX();
@@ -282,7 +299,11 @@ export class IntroScene extends Phaser.Scene {
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(DEPTH.overlay + 5);
-    for (const t of texts) t.setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.overlay + 6).setAlpha(0);
+    for (const t of texts)
+      t.setOrigin(0.5)
+        .setScrollFactor(0)
+        .setDepth(DEPTH.overlay + 6)
+        .setAlpha(0);
 
     await this.tween({ targets: texts, alpha: 1, duration: 900 });
     await this.wait(1800);
@@ -457,7 +478,11 @@ export class IntroScene extends Phaser.Scene {
     return this.tween({ targets: sprite, x, duration, ease: 'Linear' });
   }
 
-  private async drag(enemy: Phaser.GameObjects.Sprite, captive: Phaser.GameObjects.Sprite, exitX: number): Promise<void> {
+  private async drag(
+    enemy: Phaser.GameObjects.Sprite,
+    captive: Phaser.GameObjects.Sprite,
+    exitX: number,
+  ): Promise<void> {
     enemy.setFlipX(false).play(animKey(SHEETS.enemy, 'run'));
     enemy.anims.timeScale = 0.6;
     captive.setFlipX(true);
@@ -511,4 +536,3 @@ export class IntroScene extends Phaser.Scene {
     else this.scene.start(SCENES.LEVEL_SELECT);
   }
 }
-
