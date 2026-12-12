@@ -36,7 +36,7 @@ export class Sandbags extends Phaser.GameObjects.Image {
 }
 
 /**
- * The Kukichin Bahini landing zone the gunship flies from: a concrete helipad
+ * The Kalnaag Bahini landing zone the gunship flies from: a concrete helipad
  * with hazard edging and landing lights, a sign, a radio mast, a flag, a
  * windsock, a camo-net supply tent and fuel drums. Pure scenery: the cover
  * is the separate Sandbags object.

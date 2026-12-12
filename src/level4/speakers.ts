@@ -7,7 +7,7 @@ export const LAST_CAPTIVE = 3;
 
 export const L4_SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
   hero: { name: CAST.hero, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
-  // Jessan, as he looks in the intro (the unarmed sheet).
+  // Hamidur, as he looks in the intro (the unarmed sheet).
   fallen: {
     name: CAST.fallen,
     sheet: SHEETS.friendGreen,

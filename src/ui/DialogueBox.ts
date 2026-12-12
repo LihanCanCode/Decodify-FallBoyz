@@ -194,6 +194,17 @@ export class DialogueBox {
   private showPortrait(speaker: Speaker): void {
     const PORTRAIT = this.pic;
     const face = faceFor(speaker.name);
+    const photo = face && `face-photo-${face}`;
+    if (photo && this.scene.textures.exists(photo)) {
+      this.portrait
+        .setTexture(photo)
+        .setCrop()
+        .clearTint()
+        .setOrigin(0, 0)
+        .setDisplaySize(PORTRAIT.size, PORTRAIT.size)
+        .setPosition(PORTRAIT.x, PORTRAIT.y);
+      return;
+    }
     if (face && ensureFaceCard(this.scene, face)) {
       this.portrait
         .setTexture(faceTextureKey(face))

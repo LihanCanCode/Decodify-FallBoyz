@@ -7,7 +7,7 @@ import type { Speaker } from '@/ui/DialogueBox';
  * the cast there renames it here too.
  *
  * Labib was freed in Level 1 and brought the intel that leads here; Jehad
- * is held in a cage behind the Kukichin Bahini outpost.
+ * is held in a cage behind the Kalnaag Bahini outpost.
  */
 export const ALLY = CAST.captives[0];
 export const CAPTIVE = CAST.captives[1];

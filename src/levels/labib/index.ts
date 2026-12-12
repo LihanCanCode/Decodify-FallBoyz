@@ -1,4 +1,5 @@
 import { DEPTH, GAME } from '@/config/game';
+import { wearGear } from '@/core/squadSheets';
 import { SHEETS, frameOf } from '@/content/characters';
 import { CAPTIVE_TINTS } from '@/content/story';
 import { RESCUED_HERE } from './story';
@@ -12,7 +13,7 @@ import { CipherTerminal, Gate, IntelPage, Overhang, type GateKind } from './prop
 import { labibWorld, type Checkpoint } from './world';
 
 /**
- * Level "Labib" (story level 3): rescued friend at your side, a Kukichin Bahini
+ * Level "Labib" (story level 3): rescued friend at your side, a Kalnaag Bahini
  * gunship, four intel pages and a cipher vault whose password is DECODIFY.
  *
  * Importing this module registers the level's object types (done from
@@ -98,6 +99,7 @@ registerEntity('labib.captive', (scene, spec) => {
     .setFlipX(true)
     .setTint(CAPTIVE_TINTS[2])
     .setDepth(DEPTH.tiles - 1);
+  wearGear(sprite, 2);
   const label = scene.add
     .text(spec.x, spec.y + TILE / 2 + 4, RESCUED_HERE, {
       fontFamily: GAME.FONT,

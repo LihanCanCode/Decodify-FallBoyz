@@ -37,7 +37,7 @@ export interface GunshipArena {
 }
 
 /**
- * Kukichin Bahini gunship boss.
+ * Kalnaag Bahini gunship boss.
  *
  * Loop: a high pass across the whole landing zone dropping bombs (the time
  * to shoot it diagonally), then, if it ended up far from the hero, drop low

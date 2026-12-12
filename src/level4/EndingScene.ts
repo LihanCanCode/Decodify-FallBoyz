@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
+import { wearGear } from '@/core/squadSheets';
 import { animKey, frameOf, SHEETS, type SheetKey } from '@/content/characters';
 import { CAPTIVE_TINTS, CAST, INTRO, LEVEL4 } from '@/content/story';
 import { L4_SCENES } from '@/level4/constants';
@@ -49,7 +50,7 @@ const SQUAD: { sheet: SheetKey; tint: number }[] = [
 
 /**
  * The ending: the last hour of the night. The squad climbs to the ridge where
- * Jessan rests, and the sun comes up the moment they reach him. Then mission
+ * Hamidur rests, and the sun comes up the moment they reach him. Then mission
  * stats and credits. ESC skips ahead; at the end it returns to level select.
  */
 export class EndingScene extends Phaser.Scene {
@@ -116,6 +117,7 @@ export class EndingScene extends Phaser.Scene {
       const sprite = this.add
         .sprite(x, groundY(x) - FEET_OFFSET, def.sheet, frameOf('idle'))
         .setDepth(DEPTH.player - i);
+      if (i > 0) wearGear(sprite, i - 1);
       const walker = { sprite, sheet: def.sheet, tint: def.tint };
       this.tintWalker(walker, 0);
       return walker;

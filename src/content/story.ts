@@ -5,10 +5,10 @@
 
 export const CAST = {
   hero: 'Lihan',
-  fallen: 'Jessan',
+  fallen: 'Hamidur',
   /** Captured in the ambush; one is rescued per level. */
   captives: ['Labib', 'Jehad', 'Multazam', 'Neel'],
-  enemyFaction: 'Kukichin Bahini',
+  enemyFaction: 'Kalnaag Bahini',
 } as const;
 
 /** The squad's name: on the truck in the intro and in every squad line. */
@@ -39,7 +39,7 @@ export const INTRO = {
 /* ------------------------------------------------------------ level 4 */
 
 /** The final boss. Change the name here and every scene follows. */
-export const BOSS_NAME = 'Kukichin Commandar';
+export const BOSS_NAME = 'Kalnaag Commander';
 
 /** Same tints the captives wear in the intro, in CAST.captives order. */
 export const CAPTIVE_TINTS = [0xffe6cc, 0xd9e8ff, 0xe3ffd6, 0xffd9e2] as const;

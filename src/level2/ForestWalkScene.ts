@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
+import { wearGear } from '@/core/squadSheets';
 import { animKey, SHEETS } from '@/content/characters';
 import { createBackground } from '@/core/background';
 import { CANOPY_FRAMES, JUNGLE_TEX } from '@/core/jungleTextures';
@@ -89,6 +90,7 @@ export class ForestWalkScene extends Phaser.Scene {
       .setTint(TINT.ally)
       .setDepth(DEPTH.player - 1)
       .play({ key: animKey(SHEETS.heroUnarmed, 'idle'), startFrame: 2 });
+    wearGear(this.ally, 0);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_W, GAME.HEIGHT);

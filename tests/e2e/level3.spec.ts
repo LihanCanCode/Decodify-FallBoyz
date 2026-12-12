@@ -103,7 +103,7 @@ test('level 3: the hero stands on the ground while the opening dialogue plays', 
   expect(errors).toEqual([]);
 });
 
-test('level 3: shooting a Kukichin fighter does not stop the game', async ({ page }) => {
+test('level 3: shooting a Kalnaag fighter does not stop the game', async ({ page }) => {
   const errors = collectErrors(page);
   await startLevel3(page);
   await finishDialogue(page);

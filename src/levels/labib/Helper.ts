@@ -1,3 +1,4 @@
+import { wearGear } from '@/core/squadSheets';
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import { bus } from '@/core/EventBus';
@@ -73,6 +74,7 @@ export class Helper extends Phaser.Physics.Arcade.Sprite {
   constructor(scene: GameScene, x: number, y: number) {
     super(scene, x, y, HELPER_SHEET, helperFrame('idle'));
     this.setTint(HELPER_TINT);
+    wearGear(this, 1);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(DEPTH.player - 1);

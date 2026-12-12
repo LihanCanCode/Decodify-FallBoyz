@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
+import { wearGear } from '@/core/squadSheets';
 import { animKey, frameOf, lastFrameOf, SHEETS, type SoldierAnim } from '@/content/characters';
 import { bus } from '@/core/EventBus';
 import { getLevel, nextLevel } from '@/levels/worlds';
@@ -74,7 +75,7 @@ const ZONE = { minDeg: -10, maxDeg: 85, dA: 1, dP: 0.02 } as const;
  * Level 2: artillery duel across a ridge.
  *
  * Pull back from the cannon like a slingshot, a white arc previews the
- * flight, release fires. The Kukichin Bahini outpost answers on a timer. Shells
+ * flight, release fires. The Kalnaag Bahini outpost answers on a timer. Shells
  * dig craters into the mountain. Silence the outpost to free the captive;
  * lose your battery and you retry.
  *
@@ -307,6 +308,8 @@ export class SiegeScene extends Phaser.Scene {
       depth: DEPTH.enemies - 2,
     });
     this.captive.anims.timeScale = 0.5;
+    wearGear(this.ally, 0);
+    wearGear(this.captive, 1);
     this.cage = this.add
       .image(CAST_SPOTS.captive.x, CAST_SPOTS.captive.y + 3, L2_TEX.cage)
       .setOrigin(0.5, 1)
@@ -322,7 +325,7 @@ export class SiegeScene extends Phaser.Scene {
       },
     });
 
-    // Kukichin Bahini troopers. They fall one by one as the outpost breaks.
+    // Kalnaag Bahini troopers. They fall one by one as the outpost breaks.
     const [lookoutAt, guardAt, gunnerAt] = SIEGE.trooperDeathsAt;
     const spots: Array<[Vec, number, number]> = [
       [CAST_SPOTS.lookout, lookoutAt, LAYOUT.enemy.baseY - 4],

@@ -4,7 +4,8 @@ import { TUNING } from '@/config/physics';
 import { COMBAT_TEX } from '@/core/combatTextures';
 import { SHEETS, animKey, frameOf } from '@/content/characters';
 import { SOLDIER_FRAME, fitSoldier, tileFloor } from '@/entities/soldierBody';
-import { captiveTint } from '@/content/story';
+import { CAST, captiveTint } from '@/content/story';
+import { wearGear } from '@/core/squadSheets';
 import type { GameScene } from '@/scenes/GameScene';
 
 /** How far behind the hero the friend likes to keep, in px. */
@@ -38,6 +39,7 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     this.setDepth(DEPTH.npcs).setFlipX(true);
     if (this.squadTint !== undefined) this.setTint(this.squadTint);
+    wearGear(this, (CAST.captives as readonly string[]).indexOf(name));
     this.rope = scene.add.image(x, this.y + 6, COMBAT_TEX.rope).setDepth(DEPTH.npcs + 1);
   }
 

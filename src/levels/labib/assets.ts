@@ -126,7 +126,7 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
 export const GUNSHIP_SIZE = { width: 168, height: 72 } as const;
 
 export function createLabibTextures(scene: Phaser.Scene): void {
-  // Kukichin Bahini gunship, nose facing LEFT. Flip X to face right.
+  // Kalnaag Bahini gunship, nose facing LEFT. Flip X to face right.
   canvas(scene, LABIB_TEX.gunship, GUNSHIP_SIZE.width, GUNSHIP_SIZE.height, (ctx) => {
     const olive = '#3d4a2b';
     const dark = '#262e1b';
@@ -177,7 +177,7 @@ export function createLabibTextures(scene: Phaser.Scene): void {
     ctx.strokeStyle = dark;
     ctx.lineWidth = 2;
     ctx.stroke();
-    // Kukichin Bahini band and emblem
+    // Kalnaag Bahini band and emblem
     ctx.fillStyle = '#b3262f';
     ctx.fillRect(58, 27, 34, 11);
     ctx.strokeStyle = '#ffd166';
@@ -348,7 +348,7 @@ export function createLabibTextures(scene: Phaser.Scene): void {
 
 /* ------------------------------------------------- landing zone art */
 
-/** Kukichin Bahini landing zone: helipad, cover and camp props. */
+/** Kalnaag Bahini landing zone: helipad, cover and camp props. */
 function createLandingZoneTextures(scene: Phaser.Scene): void {
   // Sandbag wall, two courses high: chest-high cover.
   canvas(scene, LABIB_TEX.sandbags, SANDBAG_SIZE.width, SANDBAG_SIZE.height, (ctx) => {

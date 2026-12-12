@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
+import { wearGear } from '@/core/squadSheets';
 import { animKey, frameOf, SHEETS, type SheetKey } from '@/content/characters';
 import { BOSS_NAME, CAPTIVE_TINTS, FINAL_CODE, LEVEL4 } from '@/content/story';
 import { TEX } from '@/core/textures';
@@ -96,6 +97,7 @@ export class Finale {
       .setTint(CAPTIVE_TINTS[LAST_CAPTIVE])
       .setFlipX(true)
       .setDepth(DEPTH.npcs - 1);
+    wearGear(this.captive, LAST_CAPTIVE);
     this.bars = s.add.image(cageX, feetY, L4_TEX.cageBars).setOrigin(0.5, 1).setDepth(DEPTH.npcs);
     this.bomb = s.add.image(cageX, feetY - 18, L4_TEX.timeBomb).setDepth(DEPTH.npcs + 1);
     s.tweens.add({ targets: this.bomb, alpha: 0.55, duration: 380, yoyo: true, repeat: -1 });
@@ -215,6 +217,7 @@ export class Finale {
         .sprite(startX - i * 50, this.feetY - FEET_OFFSET, def.sheet, frameOf('run'))
         .setDepth(DEPTH.npcs);
       if (def.tint !== undefined) sprite.setTint(def.tint);
+      wearGear(sprite, i);
       mates.push({ sprite, sheet: def.sheet, role: def.role, nextShot: 0 });
       arrivals.push(
         this.walk(sprite, this.cageX - 150 - i * 52, def.sheet).then(() =>

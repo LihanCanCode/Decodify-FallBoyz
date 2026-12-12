@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
+import { wearGear } from '@/core/squadSheets';
 import { animKey, frameOf, lastFrameOf, SHEETS, type SheetKey } from '@/content/characters';
 import { CAPTIVE_TINTS, CAST, INTRO, TEAM_NAME, type StoryLine } from '@/content/story';
 import { createBackground } from '@/core/background';
@@ -356,7 +357,10 @@ export class IntroScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setFlipX(i % 2 === 1)
         .setDepth(DEPTH.player);
-      if (tint !== null) sprite.setTint(tint);
+      if (tint !== null) {
+        sprite.setTint(tint);
+        wearGear(sprite, (CAPTIVE_TINTS as readonly number[]).indexOf(tint));
+      }
       this.soldiers.push({ sprite, seat: SEATS[i], landing, role, sheet });
     });
   }

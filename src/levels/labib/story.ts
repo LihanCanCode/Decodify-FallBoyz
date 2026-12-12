@@ -8,7 +8,7 @@ import { encode } from './cipher';
  * Where we are in the story: the prologue ambush took four captives, one
  * rescued per level (Level 1 Labib, Level 2 Jehad, Level 3 Multazam, Level 4
  * Neel). Jehad, freed at the end of Level 2, starts this level with Lihan.
- * Lihan shoots down a Kukichin Bahini gunship, recovers four torn intel pages that
+ * Lihan shoots down a Kalnaag Bahini gunship, recovers four torn intel pages that
  * explain the cipher on the vault, and frees Multazam from it. The vault code is
  * the same FINAL_CODE that Level 4's lock asks for.
  */
@@ -22,7 +22,7 @@ export const LAST_CAPTIVE = CAST.captives[3];
 
 /** The vault password. The player has to decode it from CIPHER_TEXT. */
 export const ANSWER = FINAL_CODE;
-/** Caesar wheel shift Kukichin Bahini uses. */
+/** Caesar wheel shift Kalnaag Bahini uses. */
 export const CIPHER_SHIFT = 3;
 /** What is painted on the vault door and shown on the terminal: GHFRGLIB. */
 export const CIPHER_TEXT = encode(ANSWER, CIPHER_SHIFT);

@@ -15,6 +15,7 @@ import { buildMainMenu } from '@/menu/MainMenu';
 import { INTRO } from '@/content/story';
 import { preloadKnifer, registerKniferAnimations } from '@/content/knifer';
 import soldierKnife from '@/content/soldier-knife.json';
+import { bakeSquadGear } from '@/core/squadSheets';
 import { preloadLabib, registerLabib } from '@/levels/labib/assets';
 
 /**
@@ -74,7 +75,7 @@ export class PreloadScene extends Phaser.Scene {
       frameHeight: soldierKnife.frameHeight,
     });
 
-    // The Kukichin Bahini knife fighter, built by the same script.
+    // The Kalnaag Bahini knife fighter, built by the same script.
     preloadKnifer(this);
 
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
@@ -134,6 +135,7 @@ export class PreloadScene extends Phaser.Scene {
     // Animations are registered *after* preload, so a custom hero sheet is
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
+    bakeSquadGear(this);
     registerAnimations(this, KNIFE_SPEC);
     registerAnimations(this, RIFLE_SPEC);
     registerSoldierAnimations(this);

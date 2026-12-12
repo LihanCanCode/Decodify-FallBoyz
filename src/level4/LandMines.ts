@@ -8,7 +8,7 @@ import { sfx } from '@/systems/Sfx';
 /**
  * Pressure mines for the final stage. Same mine as Level 1, but this stage has
  * a health bar: a blast costs a big chunk of health instead of a life. The
- * hero and the Kukichin soldiers both set them off.
+ * hero and the Kalnaag soldiers both set them off.
  */
 
 /** How close (px) feet must come to the plate to press it. */

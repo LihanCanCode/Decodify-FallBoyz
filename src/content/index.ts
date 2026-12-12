@@ -61,7 +61,7 @@ registerEntity('npc.keeper', (scene, spec) => {
 
 /* ------------------------------------------------------ jungle combat */
 
-// Kukichin Bahini soldiers (painted enemy sheet): melee brawler and ridge gunner.
+// Kalnaag Bahini soldiers (painted enemy sheet): melee brawler and ridge gunner.
 registerEntity('enemy.brawler', (scene, spec) => new Brawler(scene, spec.x, spec.y));
 registerEntity('enemy.gunner', (scene, spec) => new Gunner(scene, spec.x, spec.y));
 
