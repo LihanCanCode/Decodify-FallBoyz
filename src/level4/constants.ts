@@ -27,6 +27,8 @@ export const HURT = {
   bossTouch: 12,
   bombTimer: 40,
   bossSlash: 22,
+  /** A pressure mine underfoot. */
+  mine: 45,
 } as const;
 
 export const BLAST = {

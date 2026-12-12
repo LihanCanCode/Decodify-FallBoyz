@@ -12,6 +12,8 @@ import { Gate } from '@/entities/combat/Gate';
 import { GrenadePickup } from '@/entities/combat/GrenadePickup';
 import { KnifePickup } from '@/entities/combat/KnifePickup';
 import { Mine } from '@/entities/combat/Mine';
+import { placeMineSign } from '@/core/props';
+import { tileFloor } from '@/entities/soldierBody';
 import { Trigger } from '@/entities/combat/Trigger';
 import { CAST } from '@/content/story';
 // Level "Labib" registers its own object types (labib.*).
@@ -70,6 +72,8 @@ registerEntity(
 );
 
 registerEntity('mine', (scene, spec) => Mine.fromSpec(scene, spec.x, spec.y));
+// "সাবধান! মাইন" (Careful! Mines): put one before every minefield.
+registerEntity('sign.mines', (scene, spec) => placeMineSign(scene, spec.x, tileFloor(spec.y)));
 
 // `"respawnMs": 4000` turns a pickup into a supply crate that refills.
 registerEntity(

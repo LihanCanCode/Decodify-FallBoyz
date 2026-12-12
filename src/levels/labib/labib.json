@@ -147,6 +147,26 @@
       "speed": 85
     },
     {
+      "type": "sign.mines",
+      "x": 82,
+      "y": 11
+    },
+    {
+      "type": "mine",
+      "x": 86,
+      "y": 11
+    },
+    {
+      "type": "mine",
+      "x": 89,
+      "y": 11
+    },
+    {
+      "type": "mine",
+      "x": 92,
+      "y": 11
+    },
+    {
       "type": "enemy.brawler",
       "x": 20,
       "y": 11

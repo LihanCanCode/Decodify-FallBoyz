@@ -1,0 +1,27 @@
+import type Phaser from 'phaser';
+import { DEPTH } from '@/config/game';
+
+/**
+ * Baked scenery props loaded from PNG. The minefield sign is baked by
+ * `scripts/bake-mine-sign.mjs`, so its Bangla lettering never depends on a
+ * font being installed on the player's machine.
+ */
+export const PROP_TEX = {
+  mineSign: 'prop-mine-sign',
+} as const;
+
+export function preloadProps(scene: Phaser.Scene): void {
+  scene.load.image(PROP_TEX.mineSign, 'assets/props/mine-sign.png');
+}
+
+/** "সাবধান! মাইন" (Careful! Mines) on a post, standing on `feetY`. */
+export function placeMineSign(
+  scene: Phaser.Scene,
+  x: number,
+  feetY: number,
+): Phaser.GameObjects.Image {
+  return scene.add
+    .image(x, feetY, PROP_TEX.mineSign)
+    .setOrigin(0.5, 1)
+    .setDepth(DEPTH.hazards - 1);
+}

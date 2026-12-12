@@ -126,28 +126,48 @@ function drawOneway(ctx: Ctx): void {
   ctx.fillRect(23, 14, 3, 4);
 }
 
+/** A row of sharpened bamboo stakes driven into a dug-out pit (punji stakes). */
 function drawSpike(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
-  ctx.fillStyle = '#3d4450';
-  ctx.fillRect(2, 26, 28, 5);
-  ctx.fillStyle = '#c9d1d9';
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 4; i++) {
-    const x = 2 + i * 7;
-    ctx.beginPath();
-    ctx.moveTo(x, 26);
-    ctx.lineTo(x + 3.5, 12);
-    ctx.lineTo(x + 7, 26);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+  // Pit: churned earth with a dark hollow.
+  ctx.fillStyle = '#5a3e22';
+  ctx.fillRect(0, 25, 32, 7);
+  ctx.fillStyle = '#7a5530';
+  ctx.fillRect(0, 25, 32, 1);
+  ctx.fillStyle = '#2e1f12';
+  ctx.fillRect(3, 27, 26, 3);
+  // Stakes: left x, tip y. Each is 3 px of bamboo with a cut, pale point.
+  const stakes = [
+    [2, 11],
+    [8, 15],
+    [14, 8],
+    [20, 13],
+    [26, 10],
+  ] as const;
+  for (const [x, tip] of stakes) {
+    ctx.fillStyle = '#b9a04a';
+    ctx.fillRect(x, tip + 3, 3, 26 - tip - 3);
+    ctx.fillStyle = '#d8c36e';
+    ctx.fillRect(x, tip + 3, 1, 26 - tip - 3);
+    ctx.fillStyle = '#8c7432';
+    ctx.fillRect(x + 2, tip + 3, 1, 26 - tip - 3);
+    // Nodes every few pixels.
+    ctx.fillStyle = '#6f5b24';
+    for (let y = tip + 7; y < 25; y += 6) ctx.fillRect(x, y, 3, 1);
+    // The sharpened point.
+    ctx.fillStyle = '#e6d9a2';
+    ctx.fillRect(x + 1, tip, 1, 2);
+    ctx.fillRect(x, tip + 2, 3, 1);
   }
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  for (let i = 0; i < 4; i++) {
-    const x = 2 + i * 7;
-    ctx.fillRect(x + 3, 16, 1, 8);
-  }
+  // Old blood on the tallest stake.
+  ctx.fillStyle = '#7a1a14';
+  ctx.fillRect(15, 9, 1, 2);
+  ctx.fillRect(14, 11, 2, 1);
+  // Rope lashing the stakes together.
+  ctx.fillStyle = '#8a6a3a';
+  ctx.fillRect(1, 21, 30, 1);
+  ctx.fillStyle = '#5e4524';
+  for (let x = 3; x < 30; x += 6) ctx.fillRect(x, 21, 1, 1);
 }
 
 function drawSpring(ctx: Ctx): void {

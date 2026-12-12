@@ -5,6 +5,7 @@ import { registerAnimations } from '@/core/animations';
 import { createGameTextures } from '@/core/textures';
 import { createJungleTextures } from '@/core/jungleTextures';
 import { createCombatTextures } from '@/core/combatTextures';
+import { preloadProps } from '@/core/props';
 import { KNIFE_SPEC, PLAYER_SPEC, RIFLE_SPEC } from '@/content/player';
 import { preloadSoldierSheets, registerSoldierAnimations } from '@/content/characters';
 import soldier from '@/content/soldier.json';
@@ -56,6 +57,9 @@ export class PreloadScene extends Phaser.Scene {
 
     // Level "Labib": the rescued helper's sheet (src/levels/labib/assets.ts).
     preloadLabib(this);
+
+    // Baked props: the minefield warning sign (src/core/props.ts).
+    preloadProps(this);
 
     // The soldier hero. Built from art/hero/soldier-source.png by
     // scripts/build-hero-sheet.py; frame size comes from the same script.

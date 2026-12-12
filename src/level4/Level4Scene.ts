@@ -4,6 +4,7 @@ import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { BOSS_NAME, LEVEL4 } from '@/content/story';
 import { createBackground } from '@/core/background';
+import { placeMineSign } from '@/core/props';
 import { bus } from '@/core/EventBus';
 import { createPlayer, RIFLE_SPEC } from '@/content/player';
 import type { Player } from '@/entities/Player';
@@ -14,6 +15,7 @@ import { ARENA, CHECKPOINTS, HERO, HURT, L4_SCENES } from '@/level4/constants';
 import { spawnEnemy } from '@/level4/enemies';
 import { Finale } from '@/level4/Finale';
 import { Hud4 } from '@/level4/Hud4';
+import { LandMines } from '@/level4/LandMines';
 import { slashFx } from '@/level4/Soldier';
 import { playLines } from '@/level4/speakers';
 import {
@@ -21,6 +23,8 @@ import {
   BOSS_COL,
   ENEMIES,
   GROUND_ROW,
+  MINE_SIGN_COL,
+  MINES,
   PICKUP_VALUE,
   PICKUPS,
   type PickupKind,
@@ -86,6 +90,7 @@ export class Level4Scene extends Phaser.Scene {
   private hud!: Hud4;
   private dialogue!: DialogueBox;
   private ambush!: Ambush;
+  private mines!: LandMines;
   private boss!: Boss;
   private finale!: Finale;
   private weather!: Weather;
@@ -141,6 +146,7 @@ export class Level4Scene extends Phaser.Scene {
     this.buildContext();
     this.spawnEnemies();
     this.spawnPickups();
+    this.buildMinefield();
     this.buildCheckpoints();
     this.buildOverlay();
     this.buildArena();
@@ -267,6 +273,16 @@ export class Level4Scene extends Phaser.Scene {
     const pickup = { kind, image };
     this.pickups.push(pickup);
     return pickup;
+  }
+
+  /** The warning sign and the mines past it. */
+  private buildMinefield(): void {
+    const feetY = this.feetY(GROUND_ROW);
+    placeMineSign(this, this.colX(MINE_SIGN_COL), feetY);
+    this.mines = new LandMines(
+      this.ctx,
+      MINES.map((col) => ({ x: this.colX(col), feetY })),
+    );
   }
 
   private buildCheckpoints(): void {
@@ -409,6 +425,7 @@ export class Level4Scene extends Phaser.Scene {
     this.collectPickups();
     this.updateCheckpoints();
     this.ambush.update();
+    this.mines.update(time);
     if (this.bossPhase === 'idle' && this.player.x > this.colX(ARENA_TRIGGER_COL))
       void this.startBossIntro();
 

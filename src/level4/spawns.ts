@@ -68,6 +68,10 @@ export const AMBUSH_WAVES: EnemySpawn[][] = [
   ],
 ];
 
+/** Pressure mines on the ground row, past the bamboo stakes; the sign warns first. */
+export const MINES = [129, 133, 137] as const;
+export const MINE_SIGN_COL = 126;
+
 /** Boss start column and where the arena trigger fires. */
 export const BOSS_COL = 172;
 export const ARENA_TRIGGER_COL = 151;
