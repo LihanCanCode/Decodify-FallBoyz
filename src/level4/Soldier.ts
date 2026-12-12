@@ -84,6 +84,7 @@ export abstract class Soldier extends Phaser.Physics.Arcade.Sprite implements Da
     this.hp -= amount;
     this.flash();
     if (this.hp <= 0) this.die();
+    this.ctx.onEnemyHit(this, amount, { killed: !this.alive, points: this.points });
     return true;
   }
 

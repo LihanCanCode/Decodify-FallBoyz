@@ -2,11 +2,12 @@ import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import { bus } from '@/core/EventBus';
 import { SHEETS, frameOf } from '@/content/characters';
-import { CAPTIVE_TINTS, CAST } from '@/content/story';
+import { CAPTIVE_TINTS, CAST, TEAM_NAME } from '@/content/story';
 import { WORLD_READY, type GameScene } from '@/scenes/GameScene';
 import { DAMAGE, gameState, MAX_HP, MEDKIT_HP } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { sfx } from '@/systems/Sfx';
+import { holdPhysics, releasePhysics } from '@/systems/physicsHold';
 import { DialogueBox, type Speaker } from '@/ui/DialogueBox';
 import type { TilePoint } from '@/types';
 import { HELPER_SHEET, HELPER_TINT, LABIB_TEX } from './assets';
@@ -34,7 +35,7 @@ import {
 
 const SPEAKERS: Record<LabibSpeaker, Speaker> = {
   hero: { name: CAST.hero, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
-  // Rahim: his Level 2 look (squad sheet, his tint).
+  // Jehad: his Level 2 look (squad sheet, his tint).
   helper: {
     name: HELPER_NAME,
     sheet: HELPER_SHEET,
@@ -54,7 +55,7 @@ const SPEAKERS: Record<LabibSpeaker, Speaker> = {
     frame: frameOf('idle'),
     color: '#ff6b81',
   },
-  // Sakib, freed from the vault. Same tint he wears in the intro.
+  // Multazam, freed from the vault. Same tint he wears in the intro.
   captive: {
     name: RESCUED_HERE,
     sheet: SHEETS.heroUnarmed,
@@ -62,9 +63,14 @@ const SPEAKERS: Record<LabibSpeaker, Speaker> = {
     color: '#8fd3ff',
     tint: CAPTIVE_TINTS[2],
   },
-  squad: { name: 'Team Falcon', sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
+  squad: { name: TEAM_NAME, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
 };
 
+/** Physics hold for story beats (a hit-stop may hold it at the same time). */
+const STORY_HOLD = 'story';
+/** A story beat waits this long at most for a mid-jump hero to land, ms. */
+const LAND_TIMEOUT_MS = 1500;
+const LAND_POLL_MS = 16;
 const SCORE = { intel: 250, gunshipHit: 50, gunship: 2000, vault: 1000, spareMedkit: 500 } as const;
 const TRACER_SPEED = 520;
 const BLAST_RADIUS = 50;
@@ -119,7 +125,7 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     this.heliShots = scene.physics.add.group({ allowGravity: false });
     this.bombs = scene.physics.add.group();
 
-    // Tanvir stays where the level starts him for the whole level.
+    // Labib stays where the level starts him for the whole level.
     if (this.world.helper) this.world.helper.mode = 'hold';
     this.restoreProgress();
     this.wireCollisions();
@@ -322,7 +328,10 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     // stands still and can't be hurt. Physics pauses under the dialogue too.
     scene.inCutscene = true;
     scene.player.frozen = true;
-    scene.physics.world.pause();
+    // A hero caught mid-jump lands first, so he never hangs in the air.
+    await this.landHero();
+    if (!this.ready) return;
+    holdPhysics(scene.physics.world, STORY_HOLD);
     this.dialogue ??= new DialogueBox(scene, { position: 'top' });
     for (const line of lines) {
       if (!this.ready) return;
@@ -331,10 +340,21 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     if (!this.ready) return;
     this.dialogue.hide();
     input.clearTransient();
-    scene.physics.world.resume();
+    releasePhysics(scene.physics.world, STORY_HOLD);
     scene.player.frozen = false;
     scene.inCutscene = false;
     this.cutscene = false;
+  }
+
+  /** Wait (up to LAND_TIMEOUT_MS) until the frozen hero stands on something. */
+  private async landHero(): Promise<void> {
+    // Counted in polls, not read off the clock: when a level has just
+    // started, `scene.time.now` still holds the time of the scene's last run.
+    const player = this.game.player;
+    for (let waited = 0; waited < LAND_TIMEOUT_MS; waited += LAND_POLL_MS) {
+      if (!this.ready || player.body.blocked.down) return;
+      await this.wait(LAND_POLL_MS);
+    }
   }
 
   private toast(text: string): void {
@@ -418,7 +438,7 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     }
   }
 
-  /** Half health: Rahim radios about a medkit, which tumbles out of the supply tent. */
+  /** Half health: Jehad radios about a medkit, which tumbles out of the supply tent. */
   private onGunshipSmoking(): void {
     this.toast(`${HELPER_NAME} (radio): ${SHOUTS.smoking}`);
     this.game.time.delayedCall(1600, () => {

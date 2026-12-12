@@ -15,6 +15,8 @@ import type { Mine } from '@/entities/combat/Mine';
 import type { Trigger } from '@/entities/combat/Trigger';
 import { godMode } from '@/systems/GodMode';
 import { GrenadeAim } from '@/systems/GrenadeAim';
+import { HitFeel } from '@/systems/HitFeel';
+import { levelStats, rankFor } from '@/systems/levelRank';
 import { sfx } from '@/systems/Sfx';
 import type { Coin } from '@/entities/Coin';
 import type { Enemy } from '@/entities/Enemy';
@@ -84,6 +86,7 @@ export class GameScene extends Phaser.Scene {
   levelDef!: LevelDef;
   /** True while a cutscene runs: enemies hold, R does not restart. */
   inCutscene = false;
+  private hitFeel!: HitFeel;
   /** True when this run of the scene is a restart after a death. */
   respawned = false;
   /**
@@ -129,7 +132,11 @@ export class GameScene extends Phaser.Scene {
     this.inCutscene = false;
     this.respawned = Boolean(data.respawn);
     this.shotBlockers = [];
-    if (!data.respawn) gameState.freshLevel();
+    if (!data.respawn) {
+      gameState.freshLevel();
+      levelStats.reset();
+    }
+    this.hitFeel = new HitFeel(this);
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     // every life starts at full health
@@ -226,6 +233,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     if (this.finished || this.dying) return;
+    if (!this.inCutscene) levelStats.tick(delta);
 
     this.player.update(time, delta);
     if (godMode.on) this.rememberSafeGround();
@@ -329,10 +337,14 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.groups.bullets, this.groups.enemies, (bullet, object) => {
       const enemy = object as Enemy;
-      if (!enemy.alive) return;
       const b = bullet as Phaser.Physics.Arcade.Image;
+      // one bullet, one hit (it can touch two enemies in the same step)
+      if (!enemy.alive || !b.active) return;
+      // Read the bullet's direction before destroying it: a destroyed image
+      // has no body, and an error here would stop the whole game loop.
+      const dir = Math.sign(b.body?.velocity.x ?? 0) || 1;
       b.destroy();
-      this.damageEnemy(enemy, Math.sign(b.body!.velocity.x) || 1, 1);
+      this.damageEnemy(enemy, dir, 1);
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
     });
 
@@ -362,6 +374,7 @@ export class GameScene extends Phaser.Scene {
 
   /** `angle` is radians above horizontal (0 = straight ahead; mouse aim sets it). */
   private fireBullet(x: number, y: number, dir: number, angle = 0): void {
+    levelStats.attack();
     // The muzzle sticks out past the hero: pressed up against cover or a wall
     // it would be on the other side. Check the hero-to-muzzle line first.
     const blockedAt = this.shotBlockedAt(this.player.x, y, x, y);
@@ -417,6 +430,7 @@ export class GameScene extends Phaser.Scene {
 
     if (stomping && enemy.stompable) {
       // a stomp is a heavy blow: two hits' worth
+      levelStats.attack();
       this.damageEnemy(enemy, player.direction, 2);
       player.bounce();
       sfx.stomp();
@@ -433,8 +447,17 @@ export class GameScene extends Phaser.Scene {
   /** Damage an enemy and pay out its points if that finished it. */
   private damageEnemy(enemy: Enemy, dir: number, damage: number): void {
     if (!enemy.alive) return;
+    const before = enemy.hp;
     enemy.takeHit(dir, damage);
-    if (!enemy.alive) gameState.addScore(enemy.points);
+    const dealt = Math.max(0, before - Math.max(0, enemy.hp));
+    if (dealt <= 0) return;
+    levelStats.hit();
+    const killed = !enemy.alive;
+    if (killed) gameState.addScore(enemy.points);
+    this.hitFeel.enemyHit(enemy.x, (enemy.body?.top ?? enemy.y) - 6, dealt, {
+      killed,
+      points: killed ? enemy.points : 0,
+    });
   }
 
   /** One hit on the hero (bullet, strike, touch). Drains health; an empty bar costs a life. */
@@ -444,6 +467,9 @@ export class GameScene extends Phaser.Scene {
     if (!player.hurt(fromX, this.time.now)) return;
     this.burst(player.x, player.y, 0xff6b6b, 5);
     if (godMode.on) return; // knocked back, but no health lost
+    const lost = Math.min(damage, gameState.hp);
+    levelStats.hurt(lost);
+    this.hitFeel.heroHit(player.x, player.body.top - 6, lost);
     if (!gameState.damage(damage)) this.killPlayer();
   }
 
@@ -459,6 +485,7 @@ export class GameScene extends Phaser.Scene {
   private strike(dir: number): void {
     const player = this.player;
     const { reach: range, damage } = player.spec.weapon;
+    levelStats.attack();
     const left = dir > 0 ? player.x : player.x - range;
     const reach = new Phaser.Geom.Rectangle(left, player.body.top, range, player.body.height);
 
@@ -497,9 +524,11 @@ export class GameScene extends Phaser.Scene {
 
   /**
    * A knife fighter went down. The first one drops his knife for the hero,
-   * unless he already has one (or one is already lying around).
+   * unless he already has one (or one is already lying around), or carries a
+   * rifle (picking up the knife would swap the rifle out).
    */
   onKniferDown(x: number, feetY: number): void {
+    if (this.player.loadout === 'rifle') return;
     if (gameState.flags.has(HAS_KNIFE) || this.knifeDropped) return;
     this.knifeDropped = true;
     // he may have died at a ledge or over a pit: put the knife on real ground
@@ -550,6 +579,8 @@ export class GameScene extends Phaser.Scene {
    * dies; the hero dies too when `hurtsHero` (mines yes, his own grenades no).
    */
   explode(x: number, y: number, radius: number, hurtsHero: boolean): void {
+    // the hero's own grenade is an attack; a mine is not
+    if (!hurtsHero) levelStats.attack();
     sfx.explosion(0.9);
     this.cameras.main.shake(260, 0.014);
 
@@ -611,6 +642,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.dying = true;
+    levelStats.died();
     this.aim?.cancel();
 
     this.player.kill();
@@ -703,6 +735,7 @@ export class GameScene extends Phaser.Scene {
       coins: gameState.coins,
       score: gameState.score,
       lives: outcome === 'gameover' ? 0 : gameState.lives,
+      ...(outcome === 'complete' && { rank: rankFor(this.levelDef.id, levelStats.snapshot()) }),
     };
 
     this.scene.stop(SCENES.HUD);

@@ -1,16 +1,20 @@
 import Phaser from 'phaser';
 import { SHEETS } from '@/content/characters';
 import { CAPTIVE_TINTS } from '@/content/story';
+import { BD_FLAG, paintBangladeshFlag } from '@/core/bangladeshFlag';
 
 /**
  * Art for level "Labib".
  *
- * - The helper is Rahim, so he wears the look he has in Level 2 and Level 4:
+ * - The helper is Jehad, so he wears the look he has in Level 2 and Level 4:
  *   the squad's painted rifle sheet (`SHEETS.hero`) in his captive tint. That
  *   sheet has every row he needs, including the crawl.
  * - Everything else (gunship, intel pages, terminal, gates) is drawn here on a
  *   canvas at boot, like the rest of the game's generated art.
  */
+
+/** Length of the landing-zone flag, px (its height follows the 10:6 ratio). */
+const LZ_FLAG_LENGTH = 45;
 
 export const LABIB_TEX = {
   gunship: 'labib-gunship',
@@ -34,7 +38,7 @@ export const LABIB_TEX = {
   lamp: 'labib-lamp',
 } as const;
 
-/** Rahim's sheet and tint, the same as in Level 2's cage and Level 4's finale. */
+/** Jehad's sheet and tint, the same as in Level 2's cage and Level 4's finale. */
 export const HELPER_SHEET = SHEETS.hero;
 export const HELPER_TINT = CAPTIVE_TINTS[1];
 
@@ -460,21 +464,10 @@ function createLandingZoneTextures(scene: Phaser.Scene): void {
     ctx.fillRect(2, 60, 26, 3);
   });
 
-  // Kukichin Bahini flag: red with a yellow snake.
-  canvas(scene, LABIB_TEX.flag, 44, 28, (ctx) => {
-    ctx.fillStyle = '#b3262f';
-    ctx.fillRect(0, 0, 44, 28);
-    ctx.fillStyle = '#1a1a1a';
-    ctx.fillRect(0, 0, 44, 4);
-    ctx.fillRect(0, 24, 44, 4);
-    ctx.strokeStyle = '#ffd166';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(8, 20);
-    ctx.bezierCurveTo(14, 6, 22, 24, 28, 12);
-    ctx.bezierCurveTo(31, 7, 37, 8, 36, 13);
-    ctx.stroke();
-  });
+  // The flag of Bangladesh, the same one flown in every level.
+  canvas(scene, LABIB_TEX.flag, LZ_FLAG_LENGTH, BD_FLAG.heightFor(LZ_FLAG_LENGTH), (ctx) =>
+    paintBangladeshFlag(ctx, 0, 0, LZ_FLAG_LENGTH, BD_FLAG.heightFor(LZ_FLAG_LENGTH)),
+  );
 
   canvas(scene, LABIB_TEX.windsock, 42, 16, (ctx) => {
     for (let i = 0; i < 4; i++) {

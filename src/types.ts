@@ -5,6 +5,8 @@
  * why the level validator and the unit tests can use it in plain Node.
  */
 
+import type { RankReport } from '@/systems/levelRank';
+
 /** The kinds of tile the level loader understands. */
 export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring';
 
@@ -152,4 +154,6 @@ export interface RunResult {
   stats?: string[];
   /** Scene that "retry" restarts, when it is not the level's first scene. */
   retryScene?: string;
+  /** How the level was played (cleared levels only); shown as a stamped rank. */
+  rank?: RankReport;
 }

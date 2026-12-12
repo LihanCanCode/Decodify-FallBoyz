@@ -1,10 +1,15 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { faceFor } from '@/content/faces';
 import { bus } from '@/core/EventBus';
 import { sfx } from '@/systems/Sfx';
+import { ensureFaceCard, FACE_CARD_SIZE, faceTextureKey } from '@/ui/faceCards';
 
 /**
  * Story dialogue box: portrait, name, typewriter text.
+ *
+ * The portrait is the speaker's painted face card (`content/faces.ts`), found by
+ * name; a speaker without one shows a crop of its sprite sheet instead.
  *
  *   const box = new DialogueBox(scene);
  *   await box.say(speaker, 'Hello.');   // resolves when the player advances
@@ -188,6 +193,17 @@ export class DialogueBox {
 
   private showPortrait(speaker: Speaker): void {
     const PORTRAIT = this.pic;
+    const face = faceFor(speaker.name);
+    if (face && ensureFaceCard(this.scene, face)) {
+      this.portrait
+        .setTexture(faceTextureKey(face))
+        .setCrop()
+        .clearTint()
+        .setOrigin(0, 0)
+        .setScale(PORTRAIT.size / FACE_CARD_SIZE)
+        .setPosition(PORTRAIT.x, PORTRAIT.y);
+      return;
+    }
     const crop = speaker.crop ?? HEAD_CROP;
     // A larger crop is scaled down so the head fills the same square.
     const s = (PORTRAIT_SCALE * HEAD_CROP.w) / crop.w;

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { resolveTheme } from '@/config/theme';
 import { animKey, frameOf, lastFrameOf, SHEETS, type SheetKey } from '@/content/characters';
-import { CAPTIVE_TINTS, CAST, INTRO, type StoryLine } from '@/content/story';
+import { CAPTIVE_TINTS, CAST, INTRO, TEAM_NAME, type StoryLine } from '@/content/story';
 import { createBackground } from '@/core/background';
 import {
   createIntroTextures,
@@ -81,7 +81,7 @@ const SPEAKERS: Record<StoryLine['speaker'], Speaker> = {
     color: '#8fd3ff',
     tint: CAPTIVE_TINTS[0],
   },
-  squad: { name: 'Team Falcon', sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
+  squad: { name: TEAM_NAME, sheet: SHEETS.hero, frame: frameOf('idle'), color: '#9be07a' },
 };
 
 export class IntroScene extends Phaser.Scene {

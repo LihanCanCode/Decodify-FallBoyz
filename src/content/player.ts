@@ -184,7 +184,7 @@ const rbox = (width: number, height: number): BodyBox => ({
 });
 
 /**
- * The hero from Level 2 on: Team Falcon green with his rifle, the same sheet
+ * The hero from Level 2 on: Team FallBoyz green with his rifle, the same sheet
  * the squad wears in every cutscene (public/assets/sprites/hero.png, from
  * images/hero.png). F shoots.
  */

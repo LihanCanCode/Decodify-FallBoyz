@@ -54,7 +54,7 @@ interface Mate {
 
 /**
  * The three captives rescued in Levels 1-3, dressed as in their own levels:
- * Tanvir and Sakib with rifles, Rahim with the grenade launcher he got back in Level 2.
+ * Labib and Multazam with rifles, Jehad with the grenade launcher he got back in Level 2.
  */
 const SQUAD: { sheet: SheetKey; tint?: number; role: Role }[] = [
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[0], role: 'rifle' },
@@ -90,7 +90,7 @@ export class Finale {
       .image(cageX, feetY, L4_TEX.cageBack)
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.npcs - 2);
-    // Nabil, hands empty, crouched in the corner of the cage.
+    // Neel, hands empty, crouched in the corner of the cage.
     this.captive = s.add
       .sprite(cageX, feetY - FEET_OFFSET, SHEETS.heroUnarmed, frameOf('crouchShoot', 0))
       .setTint(CAPTIVE_TINTS[LAST_CAPTIVE])
@@ -189,7 +189,7 @@ export class Finale {
     this.idle(this.captive, SHEETS.heroUnarmed, -1);
   }
 
-  /** The hero tosses Nabil a bandolier of grenades. */
+  /** The hero tosses Neel a bandolier of grenades. */
   private async handGrenades(): Promise<void> {
     const hero = this.player();
     const nade = this.scene.add
@@ -397,7 +397,7 @@ export class Finale {
     sfx.shot();
   }
 
-  /** A grenadier lobs one over: Rahim fires his launcher, Nabil throws by hand (punch row). */
+  /** A grenadier lobs one over: Jehad fires his launcher, Neel throws by hand (punch row). */
   private squadGrenade(m: Mate): void {
     const { boss, ctx } = this.host;
     const { sprite } = m;

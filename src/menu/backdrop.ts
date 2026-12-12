@@ -169,7 +169,7 @@ export function createMenuBackdrop(
     .setTint(p0.ground)
     .setDepth(bg + 8);
 
-  // The squad heading home, in silhouette: Arif leads, the rescued follow.
+  // The squad heading home, in silhouette: Lihan leads, the rescued follow.
   const squad: Phaser.GameObjects.Sprite[] = [];
   for (let i = 0; i < 5; i++) {
     const s = scene.add

@@ -60,7 +60,7 @@
     {"type": "pickup.grenade", "x": 77, "y": 8, "respawnMs": 4000},
     {"type": "trigger", "x": 82, "y": 5, "w": 1, "h": 9, "event": "ridge", "unlessFlag": "gunner-down"},
     {"type": "enemy.gunner", "x": 100, "y": 3, "id": "gunner", "unlessFlag": "gunner-down"},
-    {"type": "captive", "x": 103, "y": 3, "id": "captive", "name": "Tanvir", "unlessFlag": "gunner-down"},
+    {"type": "captive", "x": 103, "y": 3, "id": "captive", "name": "Labib", "unlessFlag": "gunner-down"},
     {"type": "gate", "x": 98, "y": 8, "id": "gate", "unlessFlag": "gunner-down"},
     {"type": "enemy.brawler", "x": 111, "y": 8},
     {"type": "coin", "x": 74, "y": 6},

@@ -4,7 +4,7 @@ import { TUNING } from '@/config/physics';
 import { input } from '@/systems/InputManager';
 import { sfx } from '@/systems/Sfx';
 import { approach } from '@/utils/math';
-import type { PlayerSpec, Pose } from '@/content/player';
+import type { BodyBox, PlayerSpec, Pose } from '@/content/player';
 
 export const PLAYER_ANIM = {
   idle: 'player-idle',
@@ -47,6 +47,32 @@ const GUN_REACH = 26;
 const AIM_LIMIT = { up: 1.45, down: -1.2, proneUp: 0.25, proneDown: -0.25 } as const;
 /** The body leans into the aim by this fraction of the aim angle. */
 const AIM_LEAN = 0.18;
+/** Overlap (px) a pose change may make with a wall; physics pushes this much back out. */
+const POSE_SLOP = 2;
+
+type SolidBody = Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody;
+
+/** The physics bodies inside a collider's object: a sprite, a group or an array of them. */
+function collectBodies(object: unknown, into: SolidBody[]): void {
+  if (Array.isArray(object)) {
+    for (const item of object) collectBodies(item, into);
+    return;
+  }
+  if (object instanceof Phaser.GameObjects.Group) {
+    for (const child of object.getChildren()) collectBodies(child, into);
+    return;
+  }
+  const body = (object as { body?: unknown } | null)?.body;
+  if (body instanceof Phaser.Physics.Arcade.Body || body instanceof Phaser.Physics.Arcade.StaticBody) {
+    into.push(body);
+  }
+}
+
+/** One-way ledges only stop you from above: standing up under one is fine. */
+function isOneWay(body: SolidBody): boolean {
+  const c = body.checkCollision;
+  return c.none || (!c.down && !c.left && !c.right);
+}
 
 /**
  * The reference character controller.
@@ -260,13 +286,63 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   /**
    * Resize the collision box for a pose. The box grows and shrinks from the
    * feet, so changing pose never pushes the hero into the floor.
+   *
+   * A box must never open up inside something solid: Arcade physics only
+   * pushes a body out of an overlap a few px deep, so a crawl box that widens
+   * into sandbags, or a standing box that grows into a low rock, would let
+   * the hero walk straight through it. A wider box slides away from a wall it
+   * would cut into; if there is still no room, the hero keeps his pose (he
+   * stays flat under a low rock until he crawls out).
    */
   private applyPose(pose: Pose, force = false): void {
     if (pose === this.pose && !force) return;
-    this.pose = pose;
     const box = this.spec.bodies[pose];
+    if (!force) {
+      const shift = this.roomFor(box);
+      if (shift === null) return;
+      this.x += shift;
+    }
+    this.pose = pose;
     this.body.setSize(box.width, box.height, false);
     this.body.setOffset(box.offsetX, box.offsetY);
+  }
+
+  /**
+   * Horizontal nudge (px) that lets `box` fit without cutting into anything
+   * solid: 0 if it fits where it is, null if it fits nowhere nearby.
+   */
+  private roomFor(box: BodyBox): number | null {
+    const solids = this.solidBodies();
+    if (this.boxFits(box, 0, solids)) return 0;
+    const grow = Math.max(0, (box.width - this.body.width) / 2) + POSE_SLOP;
+    if (grow <= POSE_SLOP) return null;
+    for (const shift of [-grow, grow]) {
+      if (this.boxFits(box, shift, solids)) return shift;
+    }
+    return null;
+  }
+
+  private boxFits(box: BodyBox, shiftX: number, solids: SolidBody[]): boolean {
+    // Offsets are measured from the frame's top-left, which moves with the sprite.
+    const left = this.body.x - this.body.offset.x + box.offsetX + shiftX + POSE_SLOP;
+    const top = this.body.y - this.body.offset.y + box.offsetY + POSE_SLOP;
+    const right = left + box.width - POSE_SLOP * 2;
+    const bottom = top + box.height - POSE_SLOP * 2;
+    return !solids.some(
+      (b) => left < b.right && right > b.left && top < b.bottom && bottom > b.top,
+    );
+  }
+
+  /** Every enabled body the hero collides with (not overlap triggers, not one-way ledges). */
+  private solidBodies(): SolidBody[] {
+    const found: SolidBody[] = [];
+    for (const collider of this.scene.physics.world.colliders.getActive()) {
+      if (collider.overlapOnly) continue;
+      const other =
+        collider.object1 === this ? collider.object2 : collider.object2 === this ? collider.object1 : null;
+      if (other) collectBodies(other, found);
+    }
+    return found.filter((b) => b !== this.body && b.enable && !isOneWay(b));
   }
 
   override update(time: number, delta: number): void {

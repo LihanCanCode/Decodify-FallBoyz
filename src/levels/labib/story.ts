@@ -6,10 +6,10 @@ import { encode } from './cipher';
  * story can be retuned without touching any gameplay code.
  *
  * Where we are in the story: the prologue ambush took four captives, one
- * rescued per level (Level 1 Tanvir, Level 2 Rahim, Level 3 Sakib, Level 4
- * Nabil). Rahim, freed at the end of Level 2, starts this level with Arif.
- * Arif shoots down a Kukichin Bahini gunship, recovers four torn intel pages that
- * explain the cipher on the vault, and frees Sakib from it. The vault code is
+ * rescued per level (Level 1 Labib, Level 2 Jehad, Level 3 Multazam, Level 4
+ * Neel). Jehad, freed at the end of Level 2, starts this level with Lihan.
+ * Lihan shoots down a Kukichin Bahini gunship, recovers four torn intel pages that
+ * explain the cipher on the vault, and frees Multazam from it. The vault code is
  * the same FINAL_CODE that Level 4's lock asks for.
  */
 

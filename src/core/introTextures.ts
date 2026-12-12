@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { TEAM_NAME } from '@/content/story';
 
 /**
  * Canvas-painted props for the intro cutscene: a military truck with an open
@@ -50,7 +51,9 @@ function drawTruck(ctx: Ctx): void {
   ctx.fillRect(TRUCK_BED.left, TRUCK_BED.panelTop, TRUCK_BED.right - TRUCK_BED.left, 4);
   ctx.fillStyle = '#c8b46a';
   ctx.font = 'bold 13px monospace';
-  ctx.fillText('TEAM FALCON', 64, 78);
+  ctx.textAlign = 'center';
+  ctx.fillText(TEAM_NAME.toUpperCase(), (TRUCK_BED.left + TRUCK_BED.right) / 2, 78);
+  ctx.textAlign = 'left';
 
   // Roll bars over the bed.
   ctx.strokeStyle = OLIVE_DARK;

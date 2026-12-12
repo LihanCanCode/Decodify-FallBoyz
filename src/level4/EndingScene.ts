@@ -8,6 +8,7 @@ import type { EndingData } from '@/level4/Level4Scene';
 import { playLines } from '@/level4/speakers';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox } from '@/ui/DialogueBox';
+import { showRankBadge } from '@/ui/RankBadge';
 
 const FEET_OFFSET = 35;
 /** Characters' light: moonlit blue at night, white (plus a warm touch) at dawn. */
@@ -37,7 +38,7 @@ interface Walker {
   tint: number;
 }
 
-/** Arif leads; Tanvir, Rahim, Sakib and Nabil follow. */
+/** Lihan leads; Labib, Jehad, Multazam and Neel follow. */
 const SQUAD: { sheet: SheetKey; tint: number }[] = [
   { sheet: SHEETS.hero, tint: 0xffffff },
   { sheet: SHEETS.hero, tint: CAPTIVE_TINTS[0] },
@@ -48,7 +49,7 @@ const SQUAD: { sheet: SheetKey; tint: number }[] = [
 
 /**
  * The ending: the last hour of the night. The squad climbs to the ridge where
- * Rafi rests, and the sun comes up the moment they reach him. Then mission
+ * Jessan rests, and the sun comes up the moment they reach him. Then mission
  * stats and credits. ESC skips ahead; at the end it returns to level select.
  */
 export class EndingScene extends Phaser.Scene {
@@ -64,7 +65,12 @@ export class EndingScene extends Phaser.Scene {
 
   create(data: EndingData): void {
     this.ended = false;
-    this.stats = { score: data?.score ?? 0, lives: data?.lives ?? 0, timeMs: data?.timeMs ?? 0 };
+    this.stats = {
+      score: data?.score ?? 0,
+      lives: data?.lives ?? 0,
+      timeMs: data?.timeMs ?? 0,
+      rank: data?.rank,
+    };
     this.cameras.main.fadeIn(2000, 0, 0, 0);
     this.scenery = new EndingScenery(this);
     this.squad = this.spawnSquad();
@@ -195,6 +201,8 @@ export class EndingScene extends Phaser.Scene {
       `Final score        ${this.stats.score}`,
       `Lives remaining    ${this.stats.lives}`,
       `Final stage time   ${minutes}:${seconds.toString().padStart(2, '0')}`,
+      // The rank's own time line is the final stage's play time; the line above covers it.
+      ...(this.stats.rank?.lines.slice(1) ?? []),
     ];
     const stats = this.text(
       GAME.WIDTH / 2,
@@ -207,8 +215,12 @@ export class EndingScene extends Phaser.Scene {
     stats.setAlign('left');
     await this.tween({ targets: [title, sub], alpha: 1, duration: 700 });
     await this.tween({ targets: stats, alpha: 1, duration: 600 });
-    await this.wait(3200);
-    await this.tween({ targets: [title, sub, stats], alpha: 0, duration: 700 });
+    const rank = this.stats.rank;
+    const badge = rank
+      ? showRankBadge(this, GAME.WIDTH / 2 + 340, 290, rank.rank, DEPTH.overlay + 1)
+      : undefined;
+    await this.wait(rank ? 4200 : 3200);
+    await this.tween({ targets: [title, sub, stats, ...(badge ? [badge] : [])], alpha: 0, duration: 700 });
 
     const credits = this.text(
       GAME.WIDTH / 2,

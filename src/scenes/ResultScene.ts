@@ -6,7 +6,15 @@ import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { sfx } from '@/systems/Sfx';
 import { Button } from '@/ui/Button';
+import { showRankBadge } from '@/ui/RankBadge';
 import type { RunResult } from '@/types';
+
+/** Where the three blocks sit when a rank is shown. */
+const RANK_LAYOUT = {
+  statsX: GAME.WIDTH / 2 - 380,
+  playX: GAME.WIDTH / 2 - 110,
+  badgeX: GAME.WIDTH / 2 + 340,
+} as const;
 
 /** End-of-level / game-over screen. */
 export class ResultScene extends Phaser.Scene {
@@ -59,22 +67,32 @@ export class ResultScene extends Phaser.Scene {
           ]
         : [`Ammo collected    ${data.coins}`, `Score             ${data.score}`];
 
+    // With a rank: stats on the left, how it was played in the middle, the
+    // stamped rank on the right. Without one: the stats centred, as before.
+    const rank = complete ? data.rank : undefined;
+    const statStyle = {
+      fontFamily: GAME.MONO,
+      fontSize: '17px',
+      color: '#dbe7ff',
+      align: rank ? 'left' : 'center',
+      lineSpacing: 8,
+    };
     this.add
-      .text(GAME.WIDTH / 2, 236, lines.join('\n'), {
-        fontFamily: GAME.MONO,
-        fontSize: '17px',
-        color: '#dbe7ff',
-        align: 'center',
-        lineSpacing: 8,
-      })
-      .setOrigin(0.5, 0)
+      .text(rank ? RANK_LAYOUT.statsX : GAME.WIDTH / 2, 226, lines.join('\n'), statStyle)
+      .setOrigin(rank ? 0 : 0.5, 0)
       .setDepth(DEPTH.overlay);
+    if (rank) {
+      this.add
+        .text(RANK_LAYOUT.playX, 226, rank.lines.join('\n'), { ...statStyle, color: '#c8f0dc' })
+        .setDepth(DEPTH.overlay);
+      showRankBadge(this, RANK_LAYOUT.badgeX, 282, rank.rank, DEPTH.overlay + 1);
+    }
 
     if (complete && best && !data.stats) {
       this.add
         .text(
           GAME.WIDTH / 2,
-          316,
+          rank ? 340 : 316,
           `best on this level   ${best.coins} ammo  ·  ${best.score} pts`,
           {
             fontFamily: GAME.MONO,

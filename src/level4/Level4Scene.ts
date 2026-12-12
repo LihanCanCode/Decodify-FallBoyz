@@ -30,12 +30,15 @@ import type { Damageable, L4Context } from '@/level4/types';
 import { Weather } from '@/level4/Weather';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
+import { HitFeel } from '@/systems/HitFeel';
+import { levelStats, rankFor, type RankReport } from '@/systems/levelRank';
 import { input } from '@/systems/InputManager';
 import { LevelManager } from '@/systems/LevelManager';
 import { save } from '@/systems/SaveManager';
 import { godMode } from '@/systems/GodMode';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox } from '@/ui/DialogueBox';
+import { RaisableFlag } from '@/ui/RaisableFlag';
 import type { GameScene, WorldGroups } from '@/scenes/GameScene';
 import type { LevelDef, RunResult } from '@/types';
 import level4Json from '@/level4/level4.json';
@@ -50,7 +53,12 @@ export interface EndingData {
   score: number;
   lives: number;
   timeMs: number;
+  /** How the final stage was played; the ending shows it with the stats. */
+  rank?: RankReport;
 }
+
+/** Checkpoint pole art: 36x64, pole on the left, flag hoisted at x 6. */
+const POLE = { width: 36, height: 64, hoistX: 6, topY: 4, lowY: 40, flagLength: 30 } as const;
 
 const DEATH_PAUSE_MS = 1600;
 const PICKUP_RADIUS = 30;
@@ -97,7 +105,8 @@ export class Level4Scene extends Phaser.Scene {
     gameState.setGrenades(Math.min(HERO.maxGrenades, value));
   }
   private checkpoint = 0;
-  private flags: Phaser.GameObjects.Image[] = [];
+  private flags: RaisableFlag[] = [];
+  private hitFeel!: HitFeel;
   private pickups: Pickup[] = [];
   private cutscene = false;
   private dying = false;
@@ -117,8 +126,10 @@ export class Level4Scene extends Phaser.Scene {
     if (data.checkpoint === undefined) {
       run.startedAt = Date.now();
       run.bossIntroSeen = false;
+      levelStats.reset();
     }
     this.resetState();
+    this.hitFeel = new HitFeel(this);
     gameState.startLevel(this.def.id);
     input.clearTransient();
     createLevel4Textures(this);
@@ -210,11 +221,18 @@ export class Level4Scene extends Phaser.Scene {
       player: this.player,
       combat: this.combat,
       hurtHero: (amount, fromX) => this.hurtHero(amount, fromX),
+      onEnemyHit: (enemy, dealt, outcome) => {
+        levelStats.hit();
+        this.hitFeel.enemyHit(enemy.x, (enemy.body?.top ?? enemy.y) - 6, dealt, outcome);
+      },
       toast: (text) => bus.emit('toast', { text }),
       frozen: () => this.cutscene,
     };
     this.combat.wire(this.ctx);
-    this.player.onFire = (x, y, dir) => this.combat.fireHero(x, y, dir);
+    this.player.onFire = (x, y, dir) => {
+      levelStats.attack();
+      this.combat.fireHero(x, y, dir);
+    };
     this.ambush = new Ambush(this.ctx, this.walls);
   }
 
@@ -254,12 +272,22 @@ export class Level4Scene extends Phaser.Scene {
   private buildCheckpoints(): void {
     CHECKPOINTS.forEach((col, i) => {
       if (i === 0) return;
-      const flag = this.add
-        .image(this.colX(col), this.feetY(GROUND_ROW), L4_TEX.flag)
+      const x = this.colX(col);
+      const feetY = this.feetY(GROUND_ROW);
+      this.add
+        .image(x, feetY, L4_TEX.flag)
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.items - 1);
-      if (i > this.checkpoint) flag.setTint(0x777777).setAlpha(0.8);
-      this.flags.push(flag);
+      const left = x - POLE.width / 2;
+      const top = feetY - POLE.height;
+      const placement = {
+        hoistX: left + POLE.hoistX,
+        topY: top + POLE.topY,
+        lowY: top + POLE.lowY,
+        length: POLE.flagLength,
+        depth: DEPTH.items - 1,
+      };
+      this.flags.push(new RaisableFlag(this, placement, i <= this.checkpoint));
     });
   }
 
@@ -375,6 +403,7 @@ export class Level4Scene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
     if (this.cutscene) return;
 
+    levelStats.tick(this.game.loop.delta);
     this.player.update(time, this.game.loop.delta);
 
     this.collectPickups();
@@ -400,6 +429,7 @@ export class Level4Scene extends Phaser.Scene {
     }
     this.nextGrenade = time + HERO.grenadeCooldownMs;
     this.grenades -= 1;
+    levelStats.attack();
     const dir = this.player.direction;
     this.combat.throwGrenade(
       this.player.x + dir * 14,
@@ -430,6 +460,7 @@ export class Level4Scene extends Phaser.Scene {
   private slash(time: number): void {
     if (time < this.nextKnife) return;
     this.nextKnife = time + HERO.knifeCooldownMs;
+    levelStats.attack();
     const dir = this.player.direction;
     slashFx(this, this.player.x + dir * 30, this.player.y - 4, dir, 0xe8f6ff);
     sfx.blip(260);
@@ -450,7 +481,10 @@ export class Level4Scene extends Phaser.Scene {
   private hurtHero(amount: number, fromX: number): void {
     if (this.cutscene || this.dying || this.finished) return;
     if (!this.player.hurt(fromX, this.time.now)) return;
+    const before = this.hp;
     this.hp = Math.max(0, this.hp - amount);
+    levelStats.hurt(before - this.hp);
+    this.hitFeel.heroHit(this.player.x, this.player.body.top - 6, before - this.hp);
     this.cameras.main.shake(90, 0.004);
     if (this.hp <= 0 && godMode.on) {
       // God mode (dev only): the hit lands, but he never goes down.
@@ -476,6 +510,7 @@ export class Level4Scene extends Phaser.Scene {
     if (this.dying || this.finished) return;
     this.dying = true;
     this.hp = 0;
+    levelStats.died();
     this.player.kill();
     this.cameras.main.shake(160, 0.01);
     const alive = gameState.loseLife();
@@ -526,11 +561,7 @@ export class Level4Scene extends Phaser.Scene {
     const col = CHECKPOINTS[next];
     if (col === undefined || this.player.x < this.colX(col)) return;
     this.checkpoint = next;
-    const flag = this.flags[next - 1];
-    if (flag) {
-      flag.clearTint().setAlpha(1);
-      this.tweens.add({ targets: flag, scaleY: 1.15, duration: 160, yoyo: true });
-    }
+    this.flags[next - 1]?.raise();
     this.hp = Math.max(this.hp, HERO.maxHp * 0.6);
     bus.emit('toast', { text: 'Checkpoint reached.' });
     sfx.blip(784);
@@ -643,6 +674,7 @@ export class Level4Scene extends Phaser.Scene {
       score: gameState.score,
       lives: gameState.lives,
       timeMs: Date.now() - run.startedAt,
+      rank: rankFor(this.def.id, levelStats.snapshot()),
     };
     this.cameras.main.fadeOut(1400, 0, 0, 0);
     this.time.delayedCall(1500, () => {

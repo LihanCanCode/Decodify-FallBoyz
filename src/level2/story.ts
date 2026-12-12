@@ -6,7 +6,7 @@ import type { Speaker } from '@/ui/DialogueBox';
  * Level 2 story beats. Names come from `src/content/story.ts`, so renaming
  * the cast there renames it here too.
  *
- * Tanvir was freed in Level 1 and brought the intel that leads here; Rahim
+ * Labib was freed in Level 1 and brought the intel that leads here; Jehad
  * is held in a cage behind the Kukichin Bahini outpost.
  */
 export const ALLY = CAST.captives[0];

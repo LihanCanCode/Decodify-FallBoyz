@@ -4,12 +4,15 @@
  */
 
 export const CAST = {
-  hero: 'Arif',
-  fallen: 'Rafi',
+  hero: 'Lihan',
+  fallen: 'Jessan',
   /** Captured in the ambush; one is rescued per level. */
-  captives: ['Tanvir', 'Rahim', 'Sakib', 'Nabil'],
+  captives: ['Labib', 'Jehad', 'Multazam', 'Neel'],
   enemyFaction: 'Kukichin Bahini',
 } as const;
+
+/** The squad's name: on the truck in the intro and in every squad line. */
+export const TEAM_NAME = 'Team FallBoyz';
 
 export interface StoryLine {
   speaker: 'hero' | 'fallen' | 'enemy' | 'captive' | 'squad';
@@ -63,16 +66,16 @@ export const LEVEL4 = {
     { speaker: 'hero', text: 'The map from the helicopter... I know the word.' },
   ] as StoryLine[],
   freed: [
-    { speaker: 'captive', text: `You came back for me... Rafi would be proud.` },
+    { speaker: 'captive', text: `You came back for me... ${CAST.fallen} would be proud.` },
     { speaker: 'hero', text: `Every one of you is going home. That was the promise.` },
     { speaker: 'hero', text: 'Can you still fight?' },
     { speaker: 'captive', text: 'They took my rifle. Give me something to throw.' },
   ] as StoryLine[],
-  reunion: [{ speaker: 'squad', text: 'Team Falcon, all present!' }] as StoryLine[],
+  reunion: [{ speaker: 'squad', text: `${TEAM_NAME}, all present!` }] as StoryLine[],
   revival: [
     { speaker: 'enemy', text: 'You think a few bullets can end me?!' },
     { speaker: 'enemy', text: 'I will bury ALL of you in this jungle!' },
-    { speaker: 'hero', text: 'Team Falcon... together. OPEN FIRE!' },
+    { speaker: 'hero', text: `${TEAM_NAME}... together. OPEN FIRE!` },
   ] as StoryLine[],
   aftermath: [
     { speaker: 'hero', text: "It's over." },

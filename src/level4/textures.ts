@@ -122,17 +122,12 @@ function drawTimeBomb(ctx: Ctx): void {
   ctx.stroke();
 }
 
+/** Checkpoint pole. The flag of Bangladesh is raised on it (see RaisableFlag). */
 function drawFlag(ctx: Ctx): void {
   ctx.fillStyle = '#5a4a32';
   ctx.fillRect(2, 0, 4, 64);
-  ctx.fillStyle = '#2f9e5a';
-  ctx.beginPath();
-  ctx.moveTo(6, 4);
-  ctx.lineTo(34, 12);
-  ctx.lineTo(6, 22);
-  ctx.closePath();
-  ctx.fill();
-  circle(ctx, 16, 13, 4, '#d33b3b');
+  ctx.fillStyle = '#c8b46a';
+  ctx.fillRect(1, 0, 6, 3);
 }
 
 function drawPuff(ctx: Ctx): void {

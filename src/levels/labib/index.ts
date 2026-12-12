@@ -89,7 +89,7 @@ registerEntity('labib.gate', (scene, spec) => {
   return gate;
 });
 
-// The captive held in the vault (Sakib): waits behind the vault door, drawn
+// The captive held in the vault (Multazam): waits behind the vault door, drawn
 // behind it until it slides open.
 registerEntity('labib.captive', (scene, spec) => {
   const sprite = scene.add

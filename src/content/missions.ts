@@ -33,7 +33,7 @@ const FRIEND: Speaker = {
   color: '#ffd166',
   tint: CAPTIVE_TINTS[0],
 };
-/** Tanvir once he is free: on his feet, no ropes. */
+/** Labib once he is free: on his feet, no ropes. */
 const FRIEND_FREE: Speaker = { ...FRIEND, frame: frameOf('idle') };
 const SERGEANT: Speaker = {
   name: `${CAST.enemyFaction} Sergeant`,
@@ -52,9 +52,9 @@ const FLAG = {
 
 /**
  * Level 1, Boga Lake Minefield:
- *   ridge        a sergeant with the only rifle holds Tanvir on a tower;
+ *   ridge        a sergeant with the only rifle holds Labib on a tower;
  *                grenades are the only way to reach him
- *   (defeated)   Tanvir is freed and opens the gate
+ *   (defeated)   Labib is freed and opens the gate
  *   hidden-mine  a pressure mine clicks under the hero right at the end;
  *                mash R to jam it
  */
@@ -64,7 +64,7 @@ class RiverMission implements Mission {
   constructor(private readonly scene: GameScene) {
     const gunner = scene.level.find<Gunner>('gunner');
     gunner?.once('defeated', () => void this.gunnerDown());
-    // respawning after the rescue: Tanvir is still with you
+    // respawning after the rescue: Labib is still with you
     if (gameState.flags.has(FLAG.gunnerDown)) {
       const hero = scene.player;
       Captive.companion(scene, hero.x - 40, hero.body.bottom, CAPTIVE);

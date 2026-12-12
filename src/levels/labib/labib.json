@@ -147,42 +147,42 @@
       "speed": 85
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 20,
       "y": 11
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 30,
       "y": 11
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 35,
       "y": 9
     },
     {
-      "type": "enemy.walker",
-      "x": 41,
+      "type": "enemy.brawler",
+      "x": 37,
       "y": 11
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 95,
       "y": 11
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 99,
       "y": 11
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 128,
       "y": 11
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.brawler",
       "x": 134,
       "y": 11
     },

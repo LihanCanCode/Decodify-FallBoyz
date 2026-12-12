@@ -72,7 +72,7 @@ interface Branch {
 }
 
 /**
- * The ridge where Rafi rests: night sky, stars and moon, hills, mist, a lone
+ * The ridge where Jessan rests: night sky, stars and moon, hills, mist, a lone
  * tree, a grave with his rifle, helmet and dog tags, flowers and a waving
  * Bangladesh flag. `sunrise()` brings the dawn in over a few seconds.
  */

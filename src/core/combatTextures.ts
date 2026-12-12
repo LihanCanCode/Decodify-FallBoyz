@@ -127,28 +127,17 @@ function drawEnemyBullet(ctx: Ctx): void {
   ctx.fillRect(8, 1, 3, 2);
 }
 
+/** The bare pole; the flag is its own image so it can be raised (see Checkpoint). */
 function drawCheckpoint(ctx: Ctx): void {
-  const { width: W, height: H } = CHECKPOINT_SIZE;
-  for (let f = 0; f < 2; f++) {
-    const ox = f * W;
-    ctx.fillStyle = '#5a4a32';
-    ctx.fillRect(ox + 4, 4, 3, H - 4);
-    ctx.fillStyle = '#8a7650';
-    ctx.fillRect(ox + 4, 4, 1, H - 4);
-    ctx.fillStyle = '#3a3226';
-    ctx.fillRect(ox + 1, H - 4, 9, 4);
-    // flag: grey and low when unvisited, green and high once reached
-    const top = f === 1 ? 4 : 30;
-    ctx.fillStyle = f === 1 ? '#4fc06a' : '#7a8088';
-    ctx.beginPath();
-    ctx.moveTo(ox + 7, top);
-    ctx.lineTo(ox + W - 1, top + 7);
-    ctx.lineTo(ox + 7, top + 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    ctx.fillRect(ox + 7, top + 2, 10, 2);
-  }
+  const { height: H } = CHECKPOINT_SIZE;
+  ctx.fillStyle = '#5a4a32';
+  ctx.fillRect(4, 4, 3, H - 4);
+  ctx.fillStyle = '#8a7650';
+  ctx.fillRect(4, 4, 1, H - 4);
+  ctx.fillStyle = '#c8b46a';
+  ctx.fillRect(3, 2, 5, 3);
+  ctx.fillStyle = '#3a3226';
+  ctx.fillRect(1, H - 4, 9, 4);
 }
 
 function drawGate(ctx: Ctx): void {
@@ -205,14 +194,13 @@ export function createCombatTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, COMBAT_TEX.mine, MINE_SIZE.width * 2, MINE_SIZE.height, drawMine);
   makeCanvas(scene, COMBAT_TEX.enemyBullet, 12, 4, drawEnemyBullet);
   makeCanvas(scene, COMBAT_TEX.knife, 24, 8, drawKnife);
-  makeCanvas(scene, COMBAT_TEX.checkpoint, CHECKPOINT_SIZE.width * 2, CHECKPOINT_SIZE.height, drawCheckpoint);
+  makeCanvas(scene, COMBAT_TEX.checkpoint, CHECKPOINT_SIZE.width, CHECKPOINT_SIZE.height, drawCheckpoint);
   makeCanvas(scene, COMBAT_TEX.gate, GATE_SIZE.width, GATE_SIZE.height, drawGate);
   makeCanvas(scene, COMBAT_TEX.swoosh, 26, 40, drawSwoosh);
   makeCanvas(scene, COMBAT_TEX.rope, 24, 22, drawRope);
 
   for (const [key, w, h] of [
     [COMBAT_TEX.mine, MINE_SIZE.width, MINE_SIZE.height],
-    [COMBAT_TEX.checkpoint, CHECKPOINT_SIZE.width, CHECKPOINT_SIZE.height],
   ] as const) {
     const texture = scene.textures.get(key);
     if (texture.frameTotal <= 1) {

@@ -364,6 +364,7 @@ export class Boss extends Soldier {
     this.onHpChange?.(this.hp, this.maxHpNow);
     if (!this.enraged && this.hp <= this.maxHpNow / 2) this.enrage();
     if (this.hp <= 0) this.goDown();
+    this.ctx.onEnemyHit(this, dealt, { killed: this.hp <= 0, boss: true });
     void kind;
     return true;
   }

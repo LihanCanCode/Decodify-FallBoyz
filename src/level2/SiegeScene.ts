@@ -4,6 +4,7 @@ import { animKey, frameOf, lastFrameOf, SHEETS, type SoldierAnim } from '@/conte
 import { bus } from '@/core/EventBus';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
+import { levelStats, rankFor } from '@/systems/levelRank';
 import { save } from '@/systems/SaveManager';
 import { sfx } from '@/systems/Sfx';
 import type { LevelDef, RunResult } from '@/types';
@@ -145,6 +146,8 @@ export class SiegeScene extends Phaser.Scene {
     }
     this.levelDef = def;
     gameState.startLevel(def.id);
+    // the rank grades the siege itself: every start of it is a fresh attempt
+    levelStats.reset();
 
     this.hp = { player: SIEGE.playerHp, enemy: SIEGE.enemyHp };
     this.shells = [];
@@ -297,7 +300,7 @@ export class SiegeScene extends Phaser.Scene {
       depth: DEPTH.player - 1,
     });
 
-    // Rahim, slumped in a cage behind the outpost.
+    // Jehad, slumped in a cage behind the outpost.
     this.captive = this.soldier(SHEETS.heroUnarmed, CAST_SPOTS.captive.x, CAST_SPOTS.captive.y, {
       flip: true,
       tint: TINT.captive,
@@ -434,7 +437,7 @@ export class SiegeScene extends Phaser.Scene {
     cam.zoomTo(1, 2000, 'Sine.easeInOut');
     await this.wait(1500);
 
-    // Arif sprints in and vaults onto the bunker.
+    // Lihan sprints in and vaults onto the bunker.
     this.hero.play(animKey(SHEETS.heroUnarmed, 'run'));
     await this.tweenTo({ targets: this.hero, x: 34, duration: 520, ease: 'Linear' });
     this.hero.play(animKey(SHEETS.heroUnarmed, 'jump'));
@@ -522,7 +525,7 @@ export class SiegeScene extends Phaser.Scene {
     )
       return;
     this.readyRing.setVisible(false);
-    // Arif braces beside the gun.
+    // Lihan braces beside the gun.
     this.hero.stop().setFrame(frameOf('crouchShoot'));
     this.aim = { drag: { x: 0, y: 0 }, vx: 0, vy: 0, power: 0, path: [], kind: 'miss' };
     if (this.zoneDirty) this.buildAimZone();
@@ -1257,6 +1260,7 @@ export class SiegeScene extends Phaser.Scene {
 
   override update(time: number, delta: number): void {
     if (!this.terrain) return;
+    if (this.phase === 'battle') levelStats.tick(delta);
 
     if (time >= this.hitStopUntil) {
       this.accumulator += (Math.min(delta, 100) / 1000) * this.shellTimeScale;
@@ -1381,7 +1385,7 @@ export class SiegeScene extends Phaser.Scene {
     void this.hud.letterbox(true);
     await this.step(this.hud.stamp(LEVEL2.victory, `Now get ${CAPTIVE} out`, '#b7f0c8'));
 
-    // Close in on the cage. The lock gives; Rahim is free.
+    // Close in on the cage. The lock gives; Jehad is free.
     cam.pan(CAST_SPOTS.captive.x - 40, CAST_SPOTS.captive.y - 40, 1100, 'Sine.easeInOut');
     cam.zoomTo(1.9, 1100, 'Sine.easeInOut');
     await this.wait(1300);
@@ -1485,6 +1489,7 @@ export class SiegeScene extends Phaser.Scene {
       lives: gameState.lives,
       title: outcome === 'complete' ? LEVEL2.victory : 'MISSION FAILED',
       retryScene: SCENES.SIEGE,
+      ...(outcome === 'complete' && { rank: this.rank() }),
       stats: [
         `Shells fired      ${this.stats.shots}`,
         `Hits on target    ${this.stats.hits}  (${accuracy}%)`,
@@ -1493,6 +1498,17 @@ export class SiegeScene extends Phaser.Scene {
       ],
     };
     this.scene.start(SCENES.RESULT, result);
+  }
+
+  /** The siege's rank: battle time, shell accuracy and battery damage. */
+  private rank(): ReturnType<typeof rankFor> {
+    return rankFor(this.levelDef.id, {
+      ...levelStats.snapshot(),
+      attacks: this.stats.shots,
+      hits: this.stats.hits,
+      damageTaken: SIEGE.playerHp - Math.max(0, this.hp.player),
+      deaths: 0,
+    });
   }
 
   private pause(): void {

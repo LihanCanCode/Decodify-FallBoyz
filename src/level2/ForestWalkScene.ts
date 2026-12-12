@@ -19,7 +19,7 @@ const GROUND_Y = 448;
 /** Walking past this x reaches the battery and starts the siege. */
 const END_X = WORLD_W - 170;
 const HERO_SPEED = 150;
-/** How far behind Arif his teammate keeps pace, px. */
+/** How far behind Lihan his teammate keeps pace, px. */
 const ALLY_GAP = 58;
 /** Pixels per "metre" in the distance readout. */
 const PX_PER_M = 4;
@@ -27,8 +27,8 @@ const PX_PER_M = 4;
 /**
  * Level 2, part one: an afternoon walk through the hill-tracts forest.
  *
- * The player walks Arif to the right (A / D or arrows) with Tanvir following.
- * At set points the two stop and talk: where Rahim is held and how to get
+ * The player walks Lihan to the right (A / D or arrows) with Labib following.
+ * At set points the two stop and talk: where Jehad is held and how to get
  * him out. Reaching the end of the path leads into the siege.
  */
 export class ForestWalkScene extends Phaser.Scene {
@@ -425,7 +425,7 @@ export class ForestWalkScene extends Phaser.Scene {
     this.objective.setText(`${LEVEL2_WALK.objective}\nRidge  ▶  ${metres} m`);
   }
 
-  /** Tanvir keeps pace a few steps behind, and stops when Arif stops. */
+  /** Labib keeps pace a few steps behind, and stops when Lihan stops. */
   private followAlly(dt: number): void {
     if (this.talking) return;
     const behind = this.hero.flipX ? 1 : -1;
