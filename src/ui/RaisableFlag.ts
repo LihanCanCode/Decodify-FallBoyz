@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { BD_FLAG, paintBangladeshFlag } from '@/core/bangladeshFlag';
+import { music } from '@/systems/Music';
+import { sfx } from '@/systems/Sfx';
 
 /**
  * The flag of Bangladesh on a checkpoint pole. It waits low and faded at the
@@ -62,6 +64,8 @@ export class RaisableFlag {
   raise(): void {
     if (this.raised) return;
     this.raised = true;
+    sfx.flagRaise();
+    music.swell();
     const flag = this.flag.clearTint().setAlpha(1);
     this.scene.tweens.add({
       targets: flag,

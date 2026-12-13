@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { wearGear } from '@/core/squadSheets';
 import { animKey, frameOf, SHEETS, type SheetKey } from '@/content/characters';
+import { buildCredits } from '@/ui/Credits';
 import { CAPTIVE_TINTS, CAST, INTRO, LEVEL4 } from '@/content/story';
 import { L4_SCENES } from '@/level4/constants';
 import { EndingScenery, groundY, lerpColor, mulColor, RIDGE } from '@/level4/EndingScenery';
@@ -20,17 +21,6 @@ const SUNRISE_MS = 7000;
 /** Where the hero stops, a few steps short of the grave; the squad lines up behind. */
 const HERO_STOP = RIDGE.flagX - 52;
 const SPACING = 54;
-const CREDITS = [
-  'DECODIFY',
-  '',
-  'A game by Team FallBoyz',
-  'Decode December 2026',
-  '',
-  'Built with Phaser 3, TypeScript and Vite',
-  'Every sprite, sound and backdrop made in code or by hand',
-  '',
-  `In memory of ${CAST.fallen}`,
-];
 
 interface Walker {
   sprite: Phaser.GameObjects.Sprite;
@@ -224,17 +214,10 @@ export class EndingScene extends Phaser.Scene {
     await this.wait(rank ? 4200 : 3200);
     await this.tween({ targets: [title, sub, stats, ...(badge ? [badge] : [])], alpha: 0, duration: 700 });
 
-    const credits = this.text(
-      GAME.WIDTH / 2,
-      GAME.HEIGHT + 20,
-      CREDITS.join('\n'),
-      '18px',
-      '#c9d6e8',
-    );
-    credits.setOrigin(0.5, 0);
+    const { container: credits, height } = buildCredits(this, GAME.WIDTH / 2, GAME.HEIGHT + 20);
     await this.tween({
       targets: credits,
-      y: (GAME.HEIGHT - credits.height) / 2 - 10,
+      y: (GAME.HEIGHT - height) / 2 - 16,
       duration: 5200,
       ease: 'Sine.easeOut',
     });

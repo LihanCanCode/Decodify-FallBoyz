@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { WORLDS, sceneFor } from '@/levels/worlds';
+import { openCreditsOverlay } from '@/ui/Credits';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { sfx } from '@/systems/Sfx';
@@ -57,6 +58,7 @@ class MainMenu {
   private items: Focusable[] = [];
   private focus = -1;
   private leaving = false;
+  private creditsOpen = false;
   private resetArmed = false;
   private footer!: Phaser.GameObjects.Text;
   private chips: Phaser.GameObjects.Container[] = [];
@@ -575,6 +577,28 @@ class MainMenu {
     };
     mute.on('pointerdown', toggle);
     scene.input.keyboard?.on('keydown-M', toggle);
+    scene.add
+      .text(GAME.WIDTH - 14, 42, 'CREDITS', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#ffffff',
+        backgroundColor: '#00000066',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(1, 0)
+      .setDepth(DEPTH.hud)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.openCredits());
+  }
+
+  /** The credits overlay; the menu ignores keys until it closes. */
+  private openCredits(): void {
+    if (this.creditsOpen) return;
+    this.creditsOpen = true;
+    // Let the key that closes the overlay finish before the menu listens again.
+    openCreditsOverlay(this.scene, () =>
+      this.scene.time.delayedCall(0, () => (this.creditsOpen = false)),
+    );
   }
 
   private footerText(): string {
@@ -594,16 +618,34 @@ class MainMenu {
     // ENTER. Handle each real key press exactly once.
     const handled = new WeakSet<KeyboardEvent>();
     const once = (fn: () => void) => (event: KeyboardEvent) => {
-      if (handled.has(event)) return;
+      if (handled.has(event) || this.creditsOpen) return;
       handled.add(event);
       fn();
     };
-    kb?.on('keydown-LEFT', once(() => this.move(-1, 0)));
-    kb?.on('keydown-RIGHT', once(() => this.move(1, 0)));
-    kb?.on('keydown-UP', once(() => this.move(0, -1)));
-    kb?.on('keydown-DOWN', once(() => this.move(0, 1)));
-    kb?.on('keydown-ENTER', once(() => this.items[this.focus]?.activate()));
-    kb?.on('keydown-SPACE', once(() => this.items[this.focus]?.activate()));
+    kb?.on(
+      'keydown-LEFT',
+      once(() => this.move(-1, 0)),
+    );
+    kb?.on(
+      'keydown-RIGHT',
+      once(() => this.move(1, 0)),
+    );
+    kb?.on(
+      'keydown-UP',
+      once(() => this.move(0, -1)),
+    );
+    kb?.on(
+      'keydown-DOWN',
+      once(() => this.move(0, 1)),
+    );
+    kb?.on(
+      'keydown-ENTER',
+      once(() => this.items[this.focus]?.activate()),
+    );
+    kb?.on(
+      'keydown-SPACE',
+      once(() => this.items[this.focus]?.activate()),
+    );
     kb?.on('keydown-U', () => {
       save.unlockAll(this.levels.map((l) => l.id));
       this.scene.scene.restart();

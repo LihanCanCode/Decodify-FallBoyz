@@ -75,6 +75,7 @@ export class LandMines {
     this.mines = this.mines.filter((m) => m !== mine);
     const { x, y } = mine.sprite;
     mine.sprite.destroy();
+    sfx.mine();
     sfx.explosion(0.9);
     this.ctx.scene.cameras.main.shake(240, 0.012);
     this.ctx.combat.blastFx(x, y - 6, 0.9);

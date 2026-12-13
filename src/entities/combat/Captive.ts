@@ -4,6 +4,7 @@ import { TUNING } from '@/config/physics';
 import { COMBAT_TEX } from '@/core/combatTextures';
 import { SHEETS, animKey, frameOf } from '@/content/characters';
 import { SOLDIER_FRAME, fitSoldier, tileFloor } from '@/entities/soldierBody';
+import { sfx } from '@/systems/Sfx';
 import { CAST, captiveTint } from '@/content/story';
 import { wearGear } from '@/core/squadSheets';
 import type { GameScene } from '@/scenes/GameScene';
@@ -57,6 +58,7 @@ export class Captive extends Phaser.Physics.Arcade.Sprite {
     this.rope?.destroy();
     this.rope = undefined;
     this.play(animKey(SHEETS.heroUnarmed, 'idle'));
+    if (hop) sfx.freed();
     if (hop) this.scene.tweens.add({ targets: this, y: this.y - 10, duration: 160, yoyo: true });
   }
 

@@ -571,6 +571,7 @@ export class GameScene extends Phaser.Scene {
     mine.armed = false;
     const { x, y } = mine;
     mine.destroy();
+    sfx.mine();
     this.explode(x, y - 6, 64, true);
   }
 

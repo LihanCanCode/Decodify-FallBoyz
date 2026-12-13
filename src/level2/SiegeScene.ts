@@ -1393,6 +1393,7 @@ export class SiegeScene extends Phaser.Scene {
     cam.zoomTo(1.9, 1100, 'Sine.easeInOut');
     await this.wait(1300);
     this.breakCage();
+    sfx.freed();
     await this.wait(500);
     this.captive.anims.timeScale = 1;
     this.captive.setFlipX(true).play(animKey(SHEETS.heroUnarmed, 'run'));

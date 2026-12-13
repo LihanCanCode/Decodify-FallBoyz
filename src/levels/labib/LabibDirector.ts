@@ -549,6 +549,7 @@ export class LabibDirector extends Phaser.GameObjects.Zone {
     this.world.terminal?.setSolved();
     gameState.addScore(SCORE.vault);
     this.world.gates.get('vault')?.open();
+    sfx.freed();
     await this.wait(1500);
     if (!this.ready || scene.isOver) return;
     await this.story(LINES.vaultOpen);

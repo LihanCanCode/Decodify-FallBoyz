@@ -179,6 +179,7 @@ export class Finale {
 
   private async freeCaptive(): Promise<void> {
     sfx.explosion(0.25);
+    sfx.freed();
     this.host.ctx.combat.spark(this.cageX, this.feetY - 40, 0xffe08a);
     await this.tween({
       targets: [this.bars, this.bomb],

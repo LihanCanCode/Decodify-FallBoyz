@@ -203,6 +203,8 @@ const TICK_MS = 25;
 /** Music sits under the sound effects. */
 const BASE_GAIN = 0.5;
 const DUCKED = 0.3;
+/** How far `swell` lifts the music. */
+const SWELL_BOOST = 1.8;
 
 class Music {
   current: TrackName | null = null;
@@ -245,6 +247,18 @@ class Music {
     gain.gain.setValueAtTime(gain.gain.value, t);
     gain.gain.linearRampToValueAtTime(0, t + fadeS);
     setTimeout(() => gain.disconnect(), (fadeS + 0.2) * 1000);
+  }
+
+  /** Lift the music for a moment (a flag going up), then settle back. */
+  swell(durationS = 2.6): void {
+    const out = sfx.output();
+    if (!this.gain || !out) return;
+    const t = out.ctx.currentTime;
+    const base = this.level();
+    this.gain.gain.cancelScheduledValues(t);
+    this.gain.gain.setValueAtTime(base, t);
+    this.gain.gain.linearRampToValueAtTime(base * SWELL_BOOST, t + 0.5);
+    this.gain.gain.linearRampToValueAtTime(base, t + durationS);
   }
 
   /** Lower the music (e.g. while paused) or bring it back. */

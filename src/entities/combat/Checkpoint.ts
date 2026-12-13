@@ -3,7 +3,6 @@ import { DEPTH } from '@/config/game';
 import { CHECKPOINT_SIZE, COMBAT_TEX } from '@/core/combatTextures';
 import { tileFloor } from '@/entities/soldierBody';
 import { gameState } from '@/systems/GameState';
-import { sfx } from '@/systems/Sfx';
 import { bus } from '@/core/EventBus';
 import type { GameScene } from '@/scenes/GameScene';
 import { RaisableFlag } from '@/ui/RaisableFlag';
@@ -47,7 +46,6 @@ export class Checkpoint extends Phaser.Physics.Arcade.Image {
   reach(): void {
     if (this.flag.isRaised) return;
     this.flag.raise();
-    sfx.pickup();
     const scene = this.scene as GameScene;
     if (gameState.saveCheckpoint(scene.levelDef.id, this.x, this.feetY)) {
       gameState.refillLives();

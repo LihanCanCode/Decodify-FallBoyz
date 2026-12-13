@@ -115,6 +115,54 @@ class Sfx {
     }
   }
 
+  /** Landmine: the pressure-plate click, then a deep thump and falling dirt. */
+  mine(): void {
+    this.tone(2400, 0.03, 'square', 0.12);
+    window.setTimeout(() => {
+      this.tone(42, 0.9, 'sine', 0.7, 24);
+      this.noise(1.2, 380, 0.5);
+    }, 60);
+    window.setTimeout(() => this.noise(0.6, 2600, 0.08), 420);
+  }
+
+  /** Flag raised: a short bugle call over a warm swelling chord. */
+  flagRaise(): void {
+    const ctx = this.audio();
+    if (!ctx || !this.master) return;
+    // G4, C5, E5, G5: a rising call, the last note held.
+    [392, 523.25, 659.25, 783.99].forEach((freq, i) => {
+      window.setTimeout(() => this.tone(freq, i === 3 ? 0.7 : 0.16, 'triangle', 0.16), i * 150);
+    });
+    this.chord([130.81, 196, 261.63, 329.63], 2.8, 0.05);
+  }
+
+  /** A captive freed: the rope snaps, then a gentle three-note reunion chime. */
+  freed(): void {
+    this.noise(0.05, 5000, 0.3);
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      window.setTimeout(() => this.tone(freq, 0.45, 'sine', 0.14), 120 + i * 170);
+    });
+  }
+
+  /** Several sines that swell in together and fade, e.g. under a fanfare. */
+  private chord(freqs: number[], durationS: number, volume: number): void {
+    const ctx = this.audio();
+    if (!ctx || !this.master) return;
+    const now = ctx.currentTime;
+    for (const freq of freqs) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + durationS * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationS);
+      osc.connect(gain).connect(this.master);
+      osc.start(now);
+      osc.stop(now + durationS);
+    }
+  }
+
   /** Big low boom made from filtered noise. */
   explosion(durationS = 1.6): void {
     this.noise(durationS, 900, 0.9);
