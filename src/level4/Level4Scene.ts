@@ -77,7 +77,7 @@ interface Pickup {
 }
 
 /**
- * The final stage, "Myanmar Base Camp". It reuses the shared level loader, jungle
+ * The final stage, "Kalnaag Stronghold". It reuses the shared level loader, jungle
  * theme, hero and HUD, and adds health, grenades, a knife, checkpoints,
  * an ambush, the boss arena and the scripted finale.
  */

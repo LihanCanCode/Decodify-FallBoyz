@@ -76,7 +76,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   private async play(): Promise<void> {
-    this.caption("Above the Myanmar base camp  ·  05:41");
+    this.caption("Above the Kalnaag stronghold  ·  05:41");
     await this.wait(1200);
     await Promise.all(
       this.squad.map((w, i) => this.walkTo(w, HERO_STOP - i * SPACING)),

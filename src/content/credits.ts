@@ -23,7 +23,7 @@ export const CREDIT_LINES: { text: string; style: CreditStyle }[] = [
   ...TEAM_MEMBERS.map((text) => ({ text, style: 'name' as const })),
   { text: '', style: 'gap' },
   { text: 'Built with Phaser 3, TypeScript and Vite', style: 'note' },
-  { text: 'Every sprite, sound and backdrop made in code or by hand', style: 'note' },
+  { text: 'Characters made with AI tools · sound and backdrops made in code', style: 'note' },
   { text: '', style: 'gap' },
   { text: 'In loving memory of our friend', style: 'note' },
   { text: IN_MEMORY_OF, style: 'memory' },

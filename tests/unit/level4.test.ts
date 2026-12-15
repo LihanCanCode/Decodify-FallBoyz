@@ -11,7 +11,7 @@ const isStandable = (col: number, row: number): boolean => {
   return char === '#' || char === '=';
 };
 
-describe("Level 4: Myanmar Base Camp", () => {
+describe("Level 4: Kalnaag Stronghold", () => {
   it('passes the shared level validator', () => {
     const { errors } = validateLevel(level4, 'level4.json');
     expect(errors).toEqual([]);
