@@ -16,13 +16,23 @@ const UP_KEYS = ['ArrowUp', 'KeyW'];
 
 const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS, ...FIRE_KEYS, ...GRENADE_KEYS]);
 
-export type TouchAction = 'left' | 'right' | 'jump' | 'fire' | 'down' | 'grenade';
+export type TouchAction = 'left' | 'right' | 'jump' | 'fire' | 'down' | 'grenade' | 'knife';
 
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
   private grenadeQueued = false;
-  private touch = { left: false, right: false, jump: false, fire: false, down: false, grenade: false };
+  private touch: Record<TouchAction, boolean> = {
+    left: false,
+    right: false,
+    jump: false,
+    fire: false,
+    down: false,
+    grenade: false,
+    knife: false,
+  };
+  /** On-screen presses not yet read by `consumeTouch`. */
+  private touchTaps = new Set<TouchAction>();
 
   constructor() {
     if (typeof window === 'undefined') return;
@@ -51,8 +61,7 @@ class InputManager {
 
   private onBlur = (): void => {
     this.held.clear();
-    this.touch.left = this.touch.right = this.touch.jump = false;
-    this.touch.fire = this.touch.down = this.touch.grenade = false;
+    this.releaseTouch();
   };
 
   get left(): boolean {
@@ -110,14 +119,30 @@ class InputManager {
   /** Called by on-screen touch buttons. */
   setTouch(action: TouchAction, down: boolean): void {
     this.touch[action] = down;
+    if (down) this.touchTaps.add(action);
     if (action === 'jump' && down) this.jumpQueued = true;
     if (action === 'grenade' && down) this.grenadeQueued = true;
+  }
+
+  /**
+   * True exactly once per tap of an on-screen button. For scenes that listen to
+   * their own keys (Level 4's grenade and knife) and only miss the touch side.
+   */
+  consumeTouch(action: TouchAction): boolean {
+    return this.touchTaps.delete(action);
+  }
+
+  /** Let go of every on-screen button, e.g. when the buttons disappear. */
+  releaseTouch(): void {
+    for (const action of Object.keys(this.touch) as TouchAction[]) this.touch[action] = false;
+    this.touchTaps.clear();
   }
 
   /** Drop transient state between levels so a held key does not leak. */
   clearTransient(): void {
     this.jumpQueued = false;
     this.grenadeQueued = false;
+    this.touchTaps.clear();
   }
 
   destroy(): void {

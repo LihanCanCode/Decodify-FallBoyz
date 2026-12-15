@@ -4,12 +4,14 @@ import { resolveTheme } from '@/config/theme';
 import { wearGear } from '@/core/squadSheets';
 import { animKey, SHEETS } from '@/content/characters';
 import { createBackground } from '@/core/background';
+import { isTouchDevice } from '@/core/touchDevice';
 import { CANOPY_FRAMES, JUNGLE_TEX } from '@/core/jungleTextures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 import { sfx } from '@/systems/Sfx';
 import { DialogueBox } from '@/ui/DialogueBox';
+import { TouchControls, WALK_BUTTONS } from '@/ui/TouchControls';
 import { LEVEL2_WALK, SPEAKERS, TINT, type Line, type Talk } from './story';
 import { createLevel2Textures, L2_TEX } from './textures';
 
@@ -99,6 +101,7 @@ export class ForestWalkScene extends Phaser.Scene {
 
     this.dialogue = new DialogueBox(this, { position: 'top' });
     this.buildHud();
+    const touch = isTouchDevice() ? new TouchControls(this, WALK_BUTTONS) : undefined;
 
     input.clearTransient();
     this.input.keyboard?.on('keydown-ESC', () => this.skipToSiege());
@@ -106,6 +109,7 @@ export class ForestWalkScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-M', () => sfx.toggleMute());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.flow += 1;
+      touch?.destroy();
       this.dialogue.destroy();
     });
 
@@ -221,7 +225,7 @@ export class ForestWalkScene extends Phaser.Scene {
       .setDepth(DEPTH.hud)
       .setAlpha(0);
     this.controls = this.add
-      .text(GAME.WIDTH / 2, GAME.HEIGHT - 22, LEVEL2_WALK.controls, {
+      .text(GAME.WIDTH / 2, GAME.HEIGHT - 22, isTouchDevice() ? LEVEL2_WALK.touchControls : LEVEL2_WALK.controls, {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#ffffff',

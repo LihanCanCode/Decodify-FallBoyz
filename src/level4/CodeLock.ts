@@ -1,11 +1,16 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { isTouchDevice } from '@/core/touchDevice';
 import { CODE_TIME_S } from '@/level4/constants';
 import { sfx } from '@/systems/Sfx';
+import { buildTouchKeyboard, ERASE } from '@/ui/TouchKeyboard';
+
+/** On phones the panel moves up to make room for the tappable keyboard. */
+const TOUCH_LAYOUT = { panelY: 140, keyboardTop: 290 } as const;
 
 /**
  * Keypad overlay on the caged captive's time bomb. The player types the code
- * word on the keyboard. Wrong guesses reveal progressively stronger hints, so
+ * word on the keyboard, or taps it on an on-screen one on phones. Wrong guesses reveal progressively stronger hints, so
  * a judge who jumped straight to this level (U on level select) never softlocks.
  *
  *   const ok = await new CodeLock(scene, 'DECODIFY').open();   // false = timer ran out
@@ -41,7 +46,8 @@ export class CodeLock {
 
   private build(): void {
     const cx = GAME.WIDTH / 2;
-    const cy = GAME.HEIGHT / 2;
+    const touch = isTouchDevice();
+    const cy = touch ? TOUCH_LAYOUT.panelY : GAME.HEIGHT / 2;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
       (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
       (o as unknown as Phaser.GameObjects.Components.Depth).setDepth(DEPTH.overlay + 20);
@@ -91,24 +97,41 @@ export class CodeLock {
     }
     this.hintText = add(
       this.scene.add
-        .text(cx, cy + 74, 'Type the word on your keyboard  ·  BACKSPACE to erase', {
-          fontFamily: GAME.FONT,
-          fontSize: '15px',
-          color: '#d8cfc8',
-          align: 'center',
-          wordWrap: { width: 580 },
-        })
+        .text(
+          cx,
+          cy + 74,
+          touch
+            ? `Tap the letters  ·  ${ERASE} to erase`
+            : 'Type the word on your keyboard  ·  BACKSPACE to erase',
+          {
+            fontFamily: GAME.FONT,
+            fontSize: '15px',
+            color: '#d8cfc8',
+            align: 'center',
+            wordWrap: { width: 580 },
+          },
+        )
         .setOrigin(0.5),
     );
+    if (touch) {
+      const type = (key: string) => this.press(key === ERASE ? 'Backspace' : key);
+      this.parts.push(
+        ...buildTouchKeyboard(this.scene, TOUCH_LAYOUT.keyboardTop, DEPTH.overlay + 20, type),
+      );
+    }
     this.renderTimer();
   }
 
   private onKey(event: KeyboardEvent): void {
+    this.press(event.key);
+  }
+
+  private press(key: string): void {
     if (!this.done) return;
-    if (event.key === 'Backspace') {
+    if (key === 'Backspace') {
       this.typed = this.typed.slice(0, -1);
-    } else if (/^[a-zA-Z]$/.test(event.key) && this.typed.length < this.code.length) {
-      this.typed += event.key.toUpperCase();
+    } else if (/^[a-zA-Z]$/.test(key) && this.typed.length < this.code.length) {
+      this.typed += key.toUpperCase();
       sfx.blip(700);
     } else {
       return;

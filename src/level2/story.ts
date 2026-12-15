@@ -87,6 +87,7 @@ export const LEVEL2_WALK = {
   subtitle: 'THE ROAD TO RUMA',
   objective: `Reach Ruma with ${ALLY}`,
   controls: 'A / D  or  ← →  walk      ESC  skip to the siege',
+  touchControls: 'Hold  ▶  to walk',
   talks: [
     {
       atX: 360,

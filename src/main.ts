@@ -16,6 +16,7 @@ import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { EndingScene } from '@/level4/EndingScene';
 import { Level4Scene } from '@/level4/Level4Scene';
 import { LabibPuzzleScene } from '@/levels/labib/PuzzleScene';
+import { installMobileShell } from '@/ui/mobileShell';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
 import { ForestWalkScene, SiegeHud, SiegeScene } from '@/level2';
@@ -63,6 +64,7 @@ const game = new Phaser.Game(config);
 
 // Background music follows the active scene (src/systems/musicDirector.ts).
 game.events.once(Phaser.Core.Events.READY, () => installMusicDirector(game));
+game.events.once(Phaser.Core.Events.READY, () => installMobileShell(game));
 
 // Stop arrows / Space from scrolling the page. Phaser prevents the default
 // *after* it has read the key, so scene key handlers still fire.

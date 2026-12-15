@@ -421,6 +421,8 @@ export class Level4Scene extends Phaser.Scene {
 
     levelStats.tick(this.game.loop.delta);
     this.player.update(time, this.game.loop.delta);
+    if (input.consumeTouch('grenade')) this.throwGrenade(time);
+    if (input.consumeTouch('knife')) this.slash(time);
 
     this.collectPickups();
     this.updateCheckpoints();

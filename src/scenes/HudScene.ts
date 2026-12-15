@@ -7,7 +7,9 @@ import { getLevel } from '@/levels/worlds';
 import { gameState, MAX_HP } from '@/systems/GameState';
 import { godMode } from '@/systems/GodMode';
 import { isTopDialogueOpen } from '@/ui/DialogueBox';
-import { TouchControls } from '@/ui/TouchControls';
+import { isTouchDevice } from '@/core/touchDevice';
+import { input } from '@/systems/InputManager';
+import { COMBAT_BUTTONS, TouchControls } from '@/ui/TouchControls';
 
 const HP_BAR_W = 180;
 
@@ -141,8 +143,12 @@ export class HudScene extends Phaser.Scene {
       this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
     }
 
-    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
-      this.touch = new TouchControls(this);
+    if (isTouchDevice()) {
+      // Level 4 has its own knife key; elsewhere fire strikes when unarmed.
+      const inLevel4 = this.target !== SCENES.GAME;
+      this.touch = new TouchControls(this, inLevel4 ? [...COMBAT_BUTTONS, 'knife'] : COMBAT_BUTTONS);
+      // The bottom of the screen belongs to the buttons (and thumbs).
+      this.toast.setY(118);
     }
 
     this.events.once('shutdown', () => {
@@ -219,6 +225,14 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Fade the HUD out while a dialogue box covers the top of the screen. */
+  /** A hidden HUD must not swallow taps meant for the dialogue or the code lock. */
+  override update(): void {
+    const showing = this.sys.isVisible() && this.cameras.main.alpha > 0.1;
+    if (this.input.enabled === showing) return;
+    this.input.enabled = showing;
+    if (!showing) input.releaseTouch();
+  }
+
   private stepAside(open: boolean): void {
     const camera = this.cameras.main;
     this.tweens.killTweensOf(camera);
