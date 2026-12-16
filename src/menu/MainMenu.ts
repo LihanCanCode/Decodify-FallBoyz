@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { WORLDS, sceneFor } from '@/levels/worlds';
 import { openCreditsOverlay } from '@/ui/Credits';
+import { canToggleFullscreen, toggleFullscreen, watchFullscreen } from '@/ui/fullscreen';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { sfx } from '@/systems/Sfx';
@@ -589,6 +590,25 @@ class MainMenu {
       .setDepth(DEPTH.hud)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.openCredits());
+    if (canToggleFullscreen()) this.buildFullscreenButton();
+  }
+
+  private buildFullscreenButton(): void {
+    const button = this.scene.add
+      .text(GAME.WIDTH - 14, 72, '', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#ffffff',
+        backgroundColor: '#00000066',
+        padding: { x: 8, y: 4 },
+      })
+      .setOrigin(1, 0)
+      .setDepth(DEPTH.hud)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerup', () => void toggleFullscreen());
+    watchFullscreen(this.scene, (isOn) =>
+      button.setText(isOn ? 'EXIT FULL SCREEN' : 'FULL SCREEN'),
+    );
   }
 
   /** The credits overlay; the menu ignores keys until it closes. */
@@ -602,7 +622,11 @@ class MainMenu {
   }
 
   private footerText(): string {
-    return '← → ↑ ↓  select    ENTER  play    1-9  level    L  level select    M  sound    U  unlock all    R R  reset';
+    return (
+      '← → ↑ ↓  select    ENTER  play    1-9  level    L  level select    M  sound' +
+      (canToggleFullscreen() ? '    V  full screen' : '') +
+      '    U  unlock all    R R  reset'
+    );
   }
 
   private muteLabel(): string {
@@ -646,6 +670,12 @@ class MainMenu {
       'keydown-SPACE',
       once(() => this.items[this.focus]?.activate()),
     );
+    if (canToggleFullscreen()) {
+      kb?.on(
+        'keydown-V',
+        once(() => void toggleFullscreen()),
+      );
+    }
     kb?.on('keydown-U', () => {
       save.unlockAll(this.levels.map((l) => l.id));
       this.scene.scene.restart();

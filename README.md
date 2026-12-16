@@ -111,6 +111,7 @@ Hold the phone sideways. Touch devices get on-screen buttons automatically, and 
 | Pause / resume                                | `Esc` or `P` (in Pause: `R` restart, `Q` quit to Level Select) |
 | Restart level                                 | `R`                                                            |
 | Mute / unmute sound and music (remembered)    | `M`                                                            |
+| Full screen on / off (main menu or Pause)     | `V`, or the FULL SCREEN button                                 |
 | Skip the intro / walk                         | `Esc`                                                          |
 | Open Level Select (main menu)                 | `L`, or the LEVEL SELECT button                                |
 | Quick-play a level (menu or Level Select)     | `1` to `4`                                                     |
