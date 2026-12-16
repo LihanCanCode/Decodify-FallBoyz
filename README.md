@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://decodify-fallboyz.vercel.app"><img src="https://img.shields.io/badge/PLAY_NOW-2f9e6b?style=for-the-badge" alt="Play now"></a>
+  <a href="https://decodify-chi.vercel.app"><img src="https://img.shields.io/badge/PLAY_NOW-2f9e6b?style=for-the-badge" alt="Play now"></a>
   <img src="https://img.shields.io/badge/Phaser_3-2b3442?style=for-the-badge" alt="Phaser 3">
   <img src="https://img.shields.io/badge/TypeScript-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-646cff?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
   <img src="https://img.shields.io/badge/Desktop_+_Mobile-ffd166?style=for-the-badge" alt="Desktop and mobile">
 </p>
 
-**Play it in your browser, on a computer or a phone:** <https://decodify-fallboyz.vercel.app> (mirror: <https://decodify-chi.vercel.app>). There is nothing to install.
+**Play it in your browser, on a computer or a phone:** <https://decodify-chi.vercel.app> (mirror: <https://decodify-fallboyz.vercel.app>). There is nothing to install.
 
 **Judging the game?** Press `U` on the main menu to unlock every level, then see [Note for judges](#note-for-judges).
 
